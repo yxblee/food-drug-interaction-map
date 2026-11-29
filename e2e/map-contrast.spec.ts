@@ -176,13 +176,16 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
                 )
                 .map((o) => {
                   const r = o.getBoundingClientRect()
-                  // An SVG box leaves out the stroke, which paints half its width outside the
-                  // shape, and up to the whole width at a mitred tip.
-                  const out =
-                    o instanceof SVGGraphicsElement
-                      ? parseFloat(getComputedStyle(o).strokeWidth) * o.getScreenCTM()!.a
-                      : 0
-                  return new DOMRect(r.x - out, r.y - out, r.width + 2 * out, r.height + 2 * out)
+                  // An SVG box leaves out the stroke. It paints half its width outside a shape,
+                  // and further at a mitred right angle (the group diamond's ring).
+                  let outset = 0
+                  if (o instanceof SVGGraphicsElement) {
+                    const { strokeWidth, strokeLinejoin } = getComputedStyle(o)
+                    const reach = strokeLinejoin === 'miter' ? Math.SQRT1_2 : 0.5
+                    outset = parseFloat(strokeWidth) * reach * o.getScreenCTM()!.a
+                  }
+                  const [x, y] = [r.x - outset, r.y - outset]
+                  return new DOMRect(x, y, r.width + 2 * outset, r.height + 2 * outset)
                 })
           const covered = (px: number, py: number) =>
             above.some(
@@ -336,20 +339,29 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
-test('the edge of a shape painted over a label is not read as its backdrop', async ({ page }) => {
-  // A dimmed shape: its geometry starts past the label, its wide stroke reaches back over it.
+test('only the paint of a shape over a label is left out of its backdrop', async ({ page }) => {
+  // A dimmed, zoomed shape: its geometry starts past the label (which ends at 110px), its stroke
+  // reaches back over it, to 101px.
   await page.setContent(`
     <body style="margin: 0; background: #e8e6e1">
       <svg class="graph2d" width="200" height="60">
         <g><text class="label" x="10" y="35" textLength="100" lengthAdjust="spacingAndGlyphs"
           style="font: 20px monospace; fill: #67645e">MMMMM</text></g>
-        <g opacity="0.15"><path class="shape" d="M113 15 h30 v30 h-30 Z" fill="none" stroke="#000" stroke-width="24" /></g>
+        <g transform="scale(2)" opacity="0.15"><path class="shape" d="M56.5 7.5 h15 v15 h-15 Z"
+          fill="none" stroke="#000" stroke-width="12" stroke-linejoin="round" /></g>
       </svg>
     </body>`)
   await page.addStyleTag({ content: STILL_CSS })
-  const results = await measure(page, ['svg.graph2d text.label'])
-  expect(results).toHaveLength(1)
-  expect(failing(results)).toEqual([])
+  const label = () => measure(page, ['svg.graph2d text.label'])
+  expect(failing(await label())).toEqual([])
+  // The same shade just clear of the stroke, behind the label, is still read.
+  await page.locator('svg.graph2d').evaluate((svg) => {
+    svg.insertAdjacentHTML(
+      'afterbegin',
+      '<rect x="90" y="10" width="8" height="40" opacity="0.15" />',
+    )
+  })
+  expect(failing(await label())).toHaveLength(1)
 })
 
 test('every glyph-only button in Explore has an accessible name', async ({ page }) => {
