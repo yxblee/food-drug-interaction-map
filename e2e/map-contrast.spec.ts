@@ -176,14 +176,12 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
                 )
                 .map((o) => {
                   const r = o.getBoundingClientRect()
-                  // An SVG box leaves out the stroke. It paints half its width outside a shape,
-                  // and further at a mitred right angle (the group diamond's ring).
-                  let outset = 0
-                  if (o instanceof SVGGraphicsElement) {
-                    const { strokeWidth, strokeLinejoin } = getComputedStyle(o)
-                    const reach = strokeLinejoin === 'miter' ? Math.SQRT1_2 : 0.5
-                    outset = parseFloat(strokeWidth) * reach * o.getScreenCTM()!.a
-                  }
+                  // An SVG box leaves out the stroke, which paints half its width outside the
+                  // shape: diamonds join round, and the group rings (circles, squares) fit.
+                  const outset =
+                    o instanceof SVGGraphicsElement
+                      ? (parseFloat(getComputedStyle(o).strokeWidth) / 2) * o.getScreenCTM()!.a
+                      : 0
                   const [x, y] = [r.x - outset, r.y - outset]
                   return new DOMRect(x, y, r.width + 2 * outset, r.height + 2 * outset)
                 })
@@ -358,7 +356,7 @@ test('only the paint of a shape over a label is left out of its backdrop', async
   await page.locator('svg.graph2d').evaluate((svg) => {
     svg.insertAdjacentHTML(
       'afterbegin',
-      '<rect x="90" y="10" width="8" height="40" opacity="0.15" />',
+      '<rect x="96" y="10" width="4" height="40" opacity="0.15" />',
     )
   })
   expect(failing(await label())).toHaveLength(1)
