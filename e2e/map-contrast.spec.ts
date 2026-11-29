@@ -71,6 +71,8 @@ interface Result {
   selector: string
   ratio: number
   need: number
+  /** The worst pixel: where it is, what is behind it and how much of it the glyph covers. */
+  worst: string
 }
 
 /**
@@ -162,16 +164,22 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
               (r) => px > r.left - 1 && px < r.right + 1 && py > r.top - 1 && py < r.bottom + 1,
             )
           let ratio = Infinity
+          let worst = ''
           for (let i = 0; i < behindAll.length; i += 4) {
             // Covered at least half: skips anti-aliased fringes and what only shows through a blur.
-            if (Math.max(...[0, 1, 2].map((c) => onWhite[i + c] - onBlack[i + c])) < 128) continue
+            const cover = Math.max(...[0, 1, 2].map((c) => onWhite[i + c] - onBlack[i + c]))
+            if (cover < 128) continue
             const [col, row] = [(i / 4) % w, Math.floor(i / 4 / w)]
-            if (covered((x + col) / scale + (area?.x ?? 0), (y + row) / scale + (area?.y ?? 0)))
-              continue
+            const px = (x + col) / scale + (area?.x ?? 0)
+            const py = (y + row) / scale + (area?.y ?? 0)
+            if (covered(px, py)) continue
             const behind = [behindAll[i], behindAll[i + 1], behindAll[i + 2]]
             const text = behind.map((v, c) => colour[c] * alpha + v * (1 - alpha))
             const [hi, lo] = [luminance(text), luminance(behind)].sort((a, b) => b - a)
-            ratio = Math.min(ratio, (hi + 0.05) / (lo + 0.05))
+            const here = (hi + 0.05) / (lo + 0.05)
+            if (here >= ratio) continue
+            ratio = here
+            worst = `rgb(${behind.join()}) behind ${px.toFixed(1)},${py.toFixed(1)}, glyph cover ${cover}/255`
           }
           if (ratio === Infinity) continue
           const size = parseFloat(style.fontSize)
@@ -184,6 +192,7 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
             selector,
             ratio,
             need: large || glyph ? 3 : 4.5,
+            worst,
           })
         }
       return results
@@ -193,7 +202,9 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
 }
 
 const failing = (results: Result[]) =>
-  results.filter((r) => r.ratio < r.need).map((r) => `${r.name}: ${r.ratio.toFixed(2)} < ${r.need}`)
+  results
+    .filter((r) => r.ratio < r.need)
+    .map((r) => `${r.name}: ${r.ratio.toFixed(2)} < ${r.need} (${r.worst})`)
 
 async function openMap(page: Page, query: string) {
   await page.addInitScript(() => localStorage.setItem('fdi:meds', '["warfarin","simvastatin"]'))
