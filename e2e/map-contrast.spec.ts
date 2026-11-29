@@ -64,6 +64,22 @@ const STATES = [
   },
 ]
 
+/** Nothing moving, and the film grain off (it lies over text and background alike); probe paints. */
+const STILL_CSS = `
+      *, *::before, *::after { transition: none !important }
+      body::before { display: none }
+      [data-probe='black'], [data-probe='black'] *, [data-probe='black']::placeholder,
+      [data-probe='black'] *::before { color: #000 !important }
+      [data-probe='white'], [data-probe='white'] *, [data-probe='white']::placeholder,
+      [data-probe='white'] *::before { color: #fff !important }
+      [data-probe='hidden'], [data-probe='hidden'] *, [data-probe='hidden']::placeholder,
+      [data-probe='hidden'] *::before { color: transparent !important }
+      text[data-probe='black'] { fill: #000 !important }
+      text[data-probe='white'] { fill: #fff !important }
+      text[data-probe='hidden'] { fill: transparent !important }
+      input[data-probe] { caret-color: transparent }
+    `
+
 type Box = { x: number; y: number; width: number; height: number }
 
 interface Result {
@@ -158,7 +174,16 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
                     (!e.parentElement!.contains(o) &&
                       e.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING),
                 )
-                .map((o) => o.getBoundingClientRect())
+                .map((o) => {
+                  const r = o.getBoundingClientRect()
+                  // An SVG box leaves out the stroke, which paints half its width outside the
+                  // shape, and up to the whole width at a mitred tip.
+                  const out =
+                    o instanceof SVGGraphicsElement
+                      ? parseFloat(getComputedStyle(o).strokeWidth) * o.getScreenCTM()!.a
+                      : 0
+                  return new DOMRect(r.x - out, r.y - out, r.width + 2 * out, r.height + 2 * out)
+                })
           const covered = (px: number, py: number) =>
             above.some(
               (r) => px > r.left - 1 && px < r.right + 1 && py > r.top - 1 && py < r.bottom + 1,
@@ -214,23 +239,7 @@ async function openMap(page: Page, query: string) {
     await expect(page.getByRole('complementary').locator('li.irow').first()).toBeVisible()
     await expect(page.locator('svg.graph2d g.node.is-selected')).toHaveCount(1)
   }
-  // Nothing moving, and the film grain off: it lies over text and background alike.
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after { transition: none !important }
-      body::before { display: none }
-      [data-probe='black'], [data-probe='black'] *, [data-probe='black']::placeholder,
-      [data-probe='black'] *::before { color: #000 !important }
-      [data-probe='white'], [data-probe='white'] *, [data-probe='white']::placeholder,
-      [data-probe='white'] *::before { color: #fff !important }
-      [data-probe='hidden'], [data-probe='hidden'] *, [data-probe='hidden']::placeholder,
-      [data-probe='hidden'] *::before { color: transparent !important }
-      text[data-probe='black'] { fill: #000 !important }
-      text[data-probe='white'] { fill: #fff !important }
-      text[data-probe='hidden'] { fill: transparent !important }
-      input[data-probe] { caret-color: transparent }
-    `,
-  })
+  await page.addStyleTag({ content: STILL_CSS })
   // The map's fit runs on a short timer after the data and the panel land.
   let last: string | null = null
   await expect
@@ -326,6 +335,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
   })
 }
+
+test('the edge of a shape painted over a label is not read as its backdrop', async ({ page }) => {
+  // A dimmed shape: its geometry starts past the label, its wide stroke reaches back over it.
+  await page.setContent(`
+    <body style="margin: 0; background: #e8e6e1">
+      <svg class="graph2d" width="200" height="60">
+        <g><text class="label" x="10" y="35" textLength="100" lengthAdjust="spacingAndGlyphs"
+          style="font: 20px monospace; fill: #67645e">MMMMM</text></g>
+        <g opacity="0.15"><path class="shape" d="M113 15 h30 v30 h-30 Z" fill="none" stroke="#000" stroke-width="24" /></g>
+      </svg>
+    </body>`)
+  await page.addStyleTag({ content: STILL_CSS })
+  const results = await measure(page, ['svg.graph2d text.label'])
+  expect(results).toHaveLength(1)
+  expect(failing(results)).toEqual([])
+})
 
 test('every glyph-only button in Explore has an accessible name', async ({ page }) => {
   // A selection and a typed query together show every glyph: zoom, clear and the panel's three.
