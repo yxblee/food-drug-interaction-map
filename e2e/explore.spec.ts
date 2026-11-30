@@ -272,7 +272,7 @@ test('the legend closes when the panel opens and can be reopened', async ({ page
 const shownLabels = (page: import('@playwright/test').Page, sel: string) =>
   page.evaluate(
     (s) =>
-      [...document.querySelectorAll(`svg.graph2d g.node${s} .label`)]
+      [...document.querySelectorAll(`svg.graph2d text.label${s}`)]
         .filter((l) => getComputedStyle(l).display !== 'none')
         .map((l) => l.textContent),
     sel,
@@ -284,14 +284,14 @@ test('2D labels show for groups at rest and for the selection with its neighbour
   await page.goto('./')
   if (info.project.name !== 'mobile') await page.getByRole('button', { name: '2D' }).click()
   await expect(page.locator('svg.graph2d g.node').first()).toBeAttached()
-  await expect.poll(() => shownLabels(page, '.node--group')).not.toHaveLength(0)
-  expect(await shownLabels(page, ':not(.node--group)')).toHaveLength(0)
+  await expect.poll(() => shownLabels(page, '.label--group')).not.toHaveLength(0)
+  expect(await shownLabels(page, ':not(.label--group)')).toHaveLength(0)
   // Names stay in the accessible names.
   await expect(page.getByRole('button', { name: 'Food: Grapefruit' })).toBeAttached()
 
   await page.getByRole('button', { name: 'Try grapefruit' }).click()
-  await expect.poll(() => shownLabels(page, ':not(.node--group)')).toContain('GRAPEFRUIT')
-  expect(await shownLabels(page, ':not(.node--group)')).toContain('SIMVASTATIN')
+  await expect.poll(() => shownLabels(page, ':not(.label--group)')).toContain('GRAPEFRUIT')
+  expect(await shownLabels(page, ':not(.label--group)')).toContain('SIMVASTATIN')
 })
 
 test('the mobile panel leaves room for the framed selection', async ({ page }, info) => {
@@ -926,7 +926,7 @@ test.describe('2D map on touch', () => {
   test('labels are at least 11px on screen', async ({ page }, info) => {
     await to2d(page, info)
     const px = await page.evaluate(() => {
-      const t = document.querySelector('svg.graph2d g.node--group .label') as SVGTextElement
+      const t = document.querySelector('svg.graph2d text.label--group') as SVGTextElement
       return parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM()!.a
     })
     expect(px).toBeGreaterThanOrEqual(10.9)
@@ -939,7 +939,7 @@ test.describe('2D map on touch', () => {
     await page.waitForTimeout(700)
     const overlaps = () =>
       page.evaluate(() => {
-        const rs = [...document.querySelectorAll('svg.graph2d g.node.is-labelled .label')]
+        const rs = [...document.querySelectorAll('svg.graph2d text.label.is-labelled')]
           .filter((e) => getComputedStyle(e).visibility !== 'hidden')
           .map((e) => e.getBoundingClientRect())
         let n = 0
@@ -974,7 +974,7 @@ test.describe('2D map on touch', () => {
     await expect(page.locator('svg.graph2d g.node.is-dim').first()).toBeAttached()
     await page.waitForTimeout(700)
     const { n, shown } = await page.evaluate(() => {
-      const rs = [...document.querySelectorAll('svg.graph2d g.node.is-labelled .label')]
+      const rs = [...document.querySelectorAll('svg.graph2d text.label.is-labelled')]
         .filter((e) => getComputedStyle(e).visibility !== 'hidden')
         .map((e) => e.getBoundingClientRect())
       const slack = 2

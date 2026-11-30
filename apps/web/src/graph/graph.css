@@ -65,6 +65,9 @@
 }
 .graph2d .node {
   cursor: pointer;
+}
+.graph2d .node,
+.graph2d .label {
   transition: opacity 200ms;
 }
 .graph2d .node .shape {
@@ -88,10 +91,8 @@
 .graph2d .node.is-hover .shape {
   fill: var(--ink);
 }
-.graph2d .node.is-hover .label {
-  fill: var(--ink);
-}
-.graph2d .node.is-dim {
+.graph2d .node.is-dim,
+.graph2d .label.is-dim {
   opacity: 0.15;
 }
 /* The active node carries its own ring; the host outlines only when no node is active. */
@@ -118,19 +119,23 @@
   pointer-events: none;
 }
 /* At rest only groups, focused nodes and the hovered or keyboard-focused node carry a label. */
-.graph2d .node:not(.is-labelled):not(:hover):not(.is-active) .label {
+.graph2d .label:not(.is-labelled, .is-over, .is-active) {
   display: none;
 }
-.graph2d .node.is-label-hidden:not(:hover):not(.is-active) .label {
+.graph2d .label.is-label-hidden:not(.is-over, .is-active) {
   visibility: hidden;
 }
-.graph2d .node.is-selected .label {
+.graph2d .label.is-hover {
+  fill: var(--ink);
+}
+.graph2d .label.is-selected {
   fill: var(--ink);
   font-weight: 700;
 }
 @media (prefers-reduced-motion: reduce) {
   .graph2d .link,
-  .graph2d .node {
+  .graph2d .node,
+  .graph2d .label {
     transition: none;
   }
 }

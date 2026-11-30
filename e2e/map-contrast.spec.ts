@@ -8,8 +8,9 @@ waitForRouteHandlersAtTeardown()
 // transparent: pixels that differ between black and white are the text's, and the transparent shot
 // holds what is really behind them. The ratio asserted is the worst of those pixels against the
 // computed text colour. Labels and controls take separate passes, so a control's backdrop still
-// has the labels under it. Label pixels under a shape or control painted over the label are left
-// out: that is not what is behind the text. WCAG 2.2 AA: 4.5:1 for text, 3:1 for large text and glyph-only buttons.
+// has the labels under it. Label pixels under a control painted over the label are left out: that
+// is not what is behind the text. (No shape is over a label: e2e/map-label-layer.spec.ts.)
+// WCAG 2.2 AA: 4.5:1 for text, 3:1 for large text and glyph-only buttons.
 // Control hairlines are not measured: each control is identified by its text or glyph
 // (Understanding SC 1.4.11).
 
@@ -30,7 +31,7 @@ const CONTROLS = [
   '.graph-status__notice',
 ]
 // Dimmed nodes (15% opacity, DESIGN.md) are pushed back on purpose; their labels are not measured.
-const LABELS = 'svg.graph2d g.node:not(.is-dim) text.label'
+const LABELS = 'svg.graph2d text.label:not(.is-dim)'
 /** What can lie over the map. */
 const OVERLAYS = '.explore__bar :is(input, button, p), .legend, .graph-zoom button, .panel'
 
@@ -164,27 +165,10 @@ async function measure(page: Page, selectors: string[], clip?: Box): Promise<Res
           let alpha = colour[3] / 255
           for (let n: Element | null = e; n; n = n.parentElement)
             alpha *= Number(getComputedStyle(n).opacity)
-          // Painted over a label: the shapes of nodes after its own, and the controls.
+          // Painted over a label: the controls.
           const above = !(e instanceof SVGElement)
             ? []
-            : [...document.querySelectorAll(`svg.graph2d :is(.shape, .shape-ring), ${overlays}`)]
-                .filter(
-                  (o) =>
-                    !(o instanceof SVGElement) ||
-                    (!e.parentElement!.contains(o) &&
-                      e.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING),
-                )
-                .map((o) => {
-                  const r = o.getBoundingClientRect()
-                  // An SVG box leaves out the stroke, which paints half its width outside the
-                  // shape: diamonds join round, and the group rings (circles, squares) fit.
-                  const outset =
-                    o instanceof SVGGraphicsElement
-                      ? (parseFloat(getComputedStyle(o).strokeWidth) / 2) * o.getScreenCTM()!.a
-                      : 0
-                  const [x, y] = [r.x - outset, r.y - outset]
-                  return new DOMRect(x, y, r.width + 2 * outset, r.height + 2 * outset)
-                })
+            : [...document.querySelectorAll(overlays)].map((o) => o.getBoundingClientRect())
           const covered = (px: number, py: number) =>
             above.some(
               (r) => px > r.left - 1 && px < r.right + 1 && py > r.top - 1 && py < r.bottom + 1,
@@ -336,31 +320,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
   })
 }
-
-test('only the paint of a shape over a label is left out of its backdrop', async ({ page }) => {
-  // A dimmed, zoomed shape: its geometry starts past the label (which ends at 110px), its stroke
-  // reaches back over it, to 101px.
-  await page.setContent(`
-    <body style="margin: 0; background: #e8e6e1">
-      <svg class="graph2d" width="200" height="60">
-        <g><text class="label" x="10" y="35" textLength="100" lengthAdjust="spacingAndGlyphs"
-          style="font: 20px monospace; fill: #67645e">MMMMM</text></g>
-        <g transform="scale(2)" opacity="0.15"><path class="shape" d="M56.5 7.5 h15 v15 h-15 Z"
-          fill="none" stroke="#000" stroke-width="12" stroke-linejoin="round" /></g>
-      </svg>
-    </body>`)
-  await page.addStyleTag({ content: STILL_CSS })
-  const label = () => measure(page, ['svg.graph2d text.label'])
-  expect(failing(await label())).toEqual([])
-  // The same shade just clear of the stroke, behind the label, is still read.
-  await page.locator('svg.graph2d').evaluate((svg) => {
-    svg.insertAdjacentHTML(
-      'afterbegin',
-      '<rect x="96" y="10" width="4" height="40" opacity="0.15" />',
-    )
-  })
-  expect(failing(await label())).toHaveLength(1)
-})
 
 test('every glyph-only button in Explore has an accessible name', async ({ page }) => {
   // A selection and a typed query together show every glyph: zoom, clear and the panel's three.

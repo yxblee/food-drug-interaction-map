@@ -198,6 +198,10 @@ export function create2d(opts: RendererOptions): GraphRenderer {
     )
   }
 
+  // A node is drawn twice: its shape in g.nodes, and its name in g.labels above every shape.
+  // Both carry the node's datum and state classes.
+  const parts = () => root!.selectAll<SVGElement, SimNode>('g.node, text.label')
+
   function positions() {
     if (!root) return
     root
@@ -206,17 +210,14 @@ export function create2d(opts: RendererOptions): GraphRenderer {
       .attr('y1', (l) => (l.source as SimNode).y ?? 0)
       .attr('x2', (l) => (l.target as SimNode).x ?? 0)
       .attr('y2', (l) => (l.target as SimNode).y ?? 0)
-    root
-      .selectAll<SVGGElement, SimNode>('g.node')
-      .attr('transform', (n) => `translate(${n.x ?? 0},${n.y ?? 0})`)
+    parts().attr('transform', (n) => `translate(${n.x ?? 0},${n.y ?? 0})`)
   }
 
   function paintFocus() {
     if (!root) return
     const { selected, focus: f } = focus
     const inFocus = (k: string) => !f || f.has(k)
-    root
-      .selectAll<SVGGElement, SimNode>('g.node')
+    parts()
       .classed('is-dim', (n) => !inFocus(n.key))
       .classed('is-selected', (n) => n.key === selected)
       .classed('is-labelled', (n) => !!n.group || (!!f && f.has(n.key)))
@@ -234,26 +235,25 @@ export function create2d(opts: RendererOptions): GraphRenderer {
   // collide with a higher-priority one. Re-run whenever zoom, size or focus changes.
   function paintLabels() {
     if (!root) return
-    const els = root.selectAll<SVGGElement, SimNode>('g.node.is-labelled')
+    const els = root.selectAll<SVGTextElement, SimNode>('text.label.is-labelled')
     // Undo last pass's nudge so boxes are measured where the label naturally sits.
     root.selectAll('text.label').attr('dx', null).attr('dy', null)
     const bounds = host?.getBoundingClientRect()
     const k = svg ? zoomTransform(svg.node()!).k : 1
     const boxes: LabelBox[] = []
     els.each(function (n) {
-      const r = this.querySelector('text.label')?.getBoundingClientRect()
-      if (r)
-        boxes.push({
-          key: n.key,
-          name: n.name,
-          weight: n.weight,
-          selected: this.classList.contains('is-selected'),
-          dimmed: this.classList.contains('is-dim'),
-          x: r.x,
-          y: r.y,
-          w: r.width,
-          h: r.height,
-        })
+      const r = this.getBoundingClientRect()
+      boxes.push({
+        key: n.key,
+        name: n.name,
+        weight: n.weight,
+        selected: this.classList.contains('is-selected'),
+        dimmed: this.classList.contains('is-dim'),
+        x: r.x,
+        y: r.y,
+        w: r.width,
+        h: r.height,
+      })
     })
     const shown = chooseLabels(
       boxes,
@@ -270,18 +270,19 @@ export function create2d(opts: RendererOptions): GraphRenderer {
       })
       if (dx || dy)
         root
-          .selectAll<SVGGElement, SimNode>('g.node.is-selected text.label')
+          .selectAll<SVGTextElement, SimNode>('text.label.is-selected')
           .attr('dx', dx / k)
           .attr('dy', dy / k)
     }
-    root
-      .selectAll<SVGGElement, SimNode>('g.node')
-      .classed('is-label-hidden', (n) => boxes.some((b) => b.key === n.key) && !shown.has(n.key))
+    parts().classed(
+      'is-label-hidden',
+      (n) => boxes.some((b) => b.key === n.key) && !shown.has(n.key),
+    )
   }
 
   function paintHover(key: string | null) {
     if (!root) return
-    root.selectAll<SVGGElement, SimNode>('g.node').classed('is-hover', (n) => n.key === key)
+    parts().classed('is-hover', (n) => n.key === key)
     root
       .selectAll<SVGLineElement, SimLink>('line.link')
       .classed('is-hover', (l) => !!key && (endKey(l.source) === key || endKey(l.target) === key))
@@ -388,9 +389,21 @@ export function create2d(opts: RendererOptions): GraphRenderer {
         .append('path')
         .attr('class', 'shape')
         .attr('d', (n) => shapePath(n))
-      node
-        .append('text')
-        .attr('class', 'label')
+      // Shows the name while the pointer is over the drawn shape.
+      node.on('pointerenter pointerleave', (e: PointerEvent, over) =>
+        root
+          ?.selectAll<SVGTextElement, SimNode>('text.label')
+          .classed('is-over', (n) => e.type === 'pointerenter' && n.key === over.key),
+      )
+      // Hidden from assistive tech: each node's button is already named for it.
+      root
+        .append('g')
+        .attr('class', 'labels')
+        .attr('aria-hidden', 'true')
+        .selectAll('text')
+        .data(nodes)
+        .join('text')
+        .attr('class', (n) => `label${n.group ? ' label--group' : ''}`)
         .attr('text-anchor', 'middle')
         .attr('y', (n) => -nodeRadius(n) - 6)
         .text((n) => n.name.toUpperCase())
@@ -426,7 +439,7 @@ export function create2d(opts: RendererOptions): GraphRenderer {
     },
 
     setActive(key) {
-      root?.selectAll<SVGGElement, SimNode>('g.node').classed('is-active', (n) => n.key === key)
+      if (root) parts().classed('is-active', (n) => n.key === key)
       if (key) host?.setAttribute('aria-activedescendant', nodeDomId(key))
       else host?.removeAttribute('aria-activedescendant')
     },
