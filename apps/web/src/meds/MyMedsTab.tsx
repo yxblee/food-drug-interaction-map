@@ -46,8 +46,10 @@ export function MyMedsTab({
   const ix = useMemo(() => buildIndex(graph.nodes, graph.interactions, graph.pairings), [graph])
   const [query, setQuery] = useState('')
   const [notice, setNotice] = useState('')
-  // The list before "Clear all", in memory only, for UNDO_MS.
+  // The list before a removal or "Clear all", in memory only, for UNDO_MS.
   const [undo, setUndo] = useState<{
+    done: string
+    restored: string
     ids: string[]
     names: string[]
     brands: Record<string, string>
@@ -59,6 +61,16 @@ export function MyMedsTab({
   const dropUndo = () => {
     window.clearTimeout(undoTimer.current)
     setUndo(null)
+  }
+  /** Call before changing the list: keeps it as it is now, and says what was done to it. */
+  const offerUndo = (done: string, restored: string) => {
+    dropUndo()
+    setUndo({ done, restored, ids: meds, names: notChecked, brands })
+    setNotice(done)
+    undoTimer.current = window.setTimeout(() => {
+      setUndo(null)
+      setNotice((n) => (n === done ? '' : n))
+    }, UNDO_MS)
   }
 
   const candidates = useMemo(
@@ -103,10 +115,13 @@ export function MyMedsTab({
     const keep = meds[i + 1] ?? meds[i - 1]
     if (keep) document.getElementById(chipId(keep))?.focus()
     else input.current?.focus()
-    dropUndo()
-    setNotice(`${name(id)} removed`)
+    offerUndo(`${name(id)} removed`, `${name(id)} restored`)
     setMeds((m) => m.filter((x) => x !== id))
     setBrands(({ [id]: _gone, ...rest }) => rest)
+  }
+  const removeNotChecked = (typed: string) => {
+    offerUndo(`${typed} removed`, `${typed} restored`)
+    setNotChecked((l) => l.filter((x) => x !== typed))
   }
   const addNotChecked = (raw: string) => {
     const typed = raw.trim()
@@ -121,16 +136,10 @@ export function MyMedsTab({
     setNotChecked((n) => [...n, typed])
   }
   const clearAll = () => {
-    setUndo({ ids: meds, names: notChecked, brands })
+    offerUndo('List cleared', 'List restored')
     setMeds(() => [])
     setBrands(() => ({}))
     setNotChecked(() => [])
-    setNotice('List cleared')
-    window.clearTimeout(undoTimer.current)
-    undoTimer.current = window.setTimeout(() => {
-      setUndo(null)
-      setNotice((n) => (n === 'List cleared' ? '' : n))
-    }, UNDO_MS)
     input.current?.focus()
   }
   const copyWarnings = () => {
@@ -162,18 +171,19 @@ export function MyMedsTab({
   }
   const answerShared = (add: boolean) => {
     if (add && shared) {
+      dropUndo()
       const n = shared.ids.filter((id) => !meds.includes(id)).length
       setNotice(`Added ${plural(n, 'medication', 'medications')}`)
     } else setNotice('')
     resolveShared(add)
     input.current?.focus()
   }
-  const undoClear = () => {
+  const undoChange = () => {
     if (!undo) return
     setMeds(() => undo.ids)
     setBrands(() => undo.brands)
     setNotChecked(() => undo.names)
-    setNotice('List restored')
+    setNotice(undo.restored)
     dropUndo()
     input.current?.focus()
   }
@@ -273,7 +283,9 @@ export function MyMedsTab({
         <p role="status" className="meds__status">
           {undo ? (
             <>
-              List cleared · <button onClick={undoClear}>Undo</button>
+              {/* A later Copy or Share notice leaves the list as is, so both show. */}
+              {notice && notice !== undo.done && `${notice.replace(/\.$/, '')}. `}
+              {undo.done} · <button onClick={undoChange}>Undo</button>
             </>
           ) : (
             notice
@@ -295,10 +307,7 @@ export function MyMedsTab({
             <li key={n} className="chip chip--unchecked">
               {n}
               <span className="mono-label">not checked</span>
-              <button
-                aria-label={`Remove ${n}`}
-                onClick={() => setNotChecked((l) => l.filter((x) => x !== n))}
-              >
+              <button aria-label={`Remove ${n}`} onClick={() => removeNotChecked(n)}>
                 ✕
               </button>
             </li>

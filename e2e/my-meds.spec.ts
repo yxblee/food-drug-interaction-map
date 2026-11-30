@@ -585,3 +585,140 @@ test('a typo suggests the Drug and never adds it without a pick', async ({ page 
   await page.getByRole('option', { name: /^Atorvastatin/ }).click()
   await expect(chips).toContainText('Atorvastatin')
 })
+
+test('removing one Medication offers Undo, which restores its place and Brand name', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  const input = page.getByLabel('Add a medication')
+  for (const med of ['warfarin', 'Zocor', 'amlodipine']) {
+    await input.fill(med)
+    await input.press('Enter')
+  }
+  const chips = page.getByRole('list', { name: 'Your medications' }).getByRole('listitem')
+  const results = page.getByRole('status').filter({ hasText: 'foods to watch' })
+  const before = await results.textContent()
+
+  await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
+  const status = page.locator('.meds__status').first()
+  await expect(status).toHaveText('Simvastatin removed · Undo')
+  await expect(chips).toHaveCount(2)
+  await expect(results).not.toHaveText(before!)
+  const target = await page.getByRole('button', { name: 'Undo' }).boundingBox()
+  expect(Math.min(target!.width, target!.height)).toBeGreaterThanOrEqual(44)
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(status).toHaveText('Simvastatin restored')
+  await expect(input).toBeFocused()
+  await expect(chips).toHaveText([/^Warfarin/, /^Simvastatin \(Zocor\)/, /^Amlodipine/])
+  await expect(results).toHaveText(before!)
+
+  await page.reload()
+  await expect(chips).toHaveText([/^Warfarin/, /^Simvastatin \(Zocor\)/, /^Amlodipine/])
+})
+
+test('removing a not-checked name offers Undo, which restores its place', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  const input = page.getByLabel('Add a medication')
+  for (const med of ['warfarin', 'Eliquis', 'Xarelto']) {
+    await input.fill(med)
+    await input.press('Enter')
+  }
+  const chips = page.getByRole('list', { name: 'Your medications' }).getByRole('listitem')
+
+  await page.getByRole('button', { name: 'Remove Eliquis' }).click()
+  const status = page.locator('.meds__status').first()
+  await expect(status).toHaveText('Eliquis removed · Undo')
+  await expect(chips).toHaveText([/^Warfarin/, /^Xarelto/])
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(status).toHaveText('Eliquis restored')
+  await expect(chips).toHaveText([/^Warfarin/, /^Eliquis/, /^Xarelto/])
+  await expect(page.getByText('Not checked: Eliquis, Xarelto.')).toBeVisible()
+})
+
+test('a later list change drops the earlier Undo, so Undo never restores a stale list', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  const input = page.getByLabel('Add a medication')
+  const add = async (med: string) => {
+    await input.fill(med)
+    await input.press('Enter')
+  }
+  for (const med of ['warfarin', 'simvastatin', 'amlodipine']) await add(med)
+  const chips = page.getByRole('list', { name: 'Your medications' }).getByRole('listitem')
+  const status = page.locator('.meds__status').first()
+  const undo = page.getByRole('button', { name: 'Undo' })
+
+  // A later removal replaces it: Undo brings back only the last one.
+  await page.getByRole('button', { name: 'Remove Warfarin' }).click()
+  await page.getByRole('button', { name: 'Remove Amlodipine' }).click()
+  await expect(status).toHaveText('Amlodipine removed · Undo')
+  await undo.click()
+  await expect(chips).toHaveText([/^Simvastatin/, /^Amlodipine/])
+  await expect(undo).toHaveCount(0)
+
+  // A later add drops it.
+  await page.getByRole('button', { name: 'Remove Amlodipine' }).click()
+  await add('Eliquis')
+  await expect(undo).toHaveCount(0)
+
+  // Clear all replaces it: Undo brings back the list as it was when cleared.
+  await page.getByRole('button', { name: 'Remove Eliquis' }).click()
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(status).toHaveText('List cleared · Undo')
+  await undo.click()
+  await expect(chips).toHaveText([/^Simvastatin/])
+
+  // So does adding the medications from a Share link.
+  await page.evaluate(() => (location.hash = '#meds=warfarin'))
+  await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(chips).toHaveText([/^Warfarin/])
+  await expect(undo).toHaveCount(0)
+  await expect(status).toHaveText('Added 1 medication')
+})
+
+test('the removal Undo goes away after ten seconds, and does not hide other notices', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.clock.install()
+  await page.goto('./')
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  const input = page.getByLabel('Add a medication')
+  for (const med of ['warfarin', 'simvastatin']) {
+    await input.fill(med)
+    await input.press('Enter')
+  }
+  const status = page.locator('.meds__status').first()
+
+  await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
+  await page.getByRole('button', { name: 'Copy' }).click()
+  await expect(status).toHaveText('Copied to clipboard. Simvastatin removed · Undo')
+
+  await page.clock.runFor(10_000)
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  await expect(status).toHaveText('Copied to clipboard')
+})
+
+test('the removed notice clears with its Undo', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('./')
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  await page.getByLabel('Add a medication').fill('warfarin')
+  await page.getByLabel('Add a medication').press('Enter')
+
+  // Paused, so a slow machine cannot use up the last second before the check.
+  await page.clock.pauseAt(new Date(Date.now() + 60_000))
+  await page.getByRole('button', { name: 'Remove Warfarin' }).click()
+  await page.clock.runFor(9_000)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  await page.clock.runFor(1_000)
+  await expect(page.locator('.meds__status').first()).toHaveText('')
+})
