@@ -1,0 +1,201 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// #251: forced colours (Windows High Contrast). Severity, selected state, the focus ring and the
+// 2D map's nodes and edges stay visible and distinct, in system colours.
+
+test.use({ contextOptions: { forcedColors: 'active', reducedMotion: 'reduce' } })
+
+/** What a CSS system colour keyword resolves to in this page. */
+const system = (page: Page, name: string) =>
+  page.evaluate((name) => {
+    const probe = document.body.appendChild(document.createElement('i'))
+    probe.style.cssText = `forced-color-adjust: none; color: ${name}`
+    const { color } = getComputedStyle(probe)
+    probe.remove()
+    return color
+  }, name)
+
+const css = (at: Locator, prop: string, pseudo?: string) =>
+  at.evaluate((el, [prop, pseudo]) => getComputedStyle(el, pseudo).getPropertyValue(prop!), [
+    prop,
+    pseudo,
+  ] as const)
+
+async function expectHighlighted(page: Page, at: Locator) {
+  await expect(at).toHaveCSS('background-color', await system(page, 'Highlight'))
+  await expect(at).toHaveCSS('color', await system(page, 'HighlightText'))
+}
+
+async function openMap(page: Page, query: string) {
+  await page.goto(`./${query}`)
+  await expect(page.locator('svg.graph2d g.node').first()).toBeAttached({ timeout: 20_000 })
+}
+
+test('every Severity badge keeps its word and a border unlike the others', async ({ page }) => {
+  await openMap(page, '?view=2d')
+  await page.getByText('How to read the map').click()
+  const badges = page.locator('.legend .badge')
+  await expect(badges).toHaveText(['Avoid', 'Caution', 'Monitor', 'Minimal'])
+  const borders = await badges.evaluateAll((all) =>
+    all.map((el) => {
+      const s = getComputedStyle(el)
+      return `${s.borderTopStyle} ${s.borderTopWidth}`
+    }),
+  )
+  expect(borders.filter((b) => b.startsWith('none') || b.endsWith(' 0px'))).toEqual([])
+  // Colour is forced to one text colour, so the border itself has to differ.
+  expect(new Set(borders).size).toBe(4)
+  const text = await system(page, 'CanvasText')
+  for (const badge of await badges.all()) await expect(badge).toHaveCSS('border-top-color', text)
+})
+
+test('the selected tab and pressed pills are filled with Highlight, hovered or not', async ({
+  page,
+}) => {
+  await openMap(page, '?view=2d')
+  const highlight = await system(page, 'Highlight')
+  await expectHighlighted(page, page.getByRole('tab', { selected: true }))
+  await expect(page.getByRole('tab', { selected: false })).not.toHaveCSS(
+    'background-color',
+    highlight,
+  )
+  // Phones have no 2D/3D toggle, so the Mechanisms pill stands for the pressed pills.
+  const pill = page.getByRole('button', { name: 'Mechanisms' })
+  for (let press = 0; press < 2; press++) {
+    await pill.click()
+    await pill.hover()
+    if ((await pill.getAttribute('aria-pressed')) === 'true') await expectHighlighted(page, pill)
+    else await expect(pill).not.toHaveCSS('background-color', highlight)
+  }
+})
+
+test('the tint toggle and the Severity toggles show which are on', async ({ page }) => {
+  await openMap(page, '?view=2d&sev=avoid,caution')
+  const group = page.getByRole('group', { name: 'Show Severities' })
+  const on = group.getByRole('button', { name: 'Avoid' })
+  const off = group.getByRole('button', { name: 'Monitor' })
+  const text = await system(page, 'CanvasText')
+  await expectHighlighted(page, on)
+  await expect(on.locator('.sev-filter__dot')).toHaveCSS(
+    'background-color',
+    await system(page, 'HighlightText'),
+  )
+  await expect(off.locator('.sev-filter__dot')).toHaveCSS('border-top-color', text)
+  await expect(off.locator('.sev-filter__dot')).not.toHaveCSS('background-color', text)
+
+  // The tint toggle's box is filled only while it is on.
+  const tint = page.locator('.app__palette')
+  for (let press = 0; press < 2; press++) {
+    await tint.click()
+    const isOn = (await tint.getAttribute('aria-pressed')) === 'true'
+    await expect
+      .poll(async () => (await css(tint, 'background-color', '::before')) === text)
+      .toBe(isOn)
+  }
+})
+
+test('the highlighted search and medication options are filled with Highlight', async ({
+  page,
+}) => {
+  await openMap(page, '?view=2d')
+  const onFill = await system(page, 'HighlightText')
+  // Quieter text inside an option must not keep its page colour on the Highlight fill.
+  async function expectOption(option: Locator) {
+    await expectHighlighted(page, option)
+    for (const part of await option.locator('*').all())
+      await expect(part).toHaveCSS('color', onFill)
+  }
+
+  await page.getByRole('combobox').first().fill('grape')
+  await page.keyboard.press('ArrowDown')
+  await expectOption(page.locator('.search .combo__option[aria-selected="true"]'))
+
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  await page.getByRole('combobox', { name: 'Add a medication' }).fill('simva')
+  await page.keyboard.press('ArrowDown')
+  await expectOption(page.locator('.combo__option[aria-selected="true"]'))
+})
+
+test('a focused control and the focused map node show a Highlight outline', async ({ page }) => {
+  await openMap(page, '?view=2d')
+  const highlight = await system(page, 'Highlight')
+  await page.keyboard.press('Tab')
+  const focused = page.locator(':focus-visible')
+  await expect(focused).toHaveCSS('outline-style', 'solid')
+  await expect(focused).toHaveCSS('outline-color', highlight)
+  expect(parseFloat(await css(focused, 'outline-width'))).toBeGreaterThanOrEqual(2)
+
+  await page.getByRole('application', { name: 'Map of foods, drugs and mechanisms' }).focus()
+  await page.keyboard.press('ArrowRight')
+  const ring = page.locator('svg.graph2d .focus-ring')
+  await expect(ring).toHaveCSS('display', 'inline')
+  await expect(ring).toHaveCSS('stroke', highlight)
+  expect(parseFloat(await css(ring, 'stroke-width'))).toBeGreaterThanOrEqual(3)
+})
+
+test('2D map nodes and edges are drawn in system colours; selected and dimmed stand out', async ({
+  page,
+}) => {
+  await openMap(page, '?view=2d&node=drug:simvastatin')
+  const text = await system(page, 'CanvasText')
+  const canvas = await system(page, 'Canvas')
+  const highlight = await system(page, 'Highlight')
+  const gray = await system(page, 'GrayText')
+  const map = page.locator('svg.graph2d')
+
+  const normal = map.locator('.node:not(.node--mechanism, .is-dim, .is-selected) .shape').first()
+  await expect(normal).toHaveCSS('fill', text)
+  await expect(normal).toHaveCSS('stroke', canvas)
+
+  const selected = map.locator('.node.is-selected .shape')
+  await expect(selected).toHaveCSS('fill', highlight)
+  await expect(selected).toHaveCSS('stroke', text)
+
+  const dim = map.locator('.node.is-dim').first()
+  await expect(dim).toHaveCSS('opacity', '1')
+  await expect(dim.locator('.shape')).toHaveCSS('fill', canvas)
+  await expect(dim.locator('.shape')).toHaveCSS('stroke', gray)
+
+  const link = map.locator('.link.is-focus').first()
+  await expect(link).toHaveCSS('stroke', text)
+  await expect(link).toHaveCSS('opacity', '1')
+  const dimLink = map.locator('.link.is-dim').first()
+  await expect(dimLink).toHaveCSS('stroke', gray)
+  await expect(dimLink).toHaveCSS('opacity', '1')
+  await expect(dimLink).not.toHaveCSS('stroke-dasharray', 'none')
+
+  const label = map.locator('.label.is-selected')
+  await expect(label).toHaveCSS('fill', text)
+  await expect(label).toHaveCSS('stroke', canvas)
+})
+
+test('2D map edges tell the Severities apart without colour', async ({ page }) => {
+  await openMap(page, '?view=2d')
+  const text = await system(page, 'CanvasText')
+  const looks: string[] = []
+  for (const sev of ['avoid', 'caution', 'monitor', 'minimal']) {
+    const link = page.locator(`svg.graph2d .link.sev-${sev}`).first()
+    await expect(link).toHaveCSS('stroke', text)
+    looks.push(`${await css(link, 'stroke-width')} ${await css(link, 'stroke-dasharray')}`)
+  }
+  expect(new Set(looks).size).toBe(4)
+})
+
+test.describe('without forced colours', () => {
+  test.use({ contextOptions: { forcedColors: 'none', reducedMotion: 'reduce' } })
+
+  test('badges, map edges and the selected tab render as before', async ({ page }) => {
+    await openMap(page, '?view=2d')
+    await page.getByText('How to read the map').click()
+    for (const badge of await page.locator('.legend .badge').all()) {
+      await expect(badge).toHaveCSS('border-top-width', '1px')
+      await expect(badge).toHaveCSS('border-top-style', 'solid')
+    }
+    for (const sev of ['avoid', 'caution', 'monitor'])
+      await expect(page.locator(`svg.graph2d .link.sev-${sev}`).first()).toHaveCSS(
+        'stroke-width',
+        '1.25px',
+      )
+    await expect(page.getByRole('tab', { selected: true })).toHaveCSS('forced-color-adjust', 'auto')
+  })
+})

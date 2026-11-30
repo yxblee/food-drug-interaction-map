@@ -300,3 +300,45 @@ h3 {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+/* Forced colours (Windows High Contrast) swaps in the system palette, flattening our fills and
+   shadows: put Severity, selection and focus back with border shape and system colours. `:root`
+   outranks the component sheets, whatever order they load in. The 2D map: graph/graph.css. */
+@media (forced-colors: active) {
+  /* One text colour for every Severity, so the borders differ: heaviest for the most serious. */
+  :root .badge--avoid {
+    border-width: 3px;
+  }
+  :root .badge--caution {
+    border-width: 3px;
+    border-style: double;
+  }
+  :root .badge--minimal {
+    border-style: dashed;
+  }
+  /* `none` drops the backplate behind text, which would cover the fill. It also lets our own
+     colours through, so the tokens the label and its parts use are remapped. */
+  :root
+    :is(
+      .pill-button:is([aria-pressed='true'], [aria-selected='true']),
+      .combo__option[aria-selected='true']
+    ) {
+    forced-color-adjust: none;
+    --ink: HighlightText;
+    --muted: HighlightText;
+    --paper: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  :root .sev-filter__btn[aria-pressed='true'] .sev-filter__dot {
+    background: HighlightText;
+    border-color: HighlightText;
+    box-shadow: none;
+  }
+  :root .app__palette[aria-pressed='true']::before {
+    background: CanvasText;
+  }
+  :root :focus-visible {
+    outline-color: Highlight;
+  }
+}
