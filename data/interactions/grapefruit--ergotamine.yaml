@@ -23,6 +23,10 @@ citations:
     title: ERGOTAMINE TARTRATE [Pangea Pharmaceuticals LLC]
     url: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a9582fdb-7ddd-4f69-aa7a-66247cdb8c92
     setid: a9582fdb-7ddd-4f69-aa7a-66247cdb8c92
+  - type: "review"
+    title: "Interactions between grapefruit juice and cardiovascular drugs."
+    url: "https://pubmed.ncbi.nlm.nih.gov/15449971/"
+    pmid: "15449971"
 status: approved
 source: openfda
 reviewed_at: 2026-11-18

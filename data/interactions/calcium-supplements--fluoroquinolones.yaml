@@ -5,12 +5,16 @@ mechanisms: [chelation]
 severity: caution
 effect: decreases
 summary: "Calcium supplements can bind quinolone antibiotics in the gut so less is absorbed."
-advice: "Take the antibiotic 2 hours before or 2 hours after a calcium supplement, unless your pharmacist gives different timing."
-details: "The NIH fact sheet says taking calcium supplements at the same time as quinolones such as ciprofloxacin, gemifloxacin and moxifloxacin can reduce how much of the antibiotic is absorbed, and that separating them by 2 hours before or after prevents this."
+advice: "Take the antibiotic at least 2 hours before or 6 hours after a calcium supplement, unless your pharmacist gives different timing."
+details: "The NIH fact sheet says taking calcium supplements at the same time as quinolones such as ciprofloxacin, gemifloxacin and moxifloxacin can reduce how much of the antibiotic is absorbed, and that separating them by 2 hours before or after prevents this. The Cipro label says to take ciprofloxacin at least 2 hours before or 6 hours after products containing calcium; the advice uses that longer gap."
 citations:
   - type: "guideline"
     title: "NIH Office of Dietary Supplements: Calcium fact sheet for health professionals (Interactions with Medications)"
     url: "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/"
+  - type: "label"
+    title: "CIPRO (CIPROFLOXACIN HYDROCHLORIDE) TABLET, FILM COATED CIPRO (CIPROFLOXACIN) KIT [BAYER HEALTHCARE PHARMACEUTICALS INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0"
+    setid: "888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0"
 status: approved
 source: ods
 reviewed_at: 2026-11-18
