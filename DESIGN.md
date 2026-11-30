@@ -278,6 +278,9 @@ The fold-out map. 2D (d3) and 3D (3d-force-graph) render the same data. At rest:
 ### Map Legend
 A collapsed "How to read the map" disclosure, bottom-left over the graph: square, frosted when closed and solid when open or hovered, hairline outline, mono summary with a +/− marker and a 44px target. Open, it shows the three node shapes, the outlined group/class form, the four severity line samples at their real weights, and one line explaining the Color toggle. With nothing selected and no search, the Explore bar offers "New here? Try grapefruit".
 
+### Forced Colours
+In forced-colours mode (Windows High Contrast) system colours replace the palette, so state rests on shape. Severity badges keep their word and differ by border (avoid 3px solid, caution double, monitor 1px solid, minimal dashed). Selected tabs, pressed pills and the highlighted combobox option fill with Highlight. On the 2D map and its key everything draws in CanvasText with edge weight by severity even without a selection (dimmed edges excepted); the selected and hovered nodes fill with Highlight; dimmed nodes are hollow dashed GrayText and dimmed edges dotted; hovered edges turn Highlight, severity edges keeping their weight; the Highlight focus ring sits in a CanvasText band. The rules are the `forced-colors` blocks in `styles.css` and `graph/graph.css`.
+
 ### Motion
 Paper and ink cross-fade over 400ms `ease` when the tint or colour mode changes; graph focus/dim changes fade over 200ms. Both are removed under `prefers-reduced-motion`.
 
