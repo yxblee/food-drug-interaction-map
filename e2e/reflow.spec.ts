@@ -233,6 +233,14 @@ test('320×256 Explore scrolls from the edge beside the map', async ({ page }) =
   await view.evaluate((el) => (el.scrollTop = (el.scrollHeight - el.clientHeight) / 2))
   const middle = await scrollTop()
   expect(middle).toBeGreaterThan(0)
+  // Without this the wheel could land on a taller bar and pass with no edge at all.
+  const onMap = (x: number) =>
+    page.evaluate(
+      ([x, y]) => !!document.elementFromPoint(x, y)?.closest('.graph-host'),
+      [x, box.y + box.height / 2],
+    )
+  expect(await onMap(box.x + box.width / 2)).toBe(true)
+  expect(await onMap(box.x + 20)).toBe(false)
   await page.mouse.move(box.x + 20, box.y + box.height / 2)
   await page.mouse.wheel(0, -2000)
   await expect.poll(scrollTop).toBe(0)
