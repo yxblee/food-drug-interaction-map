@@ -1,8 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 // WCAG 1.4.10 Reflow (320 CSS px; 320×256 is 1280×1024 at 400%) and 1.4.12 Text Spacing (#252).
-waitForRouteHandlersAtTeardown()
 test.use({ viewport: { width: 320, height: 256 } })
 
 const TEXT_SPACING = `
@@ -16,18 +14,20 @@ const openAll = (root: Locator) =>
 const chromeControls = (page: Page) => [
   page.getByRole('tab', { name: 'Explore' }),
   page.getByRole('tab', { name: 'My meds' }),
+  page.getByRole('button', { name: /^Color/ }),
+  page.getByRole('contentinfo').locator('summary'),
   page.getByRole('button', { name: 'About the data' }),
 ]
 
 const pages: {
   name: string
-  content: string
+  content: string[]
   open: (page: Page) => Promise<Locator>
   controls: (page: Page) => Locator[]
 }[] = [
   {
     name: 'My meds',
-    content: '.meds',
+    content: ['.meds'],
     async open(page) {
       await page.goto('./?tab=meds')
       const input = page.getByLabel('Add a medication')
@@ -39,6 +39,14 @@ const pages: {
       await input.blur()
       const root = page.locator('.meds')
       await openAll(root)
+      // Rows load their Interactions when opened; measure only once they are all there.
+      await expect
+        .poll(() =>
+          root.evaluate((el) =>
+            [...el.querySelectorAll('.warning')].every((w) => w.querySelector('.irow')),
+          ),
+        )
+        .toBe(true)
       return root
     },
     controls: (page) => [
@@ -49,7 +57,7 @@ const pages: {
   },
   {
     name: 'Explore Drug panel',
-    content: 'aside.panel',
+    content: ['aside.panel', '.explore__bar', '.legend'],
     async open(page) {
       await page.goto('./?node=drug:warfarin')
       const panel = page.locator('aside.panel')
@@ -72,7 +80,7 @@ const pages: {
   },
   {
     name: 'About the data',
-    content: '.about',
+    content: ['.about'],
     async open(page) {
       await page.goto('./')
       await page.getByRole('button', { name: 'About the data' }).click()
@@ -103,6 +111,13 @@ async function expectNoSidewaysScroll(page: Page, root: Locator) {
 async function expectReachable(control: Locator) {
   await control.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await expect(control).toBeInViewport({ ratio: 0.99 })
+  // A person cannot scroll a box that hides its overflow; scrollIntoView can.
+  const forced = await control.evaluate((el) => {
+    for (let a = el.parentElement; a; a = a.parentElement)
+      if (a.scrollTop && /hidden|clip/.test(getComputedStyle(a).overflowY)) return a.className
+    return null
+  })
+  expect(forced, `only reachable by script: ${control}`).toBeNull()
   const covered = await control.evaluate((el) => {
     const r = el.getBoundingClientRect()
     const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
@@ -142,7 +157,9 @@ const spilledText = (page: Page, selectors: string[]) =>
           const outside = (b: DOMRect) => t.left < b.left - 1 || t.right > b.right + 1
           if (t.left < -1 || t.right > innerWidth + 1) fail('off screen in', el)
           const own = el.closest('button, .chip, .badge, summary, h1, h2, h3, h4')
-          if (own && outside(own.getBoundingClientRect())) fail('spills sideways from', own)
+          const box = own?.getBoundingClientRect()
+          if (box && (outside(box) || t.top < box.top - 3 || t.bottom > box.bottom + 3))
+            fail('spills out of', own!)
           for (const a of ancestors) {
             const s = getComputedStyle(a)
             const b = a.getBoundingClientRect()
@@ -190,7 +207,11 @@ for (const { name, content, open, controls } of pages) {
       const root = await open(page)
       if (spaced) await page.addStyleTag({ content: TEXT_SPACING })
       await expectNoSidewaysScroll(page, root)
-      const roots = ['.app__bar', '.app__footer', content]
+      // The disclaimer stays on screen without scrolling to it (DESIGN.md).
+      await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 0.99 })
+      const roots = ['.app__bar', '.app__footer', ...content]
+      // A renamed class would otherwise measure nothing and pass.
+      for (const selector of roots) await expect(page.locator(selector)).toHaveCount(1)
       expect.soft(await spilledText(page, roots), 'clipped or spilled text').toEqual([])
       expect.soft(await overlaps(page, roots), 'overlapping boxes').toEqual([])
       for (const control of controls(page)) await expectReachable(control)
