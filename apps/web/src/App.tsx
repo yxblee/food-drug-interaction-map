@@ -71,7 +71,7 @@ export function App() {
     document.querySelector<HTMLElement>('.graph-host')?.focus()
   }, [state.tab, graph])
 
-  // After the Explore pointer to My meds, keyboard focus follows to the Add box.
+  // After an Explore pointer to My meds, keyboard focus follows to the Add box.
   useEffect(() => {
     if (!focusMeds.current || state.tab !== 'meds' || !graph) return
     focusMeds.current = false
@@ -172,7 +172,8 @@ export function App() {
               palette={palette}
               medsFilter={medsFilter}
               clearMedsFilter={() => update({ meds: false })}
-              hasMeds={meds.length > 0}
+              meds={meds}
+              addMed={(id) => setMeds((m) => (m.includes(id) ? m : [...m, id]))}
               openMeds={openMeds}
             />
           ) : (

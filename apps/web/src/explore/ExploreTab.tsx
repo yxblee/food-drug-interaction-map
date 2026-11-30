@@ -25,7 +25,8 @@ export interface ExploreTabProps {
   palette: Palette
   medsFilter: Set<string> | null
   clearMedsFilter: () => void
-  hasMeds: boolean
+  meds: string[]
+  addMed: (id: string) => void
   openMeds: () => void
 }
 
@@ -36,7 +37,8 @@ export function ExploreTab({
   palette,
   medsFilter,
   clearMedsFilter,
-  hasMeds,
+  meds,
+  addMed,
   openMeds,
 }: ExploreTabProps) {
   // Search, browsing and highlighting all work within what the graph currently shows.
@@ -153,7 +155,7 @@ export function ExploreTab({
               Try grapefruit
             </button>
             {/* Only while the list is empty: otherwise the person already knows My meds. */}
-            {!hasMeds && (
+            {meds.length === 0 && (
               <>
                 {' · Taking medicines? '}
                 <button className="link-button" onClick={openMeds}>
@@ -205,6 +207,9 @@ export function ExploreTab({
           onNext={next}
           onClose={close}
           onNotFound={onNotFound}
+          meds={meds}
+          onAddMed={addMed}
+          onOpenMeds={openMeds}
         />
       )}
     </div>
