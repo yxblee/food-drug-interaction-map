@@ -231,7 +231,7 @@ export function create2d(opts: RendererOptions): GraphRenderer {
     paintLabels()
   }
 
-  // Hides (visibility, so layout and the a11y tree are untouched) labels, dimmed ones included, that
+  // Hides (visibility, so layout is untouched) labels, dimmed ones included, that
   // collide with a higher-priority one. Re-run whenever zoom, size or focus changes.
   function paintLabels() {
     if (!root) return
@@ -389,12 +389,13 @@ export function create2d(opts: RendererOptions): GraphRenderer {
         .append('path')
         .attr('class', 'shape')
         .attr('d', (n) => shapePath(n))
-      // Shows the name while the pointer is over the drawn shape.
-      node.on('pointerenter pointerleave', (e: PointerEvent, over) =>
+      // Shows the name while the mouse is over the drawn shape; touch never triggers it.
+      node.on('pointerenter pointerleave', (e: PointerEvent, over) => {
+        const entered = e.type === 'pointerenter' && e.pointerType === 'mouse'
         root
           ?.selectAll<SVGTextElement, SimNode>('text.label')
-          .classed('is-over', (n) => e.type === 'pointerenter' && n.key === over.key),
-      )
+          .classed('is-shape-hover', (n) => entered && n.key === over.key)
+      })
       // Hidden from assistive tech: each node's button is already named for it.
       root
         .append('g')

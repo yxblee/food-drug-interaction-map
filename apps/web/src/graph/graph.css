@@ -119,10 +119,10 @@
   pointer-events: none;
 }
 /* At rest only groups, focused nodes and the hovered or keyboard-focused node carry a label. */
-.graph2d .label:not(.is-labelled, .is-over, .is-active) {
+.graph2d .label:not(.is-labelled, .is-shape-hover, .is-active) {
   display: none;
 }
-.graph2d .label.is-label-hidden:not(.is-over, .is-active) {
+.graph2d .label.is-label-hidden:not(.is-shape-hover, .is-active) {
   visibility: hidden;
 }
 .graph2d .label.is-hover {

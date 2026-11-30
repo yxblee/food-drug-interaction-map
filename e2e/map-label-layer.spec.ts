@@ -63,19 +63,29 @@ test('hover and keyboard focus show a label at rest', async ({ page }) => {
     return ''
   })
   await expect(label(page, name)).toBeHidden()
-  await page.locator(`svg.graph2d g.node[aria-label$=": ${name}"] .shape`).hover()
+  // Touch never triggers hover (DESIGN.md).
+  const node = page.locator(`svg.graph2d g.node[aria-label$=": ${name}"]`)
+  await node.dispatchEvent('pointerenter', { pointerType: 'touch' })
+  await expect(label(page, name)).toBeHidden()
+  await node.locator('.shape').hover()
   await expect(label(page, name)).toBeVisible()
   await page.mouse.move(0, 0)
   await expect(label(page, name)).toBeHidden()
 
+  const unlabelled = await page
+    .locator('svg.graph2d g.node:not(.is-labelled)')
+    .evaluateAll((all) => all.map((n) => n.id))
   const graph = page.getByRole('application', { name: 'Map of foods, drugs and mechanisms' })
   await graph.focus()
-  for (let i = 0; i < 3; i++) {
+  // Arrow on until the active node is one with no label at rest.
+  let id = ''
+  await expect(async () => {
     await page.keyboard.press('ArrowRight')
-    const id = await graph.getAttribute('aria-activedescendant')
-    const active = await page.locator(`[id="${id}"]`).getAttribute('aria-label')
-    await expect(label(page, active!.split(': ')[1])).toBeVisible()
-  }
+    id = (await graph.getAttribute('aria-activedescendant'))!
+    expect(unlabelled).toContain(id)
+  }).toPass({ intervals: [0] })
+  const active = await page.locator(`[id="${id}"]`).getAttribute('aria-label')
+  await expect(label(page, active!.split(': ')[1])).toBeVisible()
 })
 
 test('labels of nodes outside the selection stay dimmed', async ({ page }) => {
