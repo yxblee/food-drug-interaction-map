@@ -260,7 +260,7 @@
 }
 
 /* Forced colours: SVG keeps its own paint, so the tokens the map and its key draw with become
-   system colours. Severity then rests on width and dash. Order matters: dimmed, hover, selected. */
+   system colours. Severity then rests on width and dash, so hover changes colour, not width. */
 @media (forced-colors: active) {
   .graph2d,
   .legend svg {
@@ -287,18 +287,15 @@
   .graph2d .link.sev-minimal {
     stroke-width: 1.2;
   }
-  .graph2d .link.is-dim {
+  .graph2d .link.is-dim:not(.is-hover) {
     opacity: 1;
     stroke: GrayText;
     stroke-width: 1;
     stroke-dasharray: 1 4;
   }
-  .graph2d .link.is-hover {
-    stroke-width: 3.5;
-  }
-  .graph2d .link.is-dim.is-hover {
+  .graph-host .graph2d .link.is-hover {
     opacity: 1;
-    stroke-dasharray: none;
+    stroke: Highlight;
   }
   .graph2d .node.is-dim,
   .graph2d .label.is-dim {
@@ -313,7 +310,7 @@
   .graph2d .node.is-dim .shape-ring {
     stroke: GrayText;
   }
-  .graph2d .label.is-dim {
+  .graph2d .label.is-dim:not(.is-hover) {
     fill: GrayText;
   }
   .graph2d .node.is-hover .shape {
@@ -326,5 +323,11 @@
   }
   .graph2d .focus-ring {
     stroke: Highlight;
+  }
+  /* A band under the ring, on both sides of it, so it stands out on a Highlight fill too. */
+  .graph-host:focus-visible .graph2d .node.is-active .shape {
+    stroke: CanvasText;
+    stroke-width: 7;
+    stroke-dasharray: none;
   }
 }

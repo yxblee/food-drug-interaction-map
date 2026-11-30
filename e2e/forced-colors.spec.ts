@@ -61,12 +61,12 @@ test('the selected tab and pressed pills are filled with Highlight, hovered or n
   )
   // Phones have no 2D/3D toggle, so the Mechanisms pill stands for the pressed pills.
   const pill = page.getByRole('button', { name: 'Mechanisms' })
-  for (let press = 0; press < 2; press++) {
-    await pill.click()
-    await pill.hover()
-    if ((await pill.getAttribute('aria-pressed')) === 'true') await expectHighlighted(page, pill)
-    else await expect(pill).not.toHaveCSS('background-color', highlight)
-  }
+  await expect(pill).toHaveAttribute('aria-pressed', 'true')
+  await pill.hover()
+  await expectHighlighted(page, pill)
+  await pill.click()
+  await expect(pill).toHaveAttribute('aria-pressed', 'false')
+  await expect(pill).not.toHaveCSS('background-color', highlight)
 })
 
 test('the tint toggle and the Severity toggles show which are on', async ({ page }) => {
@@ -81,13 +81,15 @@ test('the tint toggle and the Severity toggles show which are on', async ({ page
     await system(page, 'HighlightText'),
   )
   await expect(off.locator('.sev-filter__dot')).toHaveCSS('border-top-color', text)
-  await expect(off.locator('.sev-filter__dot')).not.toHaveCSS('background-color', text)
+  // Hollow: a transparent fill.
+  await expect(off.locator('.sev-filter__dot')).toHaveCSS('background-color', /, 0\)$/)
 
   // The tint toggle's box is filled only while it is on.
   const tint = page.locator('.app__palette')
-  for (let press = 0; press < 2; press++) {
+  const wasOn = (await tint.getAttribute('aria-pressed')) === 'true'
+  for (const isOn of [!wasOn, wasOn]) {
     await tint.click()
-    const isOn = (await tint.getAttribute('aria-pressed')) === 'true'
+    await expect(tint).toHaveAttribute('aria-pressed', String(isOn))
     await expect
       .poll(async () => (await css(tint, 'background-color', '::before')) === text)
       .toBe(isOn)
@@ -102,6 +104,7 @@ test('the highlighted search and medication options are filled with Highlight', 
   // Quieter text inside an option must not keep its page colour on the Highlight fill.
   async function expectOption(option: Locator) {
     await expectHighlighted(page, option)
+    await expect(option.locator('*').first()).toBeAttached()
     for (const part of await option.locator('*').all())
       await expect(part).toHaveCSS('color', onFill)
   }
@@ -162,7 +165,7 @@ test('2D map nodes and edges are drawn in system colours; selected and dimmed st
   const dimLink = map.locator('.link.is-dim').first()
   await expect(dimLink).toHaveCSS('stroke', gray)
   await expect(dimLink).toHaveCSS('opacity', '1')
-  await expect(dimLink).not.toHaveCSS('stroke-dasharray', 'none')
+  await expect(dimLink).toHaveCSS('stroke-dasharray', '1px, 4px')
 
   const label = map.locator('.label.is-selected')
   await expect(label).toHaveCSS('fill', text)
@@ -181,12 +184,46 @@ test('2D map edges tell the Severities apart without colour', async ({ page }) =
   expect(new Set(looks).size).toBe(4)
 })
 
+// The selected node is already filled with Highlight, so the ring needs a band on both sides.
+test('the focus ring stands out on the selected node too', async ({ page }) => {
+  await openMap(page, '?view=2d&node=drug:simvastatin')
+  await page.getByRole('application', { name: 'Map of foods, drugs and mechanisms' }).focus()
+  const map = page.locator('svg.graph2d')
+  const shape = map.locator('.node.is-active.is-selected .shape')
+  await expect(shape).toHaveCSS('stroke', await system(page, 'CanvasText'))
+  await expect(shape).toHaveCSS('fill', await system(page, 'Highlight'))
+  const ring = map.locator('.focus-ring')
+  await expect(ring).toHaveCSS('stroke', await system(page, 'Highlight'))
+  expect(parseFloat(await css(shape, 'stroke-width'))).toBeGreaterThanOrEqual(
+    parseFloat(await css(ring, 'stroke-width')) + 4,
+  )
+})
+
+test('hovered edges turn Highlight and keep their Severity width', async ({ page }) => {
+  await openMap(page, '?view=2d')
+  const widths = { avoid: '2.4px', caution: '2px', monitor: '1.6px', minimal: '1.2px' }
+  await page.locator('svg.graph2d g.node[aria-label="Drug: Simvastatin"] .shape').hover()
+  const hovered = page.locator('svg.graph2d .link.is-hover')
+  await expect(hovered.first()).toBeAttached()
+  const highlight = await system(page, 'Highlight')
+  let graded = 0
+  for (const link of await hovered.all()) {
+    await expect(link).toHaveCSS('stroke', highlight)
+    const sev = /sev-(\w+)/.exec((await link.getAttribute('class'))!)?.[1]
+    if (!sev) continue
+    graded++
+    await expect(link).toHaveCSS('stroke-width', widths[sev as keyof typeof widths])
+  }
+  expect(graded).toBeGreaterThan(0)
+})
+
 test.describe('without forced colours', () => {
   test.use({ contextOptions: { forcedColors: 'none', reducedMotion: 'reduce' } })
 
   test('badges, map edges and the selected tab render as before', async ({ page }) => {
     await openMap(page, '?view=2d')
     await page.getByText('How to read the map').click()
+    await expect(page.locator('.legend .badge')).toHaveCount(4)
     for (const badge of await page.locator('.legend .badge').all()) {
       await expect(badge).toHaveCSS('border-top-width', '1px')
       await expect(badge).toHaveCSS('border-top-style', 'solid')
