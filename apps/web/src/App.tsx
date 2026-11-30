@@ -173,7 +173,11 @@ export function App() {
               medsFilter={medsFilter}
               clearMedsFilter={() => update({ meds: false })}
               meds={meds}
-              addMed={(id) => setMeds((m) => (m.includes(id) ? m : [...m, id]))}
+              addMed={(id) => {
+                // A leftover "your meds" map filter must not switch on and narrow the map here.
+                if (meds.length === 0) update({ meds: false })
+                setMeds((m) => (m.includes(id) ? m : [...m, id]))
+              }}
               openMeds={openMeds}
             />
           ) : (

@@ -34,6 +34,7 @@ test('add a Drug from its panel, then see it and its Foods to watch in My meds',
 
   await openMeds(page).click()
   await expect(page.getByRole('tab', { name: 'My meds' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByLabel('Add a medication')).toBeFocused()
   await expect(chips(page).getByRole('listitem')).toHaveText([/Lovastatin/])
   await expect(page.locator('li.warning').filter({ hasText: 'Grapefruit' }).first()).toBeVisible()
   expect(requests.filter((r) => /lovastatin/i.test(r))).toEqual([])
@@ -81,6 +82,16 @@ test('the control follows the Drug when the panel steps to another', async ({ pa
   await expect(panel(page).getByText('On your list')).toBeVisible()
   await expect(panel(page).getByRole('status')).toHaveText('')
   await expect(openMeds(page)).not.toBeFocused()
+})
+
+test('a leftover "your meds" map link does not narrow the map on the first addition', async ({
+  page,
+}) => {
+  await openPanel(page, 'drug:lovastatin&meds=1', 'Lovastatin')
+  await addButton(page).click()
+  await expect(panel(page).getByText('On your list')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Showing your meds/ })).toHaveCount(0)
+  await expect(page).not.toHaveURL(/meds=1/)
 })
 
 for (const [what, node, name] of [
