@@ -21,27 +21,34 @@ test('the view control is two pills with aria-pressed', async ({ page }) => {
 })
 
 test('the 3D canvas matches its host, also after a resize', async ({ page }) => {
+  test.slow() // three 3D mounts or resizes, each slow on software WebGL
   await page.goto('./?view=3d')
   const canvas = page.locator('.graph3d canvas')
   await expect(canvas).toBeVisible()
   const sizes = () =>
     page.evaluate(() => {
-      const host = document.querySelector('.graph3d')!.getBoundingClientRect()
-      const c = document.querySelector('.graph3d canvas')!.getBoundingClientRect()
+      const el = document.querySelector('.graph3d canvas')
+      // The 3D map is rebuilt asynchronously after a tab switch. Return null so the poll retries:
+      // a throw would fail it at once.
+      if (!el) return null
+      const host = el.closest('.graph3d')!.getBoundingClientRect()
+      const c = el.getBoundingClientRect()
       return { dw: Math.round(c.width - host.width), dh: Math.round(c.height - host.height) }
     })
-  await expect.poll(sizes).toEqual({ dw: 0, dh: 0 })
+  // Mounting 3D on software WebGL can block the page past the 5 s default under load.
+  const fitsHost = () => expect.poll(sizes, { timeout: 20_000 }).toEqual({ dw: 0, dh: 0 })
+  await fitsHost()
   await page.setViewportSize({ width: 1000, height: 600 })
-  await expect.poll(sizes).toEqual({ dw: 0, dh: 0 })
+  await fitsHost()
   // Coming back from another tab or from 2D must not leave a stale size either.
   await page.getByRole('tab', { name: 'My meds' }).click()
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.getByRole('tab', { name: 'Explore' }).click()
-  await expect.poll(sizes).toEqual({ dw: 0, dh: 0 })
+  await fitsHost()
   await page.getByRole('button', { name: '2D', exact: true }).click()
   await page.getByRole('button', { name: '3D', exact: true }).click()
   await expect(canvas).toBeVisible()
-  await expect.poll(sizes).toEqual({ dw: 0, dh: 0 })
+  await fitsHost()
 })
 
 test('keyboard focus: an outline on the map, a ring on the active node', async ({ page }) => {
