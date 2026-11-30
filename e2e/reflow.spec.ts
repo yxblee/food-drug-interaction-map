@@ -19,6 +19,15 @@ const chromeControls = (page: Page) => [
   page.getByRole('button', { name: 'About the data' }),
 ]
 
+async function openDrugPanel(page: Page) {
+  await page.goto('./?node=drug:warfarin')
+  const panel = page.locator('aside.panel')
+  await expect(panel.locator('.panel__title')).not.toHaveText('…')
+  await expect(page.locator('svg.graph2d')).toBeVisible()
+  await openAll(panel)
+  return panel
+}
+
 const pages: {
   name: string
   content: string[]
@@ -60,16 +69,9 @@ const pages: {
   {
     name: 'Explore Drug panel',
     content: ['aside.panel', '.explore__bar', '.legend'],
-    async open(page) {
-      await page.goto('./?node=drug:warfarin')
-      const panel = page.locator('aside.panel')
-      await expect(panel.locator('.panel__title')).not.toHaveText('…')
-      await expect(page.locator('svg.graph2d')).toBeVisible()
-      await openAll(panel)
-      return panel
-    },
+    open: openDrugPanel,
     controls: (page) => [
-      ...['Previous drug', 'Next drug', 'Close panel'].map((name) =>
+      ...['Previous drug', 'Next drug', 'Close panel', 'Add to My meds: Warfarin'].map((name) =>
         page.getByRole('button', { name }),
       ),
       // The map's own controls stay clear of the panel and its zoom row.
@@ -77,6 +79,20 @@ const pages: {
       ...['Mechanisms', /^Avoid/, /^Caution/, /^Monitor/, /^Minimal/, 'Zoom in', 'Zoom out'].map(
         (name) => page.getByRole('button', { name }),
       ),
+      ...chromeControls(page),
+    ],
+  },
+  {
+    name: 'Explore Drug panel, Drug added to My meds',
+    content: ['aside.panel', '.explore__bar', '.legend'],
+    async open(page) {
+      const panel = await openDrugPanel(page)
+      await panel.getByRole('button', { name: 'Add to My meds: Warfarin' }).click()
+      await expect(panel.getByText('On your list')).toBeVisible()
+      return panel
+    },
+    controls: (page) => [
+      ...['Open My meds', 'Close panel'].map((name) => page.getByRole('button', { name })),
       ...chromeControls(page),
     ],
   },
