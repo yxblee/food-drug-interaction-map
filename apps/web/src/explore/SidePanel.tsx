@@ -62,6 +62,8 @@ export function SidePanel({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // A key the map (or another widget) already handled is not also the panel's.
+      if (e.defaultPrevented) return
       const t = e.target as HTMLElement | null
       if (t?.closest('input, textarea, select, button, a, summary, [contenteditable="true"]'))
         return
