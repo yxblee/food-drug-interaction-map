@@ -42,11 +42,13 @@ const pages: {
       // Rows load their Interactions when opened; measure only once they are all there.
       await expect
         .poll(() =>
-          root.evaluate((el) =>
-            [...el.querySelectorAll('.warning')].every((w) => w.querySelector('.irow')),
-          ),
+          root.evaluate((el) => {
+            const rows = [...el.querySelectorAll('.warning')]
+            return rows.length > 0 && rows.every((w) => w.querySelector('.irow'))
+          }),
         )
         .toBe(true)
+      await openAll(root)
       return root
     },
     controls: (page) => [
@@ -117,13 +119,13 @@ async function expectReachable(control: Locator) {
       if (a.scrollTop && /hidden|clip/.test(getComputedStyle(a).overflowY)) return a.className
     return null
   })
-  expect(forced, `only reachable by script: ${control}`).toBeNull()
+  expect(forced, `only reachable by script: ${control.toString()}`).toBeNull()
   const covered = await control.evaluate((el) => {
     const r = el.getBoundingClientRect()
     const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
     return el.contains(hit) ? null : (hit?.outerHTML.slice(0, 120) ?? 'nothing')
   })
-  expect(covered, `covering ${control}`).toBeNull()
+  expect(covered, `covering ${control.toString()}`).toBeNull()
 }
 
 /**
@@ -215,6 +217,25 @@ for (const { name, content, open, controls } of pages) {
       expect.soft(await spilledText(page, roots), 'clipped or spilled text').toEqual([])
       expect.soft(await overlaps(page, roots), 'overlapping boxes').toEqual([])
       for (const control of controls(page)) await expectReachable(control)
+      await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 0.99 })
     })
   }
 }
+
+// A wheel or swipe on the map pans it, so Explore needs an edge beside the map that scrolls.
+test('320×256 Explore scrolls from the edge beside the map', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('svg.graph2d')).toBeVisible()
+  const view = page.locator('.app__panel')
+  const box = (await view.boundingBox())!
+  const scrollTop = () => view.evaluate((el) => el.scrollTop)
+  // Half-way down, where the middle of the view is all map.
+  await view.evaluate((el) => (el.scrollTop = (el.scrollHeight - el.clientHeight) / 2))
+  const middle = await scrollTop()
+  expect(middle).toBeGreaterThan(0)
+  await page.mouse.move(box.x + 20, box.y + box.height / 2)
+  await page.mouse.wheel(0, -2000)
+  await expect.poll(scrollTop).toBe(0)
+  await page.mouse.wheel(0, 2000)
+  await expect.poll(scrollTop).toBeGreaterThan(middle)
+})

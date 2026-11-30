@@ -481,4 +481,8 @@ h4.irow__name {
   .explore {
     min-height: 40rem;
   }
+  /* A wheel or swipe on the map pans it: this edge is left free to scroll with. */
+  .explore .graph-host {
+    left: 2.75rem;
+  }
 }
