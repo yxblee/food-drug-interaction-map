@@ -714,6 +714,8 @@ test('the removed notice clears with its Undo', async ({ page }) => {
   await page.getByLabel('Add a medication').fill('warfarin')
   await page.getByLabel('Add a medication').press('Enter')
 
+  // Paused, so a slow machine cannot use up the last second before the check.
+  await page.clock.pauseAt(new Date(Date.now() + 60_000))
   await page.getByRole('button', { name: 'Remove Warfarin' }).click()
   await page.clock.runFor(9_000)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
