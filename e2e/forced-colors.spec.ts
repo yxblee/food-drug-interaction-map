@@ -82,7 +82,7 @@ test('the tint toggle and the Severity toggles show which are on', async ({ page
   )
   await expect(off.locator('.sev-filter__dot')).toHaveCSS('border-top-color', text)
   // Hollow: a transparent fill.
-  await expect(off.locator('.sev-filter__dot')).toHaveCSS('background-color', /, 0\)$/)
+  await expect(off.locator('.sev-filter__dot')).toHaveCSS('background-color', /^rgba\(.*, 0\)$/)
 
   // The tint toggle's box is filled only while it is on.
   const tint = page.locator('.app__palette')

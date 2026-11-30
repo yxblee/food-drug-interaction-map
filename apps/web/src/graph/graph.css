@@ -260,7 +260,7 @@
 }
 
 /* Forced colours: SVG keeps its own paint, so the tokens the map and its key draw with become
-   system colours. Severity then rests on width and dash, so hover changes colour, not width. */
+   system colours. Severity then rests on width and dash (dimmed edges excepted), so hover turns Highlight. */
 @media (forced-colors: active) {
   .graph2d,
   .legend svg {
