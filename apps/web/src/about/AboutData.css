@@ -70,3 +70,9 @@
   display: block;
   color: var(--muted);
 }
+/* At 320px a pair of names wraps; without the pull-in, the two 44px link targets stay apart. */
+@media (max-width: 22rem) {
+  .about__node {
+    margin-block: 0;
+  }
+}

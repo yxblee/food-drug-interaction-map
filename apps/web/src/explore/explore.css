@@ -471,3 +471,18 @@ h4.irow__name {
 .irow {
   scroll-margin-top: 8px;
 }
+/* Reflow (1280×1024 at 400% is 320×256): the map keeps the height it has on a 640px-tall phone and
+   scrolls between the header and the footer, so its controls never spill over the footer and the
+   panel's sheet and zoom row clear the Severity pills. The width keeps landscape phones out. */
+@media (max-width: 22rem) and (max-height: 30rem) {
+  .app__panel:has(> .explore) {
+    overflow: auto;
+  }
+  .explore {
+    min-height: 40rem;
+  }
+  /* A wheel or swipe on the map pans it: this edge is left free to scroll with. */
+  .explore .graph-host {
+    left: 2.75rem;
+  }
+}
