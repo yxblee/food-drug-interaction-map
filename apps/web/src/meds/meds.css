@@ -296,6 +296,13 @@
   font: inherit;
 }
 
+/* At 320px the key wraps under the heading: keep its 44px target (pulled up 8px) off the heading. */
+@media (max-width: 22rem) {
+  .meds__resulthead {
+    row-gap: 8px;
+  }
+}
+
 /* Jump links reuse the Explore panel's row; headings land clear of the sticky app header. */
 .meds__sev h3 {
   scroll-margin-top: 1rem;

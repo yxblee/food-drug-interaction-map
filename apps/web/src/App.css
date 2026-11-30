@@ -172,6 +172,15 @@
   }
 }
 
+/* Reflow (1280×1024 at 400% is 320×256): Explore keeps a usable height and the page scrolls to the
+   footer, instead of the map's controls spilling over it. 37rem is the room a 640px-tall phone has,
+   so the panel's sheet and zoom row clear the Severity pills. No phone is this short in portrait. */
+@media (max-width: 40rem) and (max-height: 20rem) {
+  .app__main:has(.explore) {
+    min-height: 37rem;
+  }
+}
+
 /* Quiet. Empty it is visually hidden (sr-only pattern), not display:none, so a screen reader
    announces the text when it is set; it takes no height, so nothing shifts. Opacity only, 200ms. */
 .app__saved {
