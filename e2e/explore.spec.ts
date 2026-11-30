@@ -353,6 +353,32 @@ test('the 2D graph is one tab stop; arrows move the active node and Enter opens 
   await expect(panel).toContainText(name!.replace(/^[^:]+: /, ''))
 })
 
+test('keys handled by the map leave the open side panel alone', async ({ page }) => {
+  await page.goto('./?view=2d&node=food%3Agrapefruit')
+  const graph = page.getByRole('application', { name: 'Map of foods, drugs and mechanisms' })
+  const panel = page.getByRole('complementary', { name: 'Grapefruit', exact: true })
+  await expect(panel).toBeVisible()
+  await expect(page.locator('svg.graph2d g.node').first()).toBeAttached()
+
+  await graph.focus()
+  const active = () => graph.getAttribute('aria-activedescendant')
+  await expect.poll(active).toBeTruthy()
+  for (const key of ['ArrowRight', 'ArrowLeft']) {
+    const before = await active()
+    await page.keyboard.press(key)
+    await expect.poll(active).not.toBe(before)
+    await expect(page).toHaveURL(/node=food%3Agrapefruit/)
+    await expect(panel).toBeVisible()
+  }
+
+  // One Escape, one step: the first leaves the map, the next closes the panel.
+  await page.keyboard.press('Escape')
+  await expect(graph).not.toBeFocused()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+})
+
 test('the 3D graph is one tab stop with arrow and Enter navigation', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', '3D is desktop only')
   await page.goto('./?view=3d')
