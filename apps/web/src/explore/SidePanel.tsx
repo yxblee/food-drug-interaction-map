@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { type Drug, type Food, type Mechanism, type NodeDetail } from '@fdi/schema'
 import { groupTerm, nodeKey as keyOf, splitKey } from '@fdi/schema/domain'
 import { fetchNode } from '../api.ts'
+import { AddToMeds } from './AddToMeds.tsx'
 import { SeverityGroupHeading } from './SeverityBadge.tsx'
 import { JumpNav } from './JumpNav.tsx'
 import { InteractionRow } from './InteractionRow.tsx'
@@ -19,6 +20,10 @@ interface Props {
   onNotFound: () => void
   /** An Interaction to open, expand and focus once the panel has loaded. */
   interactionId?: string | null
+  /** The Medication list, as Drug ids. */
+  meds: string[]
+  onAddMed: (id: string) => void
+  onOpenMeds: () => void
 }
 
 type Load = { key: string; detail?: NodeDetail; error?: boolean }
@@ -31,6 +36,9 @@ export function SidePanel({
   onClose,
   onNotFound,
   interactionId,
+  meds,
+  onAddMed,
+  onOpenMeds,
 }: Props) {
   const [load, setLoad] = useState<Load>({ key: nodeKey })
   const [kind, id] = splitKey(nodeKey)
@@ -121,8 +129,21 @@ export function SidePanel({
 
       {d && entity && (
         <div className="panel__body">
-          {kind === 'drug' && (entity as Drug).drug_class && (
-            <p className="mono-label">{(entity as Drug).drug_class}</p>
+          {kind === 'drug' && (
+            <div className="panel__id">
+              {(entity as Drug).drug_class && (
+                <p className="mono-label">{(entity as Drug).drug_class}</p>
+              )}
+              {/* A Drug class is never a Medication. */}
+              {!d.node.group && (
+                <AddToMeds
+                  name={d.node.name}
+                  listed={meds.includes(id)}
+                  onAdd={() => onAddMed(id)}
+                  onOpenMeds={onOpenMeds}
+                />
+              )}
+            </div>
           )}
           {kind === 'drug' && ((entity as Drug).medlineplus || (entity as Drug).dailymed) && (
             <p className="panel__about">

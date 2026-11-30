@@ -164,6 +164,31 @@
 .panel__body > .mono-label {
   margin: 0.25rem 0;
 }
+/* The Drug class label shares the control's 44px row, so the first Interaction moves down less. */
+.panel__id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.panel__id > .mono-label {
+  flex: 1 1 7rem;
+  margin: 0.25rem 0;
+}
+/* Add to My meds and "On your list" are both 44px tall, so adding keeps the row's height. */
+.panel__meds {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.panel__meds > p {
+  margin: 0;
+}
+.panel__meds .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .panel__about {
   margin-block: 0;
 }
