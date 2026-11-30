@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // The 2D map's focus ring is never hidden (WCAG 2.2 SC 2.4.11), and what the mouse reveals stays
-// true when the map redraws or moves under a mouse that is holding still.
+// true when the map redraws under a mouse that is holding still.
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -72,24 +72,40 @@ async function ring(page: Page) {
   return result
 }
 
+/** Moves the labels over everything, the ring included; returns a function that moves them back. */
+async function raiseLabels(page: Page) {
+  const undo = await page.locator('svg.graph2d g.labels').evaluateHandle((labels) => {
+    const parent = labels.parentNode!
+    const next = labels.nextSibling
+    parent.appendChild(labels)
+    return () => void parent.insertBefore(labels, next)
+  })
+  return () => undo.evaluate((move) => move())
+}
+
 test('no label hides the focus ring of the active node', async ({ page }) => {
   await openMap(page, '?view=2d&node=mechanism:cyp3a4-inhibition')
   await graph(page).focus()
   const seen = new Set<string>()
   let crossedNodes = 0
+  let paintable = 0
   for (let i = 0; i < 60 && crossedNodes < 3; i++) {
     await page.keyboard.press(i % 12 < 6 ? 'ArrowRight' : 'ArrowDown')
     const id = (await graph(page).getAttribute('aria-activedescendant'))!
     if (seen.has(id)) continue
     seen.add(id)
-    const { drawn, crossed, hidden } = await ring(page)
+    const { crossed, hidden } = await ring(page)
     if (!crossed) continue
     crossedNodes++
-    expect(drawn, id).toBeGreaterThan(0)
     expect(hidden, `${id}: ring samples painted over`).toBe(0)
+    const lower = await raiseLabels(page)
+    paintable += (await ring(page)).hidden
+    await lower()
   }
-  // Guards against a vacuous pass: some ring did share pixels with a neighbour's label.
+  // Guards against a vacuous pass: a label box is not paint, so check that on top of the ring some
+  // neighbour's letters or halo would cover it.
   expect(crossedNodes).toBeGreaterThan(0)
+  expect(paintable).toBeGreaterThan(0)
 })
 
 test("the active node's label is drawn above its neighbours'", async ({ page }) => {
@@ -123,10 +139,14 @@ test('the map outlines itself when a redraw removes the active node', async ({ p
   await expect(page.locator('svg.graph2d g.node--mechanism')).toHaveCount(0)
   await expect(graph(page)).toBeFocused()
   await expect(graph(page)).toHaveCSS('outline-style', 'solid')
+  // Redrawn with the node again, the ring takes over.
+  await toggleMechanisms(page)
+  await expect(page.locator('svg.graph2d g.node.is-active')).toHaveCount(1)
+  await expect(graph(page)).toHaveCSS('outline-style', 'none')
 })
 
 // Passes without any renderer code of its own: the browser sends pointerenter to a shape redrawn
-// under a still mouse. Pinned here because the Label the mouse reveals depends on it.
+// under a still mouse. Pinned here because the label the mouse reveals depends on it.
 test('the hover label follows a redraw under a still mouse', async ({ page }) => {
   // Each round redraws three times and waits for the map to settle.
   test.setTimeout(90_000)
@@ -145,9 +165,9 @@ test('the hover label follows a redraw under a still mouse', async ({ page }) =>
         return document.elementFromPoint(x, y)?.parentElement === n ? [{ x, y }] : []
       }),
     )
-  // The node whose shape is under the mouse, after checking its label alone is revealed.
-  const revealed = async (at: { x: number; y: number }) => {
-    const { under, shown } = await page.evaluate(({ x, y }) => {
+  // The node whose shape is under the mouse, and the labels the mouse reveals.
+  const hover = (at: { x: number; y: number }) =>
+    page.evaluate(({ x, y }) => {
       const node = document.elementFromPoint(x, y)?.closest('svg.graph2d g.node')
       return {
         under: node?.getAttribute('aria-label')?.split(': ')[1]?.toUpperCase() ?? null,
@@ -156,7 +176,14 @@ test('the hover label follows a redraw under a still mouse', async ({ page }) =>
         ),
       }
     }, at)
-    expect(shown).toEqual(under ? [under] : [])
+  // The node under the mouse, once its label alone is revealed.
+  const revealed = async (at: { x: number; y: number }) => {
+    let under: string | null = null
+    await expect(async () => {
+      const state = await hover(at)
+      under = state.under
+      expect(state.shown).toEqual(under ? [under] : [])
+    }).toPass({ timeout: 5_000 })
     return under
   }
 
