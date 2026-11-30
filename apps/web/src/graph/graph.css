@@ -103,9 +103,16 @@
 .graph-host:focus-visible {
   outline: none;
 }
-.graph-host:focus-visible .graph2d .node.is-active .shape {
+.graph2d .focus-ring {
+  display: none;
+  fill: none;
   stroke: var(--ink);
   stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.graph-host:focus-visible .graph2d .focus-ring {
+  display: inline;
 }
 .graph2d .label {
   font: calc(11px / var(--k, 1)) var(--font-mono);

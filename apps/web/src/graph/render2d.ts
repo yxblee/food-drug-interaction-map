@@ -137,6 +137,8 @@ export function create2d(opts: RendererOptions): GraphRenderer {
   let fitTimer: ReturnType<typeof setTimeout> | undefined
   // Where the running animated zoom (moveTo) will end; null when none is running.
   let zoomTarget: ZoomTransform | null = null
+  // The keyboard's node, kept so a redraw can mark it again.
+  let activeKey: string | null = null
 
   function resize() {
     if (!host || !svg) return
@@ -288,6 +290,23 @@ export function create2d(opts: RendererOptions): GraphRenderer {
       .classed('is-hover', (l) => !!key && (endKey(l.source) === key || endKey(l.target) === key))
   }
 
+  // The ring is drawn apart from its node, above g.labels, so no label or halo covers it
+  // (WCAG 2.2 SC 2.4.11). The active label is raised over its neighbours'.
+  function paintActive() {
+    if (!root) return
+    const active = nodes.find((n) => n.key === activeKey)
+    parts().classed('is-active', (n) => n === active)
+    root.selectAll('text.label.is-active').raise()
+    root
+      .select('path.focus-ring')
+      .attr('d', active ? shapePath(active) : null)
+      .attr('transform', active ? `translate(${active.x ?? 0},${active.y ?? 0})` : null)
+    if (active) host?.setAttribute('aria-activedescendant', nodeDomId(active.key))
+    else host?.removeAttribute('aria-activedescendant')
+    // With no ring to show (a redraw removed the node), the host outlines itself again.
+    host?.toggleAttribute('data-active', !!active)
+  }
+
   return {
     mount(el) {
       host = el
@@ -408,12 +427,14 @@ export function create2d(opts: RendererOptions): GraphRenderer {
         .attr('text-anchor', 'middle')
         .attr('y', (n) => -nodeRadius(n) - 6)
         .text((n) => n.name.toUpperCase())
+      root.append('path').attr('class', 'focus-ring').attr('aria-hidden', 'true')
 
       sim = createSim(nodes, links)
       // createSim lays out up front so the first frame is already settled and can be framed.
       positions()
       requestFit()
       paintFocus()
+      paintActive()
     },
 
     setFocus(f) {
@@ -440,9 +461,8 @@ export function create2d(opts: RendererOptions): GraphRenderer {
     },
 
     setActive(key) {
-      if (root) parts().classed('is-active', (n) => n.key === key)
-      if (key) host?.setAttribute('aria-activedescendant', nodeDomId(key))
-      else host?.removeAttribute('aria-activedescendant')
+      activeKey = key
+      paintActive()
     },
 
     setInset(i) {

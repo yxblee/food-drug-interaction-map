@@ -1,0 +1,185 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// The 2D map's focus ring is never hidden (WCAG 2.2 SC 2.4.11), and what the mouse reveals stays
+// true when the map redraws or moves under a mouse that is holding still.
+
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+const graph = (page: Page) =>
+  page.getByRole('application', { name: 'Map of foods, drugs and mechanisms' })
+
+// A DOM click: the filter changes without the mouse moving or focus leaving the map.
+const toggleMechanisms = (page: Page) =>
+  page
+    .locator('.explore__bar .pill-button', { hasText: 'Mechanisms' })
+    .evaluate((b: HTMLElement) => b.click())
+
+async function openMap(page: Page, query: string) {
+  await page.goto(`./${query}`)
+  await expect(page.locator('svg.graph2d g.node').first()).toBeAttached({ timeout: 20_000 })
+  // Let the fit and label pass settle.
+  await page.waitForTimeout(800)
+}
+
+/**
+ * Samples the outline of the active node's shape. `drawn` counts the samples on screen over the
+ * map, `crossed` those inside another node's visible label box, and `hidden` those that are not
+ * painted in the ring's ink.
+ */
+async function ring(page: Page) {
+  // Labels let the pointer through; here they have to show up in the hit-test stack.
+  const style = await page.addStyleTag({
+    content: 'svg.graph2d text.label { pointer-events: all }',
+  })
+  const png = (await page.screenshot()).toString('base64')
+  const result = await page.evaluate(async (png) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${png}`
+    await img.decode()
+    const canvas = new OffscreenCanvas(img.width, img.height)
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+    const rgb = (x: number, y: number) => [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)]
+    // The ink token as sRGB, then the screenshot over it.
+    ctx.fillStyle = getComputedStyle(document.querySelector('svg.graph2d')!).getPropertyValue(
+      '--ink',
+    )
+    ctx.fillRect(0, 0, 1, 1)
+    const ink = rgb(0, 0)
+    ctx.drawImage(img, 0, 0)
+    const scale = img.width / innerWidth
+
+    const node = document.querySelector('svg.graph2d g.node.is-active')
+    if (!node) return { drawn: 0, crossed: 0, hidden: 0 }
+    const shape = node.querySelector<SVGPathElement>('.shape')!
+    const matrix = shape.getScreenCTM()!
+    const name = node.getAttribute('aria-label')!.split(': ')[1].toUpperCase()
+    let drawn = 0
+    let crossed = 0
+    let hidden = 0
+    for (let i = 0; i < 90; i++) {
+      const p = shape.getPointAtLength((shape.getTotalLength() * i) / 90).matrixTransform(matrix)
+      const stack = document.elementsFromPoint(p.x, p.y)
+      // Off screen, or under a panel or control laid over the map.
+      if (!stack[0]?.closest('svg.graph2d')) continue
+      drawn++
+      if (stack.some((e) => e.matches('text.label') && e.textContent !== name)) crossed++
+      const at = rgb(Math.floor(p.x * scale), Math.floor(p.y * scale))
+      if (at.some((v, c) => Math.abs(v - ink[c]!) > 48)) hidden++
+    }
+    return { drawn, crossed, hidden }
+  }, png)
+  await style.evaluate((s) => (s as Element).remove())
+  return result
+}
+
+test('no label hides the focus ring of the active node', async ({ page }) => {
+  await openMap(page, '?view=2d&node=mechanism:cyp3a4-inhibition')
+  await graph(page).focus()
+  const seen = new Set<string>()
+  let crossedNodes = 0
+  for (let i = 0; i < 60 && crossedNodes < 3; i++) {
+    await page.keyboard.press(i % 12 < 6 ? 'ArrowRight' : 'ArrowDown')
+    const id = (await graph(page).getAttribute('aria-activedescendant'))!
+    if (seen.has(id)) continue
+    seen.add(id)
+    const { drawn, crossed, hidden } = await ring(page)
+    if (!crossed) continue
+    crossedNodes++
+    expect(drawn, id).toBeGreaterThan(0)
+    expect(hidden, `${id}: ring samples painted over`).toBe(0)
+  }
+  // Guards against a vacuous pass: some ring did share pixels with a neighbour's label.
+  expect(crossedNodes).toBeGreaterThan(0)
+})
+
+test("the active node's label is drawn above its neighbours'", async ({ page }) => {
+  await openMap(page, '?view=2d')
+  await graph(page).focus()
+  const id = (await graph(page).getAttribute('aria-activedescendant'))!
+  const name = (await page.locator(`[id="${id}"]`).getAttribute('aria-label'))!.split(': ')[1]!
+  await expect(page.locator('svg.graph2d text.label').last()).toHaveText(name.toUpperCase())
+})
+
+test('the focus ring survives a redraw', async ({ page }) => {
+  await openMap(page, '?view=2d&node=food:grapefruit')
+  await graph(page).focus()
+  const id = await graph(page).getAttribute('aria-activedescendant')
+  const nodes = await page.locator('svg.graph2d g.node').count()
+  await toggleMechanisms(page)
+  await expect(page.locator('svg.graph2d g.node')).not.toHaveCount(nodes)
+  await expect(graph(page)).toBeFocused()
+  await expect(page.locator(`[id="${id}"]`)).toHaveClass(/is-active/)
+  await page.waitForTimeout(800)
+  const { drawn, hidden } = await ring(page)
+  expect(drawn).toBeGreaterThan(0)
+  expect(hidden).toBe(0)
+})
+
+test('the map outlines itself when a redraw removes the active node', async ({ page }) => {
+  await openMap(page, '?view=2d&node=mechanism:cyp3a4-inhibition')
+  await graph(page).focus()
+  await expect(graph(page)).toHaveCSS('outline-style', 'none')
+  await toggleMechanisms(page)
+  await expect(page.locator('svg.graph2d g.node--mechanism')).toHaveCount(0)
+  await expect(graph(page)).toBeFocused()
+  await expect(graph(page)).toHaveCSS('outline-style', 'solid')
+})
+
+// Passes without any renderer code of its own: the browser sends pointerenter to a shape redrawn
+// under a still mouse. Pinned here because the Label the mouse reveals depends on it.
+test('the hover label follows a redraw under a still mouse', async ({ page }) => {
+  // Each round redraws three times and waits for the map to settle.
+  test.setTimeout(90_000)
+  await openMap(page, '?view=2d')
+  const redraw = async () => {
+    await toggleMechanisms(page)
+    await page.waitForTimeout(600)
+  }
+  // Screen centres of shapes with nothing else over them.
+  const spots = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('svg.graph2d g.node:not(.node--group)')].flatMap((n) => {
+        const r = n.querySelector('.shape')!.getBoundingClientRect()
+        const x = r.x + r.width / 2
+        const y = r.y + r.height / 2
+        return document.elementFromPoint(x, y)?.parentElement === n ? [{ x, y }] : []
+      }),
+    )
+  // The node whose shape is under the mouse, after checking its label alone is revealed.
+  const revealed = async (at: { x: number; y: number }) => {
+    const { under, shown } = await page.evaluate(({ x, y }) => {
+      const node = document.elementFromPoint(x, y)?.closest('svg.graph2d g.node')
+      return {
+        under: node?.getAttribute('aria-label')?.split(': ')[1]?.toUpperCase() ?? null,
+        shown: [...document.querySelectorAll('svg.graph2d text.label.is-shape-hover')].map(
+          (t) => t.textContent,
+        ),
+      }
+    }, at)
+    expect(shown).toEqual(under ? [under] : [])
+    return under
+  }
+
+  // Nodes a redraw took from under the mouse, and nodes it brought there.
+  let left = 0
+  let arrived = 0
+  for (let i = 0; i < 20 && !(left && arrived); i++) {
+    // Aim where a shape sits in the other drawing.
+    await redraw()
+    const all = await spots()
+    const at = all[(i * 11) % all.length]!
+    await redraw()
+    await page.mouse.move(at.x, at.y)
+    const before = await revealed(at)
+    await redraw()
+    const after = await revealed(at)
+    if (before && before !== after) left++
+    if (after && after !== before) arrived++
+  }
+  // Guards against a vacuous pass: both happened.
+  expect(left).toBeGreaterThan(0)
+  expect(arrived).toBeGreaterThan(0)
+  // Off the map, nothing stays revealed.
+  await page.mouse.move(0, 0)
+  await expect(page.locator('svg.graph2d text.label.is-shape-hover')).toHaveCount(0)
+})
