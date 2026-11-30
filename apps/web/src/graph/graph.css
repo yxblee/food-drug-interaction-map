@@ -103,9 +103,16 @@
 .graph-host:focus-visible {
   outline: none;
 }
-.graph-host:focus-visible .graph2d .node.is-active .shape {
+.graph2d .focus-ring {
+  display: none;
+  fill: none;
   stroke: var(--ink);
   stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.graph-host:focus-visible .graph2d .focus-ring {
+  display: inline;
 }
 .graph2d .label {
   font: calc(11px / var(--k, 1)) var(--font-mono);
@@ -249,5 +256,78 @@
 @supports not (backdrop-filter: blur(8px)) {
   .graph-status__notice {
     background: var(--surface);
+  }
+}
+
+/* Forced colours: SVG keeps its own paint, so the tokens the map and its key draw with become
+   system colours. Severity then rests on width and dash (dimmed edges excepted), so hover turns Highlight. */
+@media (forced-colors: active) {
+  .graph2d,
+  .legend svg {
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --paper: Canvas;
+    --sev-avoid: CanvasText;
+    --sev-caution: CanvasText;
+    --sev-monitor: CanvasText;
+    --sev-minimal: CanvasText;
+  }
+  .graph2d .link {
+    opacity: 1;
+  }
+  .graph2d .link.sev-avoid {
+    stroke-width: 2.4;
+  }
+  .graph2d .link.sev-caution {
+    stroke-width: 2;
+  }
+  .graph2d .link.sev-monitor {
+    stroke-width: 1.6;
+  }
+  .graph2d .link.sev-minimal {
+    stroke-width: 1.2;
+  }
+  .graph2d .link.is-dim:not(.is-hover) {
+    opacity: 1;
+    stroke: GrayText;
+    stroke-width: 1;
+    stroke-dasharray: 1 4;
+  }
+  .graph-host .graph2d .link.is-hover {
+    opacity: 1;
+    stroke: Highlight;
+  }
+  .graph2d .node.is-dim,
+  .graph2d .label.is-dim {
+    opacity: 1;
+  }
+  /* Hollow and dashed, so dimmed differs from normal by shape as well as colour. */
+  .graph2d .node.is-dim .shape {
+    fill: Canvas;
+    stroke: GrayText;
+    stroke-dasharray: 2 2;
+  }
+  .graph2d .node.is-dim .shape-ring {
+    stroke: GrayText;
+  }
+  .graph2d .label.is-dim:not(.is-hover) {
+    fill: GrayText;
+  }
+  .graph2d .node.is-hover .shape {
+    fill: Highlight;
+  }
+  .graph2d .node.is-selected .shape {
+    fill: Highlight;
+    stroke: CanvasText;
+    stroke-width: 2.5;
+  }
+  .graph2d .focus-ring {
+    stroke: Highlight;
+  }
+  /* A band under the ring, on both sides of it, so it stands out on a Highlight fill too. */
+  .graph-host:focus-visible .graph2d .node.is-active .shape {
+    stroke: CanvasText;
+    stroke-width: 7;
+    stroke-dasharray: none;
   }
 }
