@@ -20,6 +20,10 @@ citations:
     title: ESTRADIOL [Redpharm Drug]
     url: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=58beabb8-6902-b26a-e063-6294a90a67f8
     setid: 58beabb8-6902-b26a-e063-6294a90a67f8
+  - type: "review"
+    title: "Interactions between preparations containing female sex hormones and dietary supplements."
+    url: "https://pubmed.ncbi.nlm.nih.gov/25166453/"
+    pmid: "25166453"
 status: approved
-reviewed_at: 2026-10-15
+reviewed_at: 2026-11-30
 source: openfda

@@ -5,12 +5,16 @@ mechanisms: [chelation]
 severity: caution
 effect: decreases
 summary: "Magnesium supplements and antacids can lower absorption of oral osteoporosis pills."
-advice: "Take magnesium supplements or magnesium antacids at least 2 hours before or after the osteoporosis pill."
-details: "The NIH fact sheet says magnesium-rich supplements or medicines can decrease absorption of oral bisphosphonates such as alendronate, and that keeping them at least 2 hours apart minimizes this."
+advice: "Take magnesium supplements or magnesium antacids at a different time of day from the osteoporosis pill, at least 2 hours before or after it."
+details: "The NIH fact sheet says magnesium-rich supplements or medicines can decrease absorption of oral bisphosphonates such as alendronate, and that keeping them at least 2 hours apart minimizes this. The Actonel (risedronate) label says to take magnesium-based supplements or laxatives at a different time of the day."
 citations:
   - type: "guideline"
     title: "NIH Office of Dietary Supplements: Magnesium fact sheet for health professionals (Interactions with Medications)"
     url: "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/"
+  - type: "label"
+    title: "ACTONEL (RISEDRONATE SODIUM) TABLET, FILM COATED [ALLERGAN, INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=24ed00e0-25e2-49a8-97fc-66c1b417dc0b"
+    setid: "24ed00e0-25e2-49a8-97fc-66c1b417dc0b"
 status: approved
 source: ods
-reviewed_at: 2026-11-18
+reviewed_at: 2026-11-30

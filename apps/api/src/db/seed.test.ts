@@ -233,6 +233,58 @@ describe('seed dataset', () => {
       expect(i?.citations[1], id).toMatchObject({ type: 'guideline', url })
     }
   })
+  it('gives 8 of the last single-Citation Caution Interactions a second Citation (#244)', () => {
+    const mp = (page: string) => `https://medlineplus.gov/druginfo/meds/${page}.html`
+    const dm = (setid: string) =>
+      `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${setid}`
+    const pm = (pmid: string) => `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`
+    for (const [id, type, url] of [
+      ['a-meal--nimodipine', 'guideline', mp('a689010')],
+      [
+        'calcium-supplements--fluoroquinolones',
+        'label',
+        dm('888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0'),
+      ],
+      ['grapefruit--ergotamine', 'review', pm('15449971')],
+      ['grapefruit--ranolazine', 'guideline', mp('a606015')],
+      [
+        'magnesium-supplements--bisphosphonates',
+        'label',
+        dm('24ed00e0-25e2-49a8-97fc-66c1b417dc0b'),
+      ],
+      ['magnesium-supplements--tetracyclines', 'guideline', mp('a682098')],
+      ['potassium-salt-substitutes--spironolactone', 'guideline', mp('a682627')],
+      ['st-johns-wort--estradiol', 'review', pm('25166453')],
+    ] as const) {
+      const i = get(id)
+      expect(i?.status, id).toBe('approved')
+      expect(i?.severity, id).toBe('caution')
+      expect(i?.reviewed_at, id).toBe('2026-11-30')
+      expect(i?.citations.length, id).toBe(2)
+      expect(i?.citations[1], id).toMatchObject({ type, url })
+    }
+  })
+  it('tightens advice only where the second Citation is stricter (#244)', () => {
+    for (const [id, advice, details] of [
+      ['calcium-supplements--fluoroquinolones', /2 hours before or 6 hours after/, /Cipro label/],
+      ['grapefruit--ranolazine', /^Do not drink grapefruit juice/, /MedlinePlus ranolazine page/],
+      ['magnesium-supplements--bisphosphonates', /different time of day/, /Actonel/],
+      [
+        'magnesium-supplements--tetracyclines',
+        /2 hours before or 6 hours after/,
+        /MedlinePlus tetracycline page/,
+      ],
+      [
+        'potassium-salt-substitutes--spironolactone',
+        /^Avoid potassium/,
+        /MedlinePlus spironolactone page/,
+      ],
+    ] as const) {
+      expect(get(id)?.advice, id).toMatch(advice)
+      expect(get(id)?.details, id).toMatch(details)
+      expect(get(id)?.details, id).not.toMatch(/timing above|spacing above/)
+    }
+  })
   it('gives every Approved Avoid Interaction two Citations (#135, #160)', () => {
     expect(citationGaps(ds!.interactions)).toEqual([])
   })

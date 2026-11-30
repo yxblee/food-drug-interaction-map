@@ -5,12 +5,15 @@ mechanisms: [chelation]
 severity: caution
 effect: decreases
 summary: "Magnesium can form complexes with tetracycline antibiotics that the body cannot absorb."
-advice: "Take the antibiotic at least 2 hours before or 4 to 6 hours after a magnesium-containing supplement, unless your pharmacist advises otherwise."
-details: "The NIH fact sheet says magnesium forms insoluble complexes with tetracyclines such as demeclocycline and doxycycline, and gives the timing above."
+advice: "Take the antibiotic at least 2 hours before or 6 hours after a magnesium-containing supplement, unless your pharmacist advises otherwise."
+details: "The NIH fact sheet says magnesium forms insoluble complexes with tetracyclines such as demeclocycline and doxycycline, and gives the timing as at least 2 hours before or 4 to 6 hours after the supplement. The MedlinePlus tetracycline page says to take antacids and laxatives containing magnesium 6 hours before or 2 hours after tetracycline; the advice uses that longer gap."
 citations:
   - type: "guideline"
     title: "NIH Office of Dietary Supplements: Magnesium fact sheet for health professionals (Interactions with Medications)"
     url: "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/"
+  - type: "guideline"
+    title: "Tetracycline: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a682098.html"
 status: approved
 source: ods
-reviewed_at: 2026-11-18
+reviewed_at: 2026-11-30
