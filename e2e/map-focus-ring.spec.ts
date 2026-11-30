@@ -89,7 +89,7 @@ test('no label hides the focus ring of the active node', async ({ page }) => {
   const seen = new Set<string>()
   let crossedNodes = 0
   let paintable = 0
-  for (let i = 0; i < 60 && crossedNodes < 3; i++) {
+  for (let i = 0; i < 60 && !(crossedNodes >= 3 && paintable); i++) {
     await page.keyboard.press(i % 12 < 6 ? 'ArrowRight' : 'ArrowDown')
     const id = (await graph(page).getAttribute('aria-activedescendant'))!
     if (seen.has(id)) continue
@@ -99,7 +99,12 @@ test('no label hides the focus ring of the active node', async ({ page }) => {
     crossedNodes++
     expect(hidden, `${id}: ring samples painted over`).toBe(0)
     const lower = await raiseLabels(page)
+    // Neighbours only: the node's own label does not count.
+    const own = await page.addStyleTag({
+      content: 'svg.graph2d text.label.is-active { visibility: hidden !important }',
+    })
     paintable += (await ring(page)).hidden
+    await own.evaluate((s) => (s as Element).remove())
     await lower()
   }
   // Guards against a vacuous pass: a label box is not paint, so check that on top of the ring some
