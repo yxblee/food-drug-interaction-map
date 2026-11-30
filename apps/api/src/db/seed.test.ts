@@ -259,6 +259,7 @@ describe('seed dataset', () => {
       const i = get(id)
       expect(i?.status, id).toBe('approved')
       expect(i?.severity, id).toBe('caution')
+      expect(i?.reviewed_at, id).toBe('2026-11-30')
       expect(i?.citations.length, id).toBe(2)
       expect(i?.citations[1], id).toMatchObject({ type, url })
     }
