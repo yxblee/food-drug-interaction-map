@@ -363,7 +363,14 @@ test('keys handled by the map leave the open side panel alone', async ({ page })
   await graph.focus()
   const active = () => graph.getAttribute('aria-activedescendant')
   await expect.poll(active).toBeTruthy()
-  for (const key of ['ArrowRight', 'ArrowLeft']) {
+  // Enter and Space select the active node. It starts on grapefruit, so the URL must not move.
+  await expect(graph).toHaveAttribute('aria-activedescendant', 'g2d-food_grapefruit')
+  for (const key of ['Enter', ' ']) {
+    await page.keyboard.press(key)
+    await expect(page).toHaveURL(/node=food%3Agrapefruit/)
+    await expect(panel).toBeVisible()
+  }
+  for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'End', 'Home']) {
     const before = await active()
     await page.keyboard.press(key)
     await expect.poll(active).not.toBe(before)
