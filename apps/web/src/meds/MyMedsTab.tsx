@@ -89,7 +89,7 @@ export function MyMedsTab({
   const [only, setOnly] = useState('')
   // Reset while rendering, so Undo or a later add cannot bring an ended narrowing back.
   if (only && (meds.length < 2 || !meds.includes(only))) setOnly('')
-  const shown = useMemo(() => (only && meds.includes(only) ? [only] : meds), [meds, only])
+  const shown = useMemo(() => (only ? [only] : meds), [meds, only])
   const helps = useMemo(() => pairingsFor(ix, meds), [ix, meds])
   const warnings = useMemo(() => checkMeds(ix, shown), [ix, shown])
   const shownHelps = useMemo(() => pairingsFor(ix, shown), [ix, shown])
@@ -102,7 +102,7 @@ export function MyMedsTab({
   const label = (id: string) => ix.nodes.get(nodeKey('drug', id))?.dailymed
   const hasAbout = (id: string) => !!(link(id) || label(id))
   const covered = only ? `${name(only)} only` : meds.map(name).join(', ')
-  const filter = meds.length > 1 && (
+  const medSelect = meds.length > 1 && (
     <label className="meds__only">
       Show foods for
       <select value={only} onChange={(e) => setOnly(e.target.value)}>
@@ -398,7 +398,7 @@ export function MyMedsTab({
               <SeverityWords />
             </details>
           </div>
-          {!phone && filter}
+          {!phone && medSelect}
           <p role="status" className="meds__status">
             {(meds.length > 0 || notChecked.length > 0) &&
               resultsSummary(
@@ -427,12 +427,11 @@ export function MyMedsTab({
                   {NOT_EXHAUSTIVE}
                 </p>
               )}
-              {collapsed && !phone && jump}
-              {groups[0] && group(groups[0])}
-              {/* Phone: after the first group, so the first Avoid Food keeps the first screen. */}
-              {phone && filter}
-              {collapsed && phone && jump}
-              {groups.slice(1).map(group)}
+              {/* Phone: the first group leads, so the first Avoid Food keeps the first screen. */}
+              {phone && groups[0] && group(groups[0])}
+              {phone && medSelect}
+              {collapsed && jump}
+              {(phone ? groups.slice(1) : groups).map(group)}
               {warnings.length > 0 && noFoods.length > 0 && (
                 <p className="meds__nofoods">
                   No Foods to watch in our dataset for {noFoods.map((d) => d.name).join(', ')}.{' '}
