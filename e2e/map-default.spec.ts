@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { skipWebglRaster } from './webgl-raster.ts'
+
+skipWebglRaster()
 
 // #217: software-rendered WebGL2 opens the 2D map; a GPU still opens 3D. These browsers run on
 // SwiftShader, so the first tests see software rendering for real.

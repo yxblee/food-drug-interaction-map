@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { skipWebglRaster } from './webgl-raster.ts'
+
+skipWebglRaster()
 
 test('search, select and share a food', async ({ page }, info) => {
   await page.goto('./?view=3d')

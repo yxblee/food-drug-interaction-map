@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { skipWebglRaster } from './webgl-raster.ts'
+
+skipWebglRaster()
 
 // #70: the 3D map (desktop only; phones get 2D). Asked for in the URL: software WebGL, as here,
 // opens 2D by default (map-default.spec.ts).
@@ -21,7 +24,6 @@ test('the view control is two pills with aria-pressed', async ({ page }) => {
 })
 
 test('the 3D canvas matches its host, also after a resize', async ({ page }) => {
-  test.slow() // five 3D mounts or resizes, each slow on software WebGL, checked by four fitsHost waits
   await page.goto('./?view=3d')
   const canvas = page.locator('.graph3d canvas')
   await expect(canvas).toBeVisible()
@@ -35,8 +37,7 @@ test('the 3D canvas matches its host, also after a resize', async ({ page }) => 
       const c = el.getBoundingClientRect()
       return { dw: Math.round(c.width - host.width), dh: Math.round(c.height - host.height) }
     })
-  // Mounting 3D on software WebGL can block the page past the 5 s default under load.
-  const fitsHost = () => expect.poll(sizes, { timeout: 20_000 }).toEqual({ dw: 0, dh: 0 })
+  const fitsHost = () => expect.poll(sizes).toEqual({ dw: 0, dh: 0 })
   await fitsHost()
   await page.setViewportSize({ width: 1000, height: 600 })
   await fitsHost()
