@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
 import { buildIndex, nodeKey, searchNodes, suggestNodes, type Index } from '@fdi/schema/domain'
 import { PillLabel } from '../PillLabel.tsx'
@@ -85,16 +85,53 @@ export function MyMedsTab({
     label: `Add “${query.trim()}” as not checked`,
     pick: () => addNotChecked(query),
   }
-  const warnings = useMemo(() => checkMeds(ix, meds), [ix, meds])
+  // Foods to watch for one Medication ('' is all). This view only: never stored or put in the URL.
+  const [only, setOnly] = useState('')
+  // Reset while rendering, so Undo or a later add cannot bring an ended narrowing back.
+  if (only && (meds.length < 2 || !meds.includes(only))) setOnly('')
+  const shown = useMemo(() => (only ? [only] : meds), [meds, only])
   const helps = useMemo(() => pairingsFor(ix, meds), [ix, meds])
-  const noFoods = medsWithNoFoods(ix, meds, warnings)
+  const warnings = useMemo(() => checkMeds(ix, shown), [ix, shown])
+  const shownHelps = useMemo(() => pairingsFor(ix, shown), [ix, shown])
+  const noFoods = medsWithNoFoods(ix, shown, warnings)
   const { collapsed, groups } = severityGroups(warnings)
   const phone = useMedia('(max-width: 768px)')
-  const jump = <JumpNav links={jumpLinks(groups, helps.length > 0, 'helps-title')} />
+  const jump = <JumpNav links={jumpLinks(groups, shownHelps.length > 0, 'helps-title')} />
   const name = (id: string) => ix.nodes.get(nodeKey('drug', id))?.name ?? id
   const link = (id: string) => ix.nodes.get(nodeKey('drug', id))?.medlineplus
   const label = (id: string) => ix.nodes.get(nodeKey('drug', id))?.dailymed
   const hasAbout = (id: string) => !!(link(id) || label(id))
+  const covered = only ? `${name(only)} only` : meds.map(name).join(', ')
+  const medSelect = meds.length > 1 && (
+    <label className="meds__only">
+      Show foods for
+      <select value={only} onChange={(e) => setOnly(e.target.value)}>
+        <option value="">All medications</option>
+        {meds.map((id) => (
+          <option key={id} value={id}>
+            {name(id)}
+            {brands[id] && ` (${brands[id]})`}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+  const group = ({ severity: sev, rows }: (typeof groups)[number]) => (
+    <section key={sev} aria-labelledby={`sev-${sev}`} className="meds__sev">
+      <SeverityGroupHeading severity={sev} />
+      <ul className="meds__list">
+        {rows.map((w) => (
+          <WarningRow
+            key={w.food.id}
+            warning={w}
+            helps={shownHelps}
+            collapsible={collapsed}
+            showSeverity={collapsed}
+          />
+        ))}
+      </ul>
+    </section>
+  )
   const add = (id: string, matched: string) => {
     setQuery('')
     dropUndo()
@@ -144,7 +181,7 @@ export function MyMedsTab({
   }
   const copyWarnings = () => {
     const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
-    navigator.clipboard.writeText(foodWarningsToText(warnings, date)).then(
+    navigator.clipboard.writeText(foodWarningsToText(warnings, date, covered)).then(
       () => setNotice('Copied to clipboard'),
       () => setNotice("Couldn't copy. Try Print instead"),
     )
@@ -193,7 +230,10 @@ export function MyMedsTab({
       {/* Print only: what the page header and tabs say on screen, plus the date. */}
       <div className="meds__printhead">
         <p className="meds__printname">Food–Drug Interaction Map</p>
-        <p>Foods to watch for the medications below. Printed {printed}.</p>
+        <p>
+          {meds.length > 0 ? `Foods to watch for ${covered}.` : 'Foods to watch.'} Printed {printed}
+          .
+        </p>
       </div>
       <section className="meds__picker" aria-labelledby="meds-title">
         <h2 id="meds-title">My meds</h2>
@@ -358,9 +398,14 @@ export function MyMedsTab({
               <SeverityWords />
             </details>
           </div>
+          {!phone && medSelect}
           <p role="status" className="meds__status">
             {(meds.length > 0 || notChecked.length > 0) &&
-              resultsSummary(meds.length > 0 ? warnings : null, notChecked.length)}
+              resultsSummary(
+                meds.length > 0 ? warnings : null,
+                notChecked.length,
+                only && name(only),
+              )}
           </p>
           {notChecked.length > 0 && (
             <p className="meds__unchecked">
@@ -373,32 +418,21 @@ export function MyMedsTab({
               Add the medications you take, such as warfarin, simvastatin or levothyroxine, to see
               which foods to watch.
             </p>
-          ) : warnings.length === 0 ? (
-            <p>No food interactions in our dataset for these drugs. {NOT_EXHAUSTIVE}</p>
           ) : (
+            // Fixed child slots: on phones the select stays mounted, and focused, as groups change.
             <>
-              {collapsed && !phone && jump}
-              {groups.map(({ severity: sev, rows }, g) => (
-                <Fragment key={sev}>
-                  <section aria-labelledby={`sev-${sev}`} className="meds__sev">
-                    <SeverityGroupHeading severity={sev} />
-                    <ul className="meds__list">
-                      {rows.map((w) => (
-                        <WarningRow
-                          key={w.food.id}
-                          warning={w}
-                          helps={helps}
-                          collapsible={collapsed}
-                          showSeverity={collapsed}
-                        />
-                      ))}
-                    </ul>
-                  </section>
-                  {/* Phone: after the first group, so the first Avoid Food keeps the first screen. */}
-                  {collapsed && phone && g === 0 && jump}
-                </Fragment>
-              ))}
-              {noFoods.length > 0 && (
+              {warnings.length === 0 && (
+                <p>
+                  No food interactions in our dataset for {only ? name(only) : 'these drugs'}.{' '}
+                  {NOT_EXHAUSTIVE}
+                </p>
+              )}
+              {/* Phone: the first group leads, so the first Avoid Food keeps the first screen. */}
+              {phone && groups[0] && group(groups[0])}
+              {phone && medSelect}
+              {collapsed && jump}
+              {(phone ? groups.slice(1) : groups).map(group)}
+              {warnings.length > 0 && noFoods.length > 0 && (
                 <p className="meds__nofoods">
                   No Foods to watch in our dataset for {noFoods.map((d) => d.name).join(', ')}.{' '}
                   {NOT_EXHAUSTIVE}
@@ -406,14 +440,14 @@ export function MyMedsTab({
               )}
             </>
           )}
-          {helps.length > 0 && (
+          {shownHelps.length > 0 && (
             <section aria-labelledby="helps-title" className="meds__sev meds__helps">
               <h3 id="helps-title" tabIndex={-1}>
                 Helps to take with
               </h3>
               <p className="sev-meaning">{PAIRING_MEANING}</p>
               <ul className="meds__list">
-                {helps.map(({ drug, pairings }) => (
+                {shownHelps.map(({ drug, pairings }) => (
                   <li key={drug.id} className="warning">
                     <p className="warning__lead">
                       <strong>{drug.name}</strong>
@@ -482,11 +516,12 @@ const UNDO_MS = 10_000
 
 const NOT_EXHAUSTIVE = "Our dataset is not exhaustive. Ask your pharmacist if you're unsure."
 
-function resultsSummary(warnings: FoodWarning[] | null, notChecked: number): string {
+function resultsSummary(warnings: FoodWarning[] | null, notChecked: number, only: string): string {
   const unchecked = notChecked ? `${notChecked} not checked` : ''
   if (!warnings) return unchecked
   const avoid = warnings.filter((w) => w.severity === 'avoid').length
-  const watch = plural(warnings.length, 'food to watch', 'foods to watch')
+  const watch =
+    plural(warnings.length, 'food to watch', 'foods to watch') + (only ? ` for ${only}` : '')
   return [avoid ? `${watch}, including ${avoid} to avoid` : watch, unchecked]
     .filter(Boolean)
     .join(', ')

@@ -37,6 +37,13 @@ const warning = (
 })
 
 describe('foodWarningsToText', () => {
+  it('names the Medications covered under the date line', () => {
+    const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
+    expect(foodWarningsToText(rows, 'today', 'Metronidazole, Warfarin').split('\n')[1]).toBe(
+      'Medications covered: Metronidazole, Warfarin.',
+    )
+  })
+
   it('opens with the date and disclaimer, then lists Severity groups in order', () => {
     const text = foodWarningsToText(
       [
