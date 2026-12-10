@@ -42,6 +42,12 @@ export function App() {
     [state.meds, ix, meds],
   )
 
+  // An empty list switches the filter off, however it got empty (Clear all, last remove, stale
+  // link, Back), so a later addition never narrows the map. Undo does not switch it back on.
+  useEffect(() => {
+    if (graph && state.meds && meds.length === 0) update({ meds: false })
+  }, [graph, state.meds, meds, update])
+
   const [aboutOpen, setAboutOpen] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [disclaimerOpen, setDisclaimerOpen] = useState(
@@ -173,11 +179,7 @@ export function App() {
               medsFilter={medsFilter}
               clearMedsFilter={() => update({ meds: false })}
               meds={meds}
-              addMed={(id) => {
-                // A leftover "your meds" map filter must not switch on and narrow the map here.
-                if (meds.length === 0) update({ meds: false })
-                setMeds((m) => (m.includes(id) ? m : [...m, id]))
-              }}
+              addMed={(id) => setMeds((m) => (m.includes(id) ? m : [...m, id]))}
               openMeds={openMeds}
             />
           ) : (
