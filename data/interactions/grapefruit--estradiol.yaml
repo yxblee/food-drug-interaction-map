@@ -21,6 +21,9 @@ citations:
     title: ESTRADIOL [Pfizer Laboratories Div Pfizer Inc]
     url: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=110b9865-5a07-4d45-b560-e89947f12600
     setid: 110b9865-5a07-4d45-b560-e89947f12600
+  - type: guideline
+    title: "Estrogen Vaginal: MedlinePlus Drug Information"
+    url: https://medlineplus.gov/druginfo/meds/a606005.html
 status: approved
-reviewed_at: 2026-10-15
+reviewed_at: 2026-12-10
 source: openfda
