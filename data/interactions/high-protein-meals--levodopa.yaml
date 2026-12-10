@@ -15,6 +15,10 @@ citations:
   - type: "guideline"
     title: "Levodopa and Carbidopa: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a601068.html"
+  - type: "review"
+    title: "To restrict or not to restrict? Practical considerations for optimizing dietary protein interactions on levodopa absorption in Parkinson's disease"
+    url: "https://pubmed.ncbi.nlm.nih.gov/37355689/"
+    pmid: "37355689"
 status: approved
 source: curated
 reviewed_at: 2026-12-10

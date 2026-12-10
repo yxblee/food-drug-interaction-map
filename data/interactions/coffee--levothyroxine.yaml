@@ -6,7 +6,7 @@ severity: monitor
 effect: decreases
 summary: "Drinking coffee close to levothyroxine may lower how much is absorbed."
 advice: "Take levothyroxine with water on an empty stomach and leave a gap before coffee. Keep your routine steady so thyroid tests stay comparable."
-details: "A systematic review found limited evidence that coffee taken with levothyroxine reduces its absorption. Evidence is thin, so this is graded as something to be aware of and to keep consistent."
+details: "Coffee taken with levothyroxine can reduce its absorption. A 2021 systematic review found the evidence limited, while a 2017 review ranked coffee, with soybeans, among the largest food effects. Because the evidence is limited and leaving a gap before coffee avoids the problem, this is graded as something to be aware of and to keep consistent."
 citations:
   - type: "review"
     title: "Levothyroxine Interactions with Food and Dietary Supplements-A Systematic Review"
