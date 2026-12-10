@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 test('add a brand-name med, see foods to watch, persist across reload', async ({ page }) => {
   const apiCalls: string[] = []
@@ -721,4 +721,65 @@ test('the removed notice clears with its Undo', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
   await page.clock.runFor(1_000)
   await expect(page.locator('.meds__status').first()).toHaveText('')
+})
+
+// #258: an emptied list switches the "your meds" map filter off, however it was emptied.
+const filterPill = (page: Page) => page.getByRole('button', { name: /Showing your meds/ })
+
+async function seeOnMapThenBackToMeds(page: Page, meds: string[]) {
+  await page.goto('./?tab=meds&view=2d')
+  const input = page.getByLabel('Add a medication')
+  for (const med of meds) {
+    await input.fill(med)
+    await input.press('Enter')
+  }
+  await page.getByRole('button', { name: /See on map/ }).click()
+  await expect(filterPill(page)).toBeVisible()
+  await page.getByRole('tab', { name: 'My meds' }).click()
+}
+
+async function expectFullMap(page: Page) {
+  await page.getByRole('tab', { name: 'Explore' }).click()
+  await expect(page.locator('.graph-host')).toBeVisible()
+  await expect(filterPill(page)).toHaveCount(0)
+  expect(page.url()).not.toContain('meds=1')
+}
+
+test('after Clear all, a new Medication does not narrow the map', async ({ page }) => {
+  await seeOnMapThenBackToMeds(page, ['warfarin'])
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page).not.toHaveURL(/meds=1/)
+  const input = page.getByLabel('Add a medication')
+  await input.fill('simvastatin')
+  await input.press('Enter')
+  await expectFullMap(page)
+})
+
+test('after removing every Medication one by one, a new one does not narrow the map', async ({
+  page,
+}) => {
+  await seeOnMapThenBackToMeds(page, ['warfarin', 'simvastatin'])
+  await page.getByRole('button', { name: 'Remove Warfarin' }).click()
+  await expect(page).toHaveURL(/meds=1/)
+  await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
+  await expect(page).not.toHaveURL(/meds=1/)
+  const input = page.getByLabel('Add a medication')
+  await input.fill('amlodipine')
+  await input.press('Enter')
+  await expectFullMap(page)
+})
+
+test('Undo of Clear all restores the list but not the map filter', async ({ page }) => {
+  await seeOnMapThenBackToMeds(page, ['warfarin'])
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('list', { name: 'Your medications' })).toContainText('Warfarin')
+  await expectFullMap(page)
+})
+
+test('a meds=1 link with an empty list shows the full map and drops the flag', async ({ page }) => {
+  await page.goto('./?meds=1&view=2d')
+  await expect(page.locator('.graph-host')).toBeVisible()
+  await expect(page).not.toHaveURL(/meds=1/)
+  await expect(filterPill(page)).toHaveCount(0)
 })
