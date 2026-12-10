@@ -12,6 +12,9 @@ citations:
     title: "CLOZAPINE TABLET [NORTHSTAR RX LLC]"
     url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61fe53d5-ed5c-4e45-9189-709d08d386cb"
     setid: "61fe53d5-ed5c-4e45-9189-709d08d386cb"
+  - type: "guideline"
+    title: "Clozapine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a691001.html"
 status: approved
 source: curated
 reviewed_at: 2026-10-09

@@ -12,6 +12,9 @@ citations:
     title: "THEOPHYLLINE TABLET, EXTENDED RELEASE [TEVA PHARMACEUTICALS, INC.]"
     url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=25eabefa-518b-4030-9b72-01ac8b3deba9"
     setid: "25eabefa-518b-4030-9b72-01ac8b3deba9"
+  - type: "guideline"
+    title: "Theophylline: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a681006.html"
 status: approved
 source: curated
 reviewed_at: 2026-10-09

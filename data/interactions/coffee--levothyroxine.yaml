@@ -12,6 +12,10 @@ citations:
     title: "Levothyroxine Interactions with Food and Dietary Supplements-A Systematic Review"
     url: "https://pubmed.ncbi.nlm.nih.gov/33801406/"
     pmid: "33801406"
+  - type: "review"
+    title: "Factors Affecting Gastrointestinal Absorption of Levothyroxine: A Review"
+    url: "https://pubmed.ncbi.nlm.nih.gov/28153426/"
+    pmid: "28153426"
 status: approved
 source: curated
 reviewed_at: 2026-10-09

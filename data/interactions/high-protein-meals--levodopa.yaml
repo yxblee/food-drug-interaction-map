@@ -12,6 +12,9 @@ citations:
     title: "CARBIDOPA-LEVODOPA TABLET [ADVAGEN PHARMA LTD.]"
     url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9e3c796b-2e68-4bcc-b927-18a58bea4703"
     setid: "9e3c796b-2e68-4bcc-b927-18a58bea4703"
+  - type: "guideline"
+    title: "Levodopa and Carbidopa: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a601068.html"
 status: approved
 source: curated
 reviewed_at: 2026-10-09
