@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { skipWebglRaster } from './webgl-raster.ts'
+
+skipWebglRaster()
 
 // #137: a 2D label clipped by the map edge reads as a different word, so it is hidden;
 // the selected label is nudged inside instead. Compared against the container (CI fonts differ).
