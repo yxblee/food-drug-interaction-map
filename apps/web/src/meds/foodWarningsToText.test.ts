@@ -76,10 +76,11 @@ describe('foodWarningsToText', () => {
     expect(
       foodWarningsToText(rows, 'today', 'Metronidazole', ['Eliquis', 'Zzyzxine'])
         .split('\n')
-        .slice(1, 3),
+        .slice(1, 4),
     ).toEqual([
       'Medications covered: Metronidazole.',
       'Not checked (not in our dataset): Eliquis, Zzyzxine.',
+      "Being missing here doesn't mean it's safe; ask your pharmacist.",
     ])
   })
 
@@ -89,7 +90,13 @@ describe('foodWarningsToText', () => {
 
   it('names not-checked entries when there are no Medications at all', () => {
     expect(foodWarningsToText([], 'today', '', ['Eliquis'])).toBe(
-      'Foods to watch, today. Informational only, not medical advice.\nNot checked (not in our dataset): Eliquis.',
+      "Foods to watch, today. Informational only, not medical advice.\nNot checked (not in our dataset): Eliquis.\nBeing missing here doesn't mean it's safe; ask your pharmacist.",
+    )
+  })
+
+  it('says so when the Medications covered have no Foods to watch', () => {
+    expect(foodWarningsToText([], 'today', 'Metformin', ['Eliquis'])).toContain(
+      "\n\nNo Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
     )
   })
 })

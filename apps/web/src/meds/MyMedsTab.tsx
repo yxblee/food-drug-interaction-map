@@ -11,7 +11,7 @@ import { jumpLinks, severityGroups } from '../explore/panelGroups.ts'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { checkMeds, medsWithNoFoods, pairingsFor, type FoodWarning } from './checkMeds.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
-import { foodWarningsToText, notCheckedLine } from './foodWarningsToText.ts'
+import { foodWarningsToText, NOT_EXHAUSTIVE, notCheckedLine } from './foodWarningsToText.ts'
 import { FoodCheck } from './FoodCheck.tsx'
 import { encodeShare } from './shareLink.ts'
 import { WarningRow } from './WarningRow.tsx'
@@ -430,7 +430,7 @@ export function MyMedsTab({
             </p>
           )}
           {meds.length === 0 ? (
-            <p>
+            <p className={notChecked.length > 0 ? 'meds__prompt' : undefined}>
               Add the medications you take, such as warfarin, simvastatin or levothyroxine, to see
               which foods to watch.
             </p>
@@ -524,8 +524,6 @@ const nodesOf = (ix: Index, food: string, drug: string) => ({
 const chipId = (id: string) => `med-chip-${id}`
 
 const UNDO_MS = 10_000
-
-const NOT_EXHAUSTIVE = "Our dataset is not exhaustive. Ask your pharmacist if you're unsure."
 
 function resultsSummary(warnings: FoodWarning[] | null, notChecked: number, only: string): string {
   const unchecked = notChecked ? `${notChecked} not checked` : ''

@@ -142,6 +142,7 @@ test('a list of only not-checked names can still be copied and printed', async (
   await expect(page.getByRole('button', { name: 'Print' })).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.meds__printhead').getByText(line)).toBeVisible()
+  await expect(page.getByText('Add the medications you take')).toBeHidden()
 })
 
 test('phone: 44px control, first Avoid Food on the first screen', async ({ page }) => {

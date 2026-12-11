@@ -2,6 +2,8 @@ import { SEVERITIES } from '@fdi/schema'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
 import type { FoodWarning } from './checkMeds.ts'
 
+export const NOT_EXHAUSTIVE = "Our dataset is not exhaustive. Ask your pharmacist if you're unsure."
+
 /** Copy and the printed header say this in the same words. */
 export const notCheckedLine = (names: string[]) =>
   `Not checked (not in our dataset): ${names.join(', ')}.`
@@ -16,9 +18,14 @@ export function foodWarningsToText(
   const head =
     `Foods to watch, ${date}. Informational only, not medical advice.` +
     (covered ? `\nMedications covered: ${covered}.` : '') +
-    (notChecked.length ? `\n${notCheckedLine(notChecked)}` : '')
-  if (!warnings.length && !notChecked.length)
-    return `${head}\n\nAdd medications to see which foods to watch.`
+    (notChecked.length
+      ? `\n${notCheckedLine(notChecked)}\nBeing missing here doesn't mean it's safe; ask your pharmacist.`
+      : '')
+  if (!warnings.length) {
+    if (covered)
+      return `${head}\n\nNo Foods to watch in our dataset for the medications covered. ${NOT_EXHAUSTIVE}`
+    return notChecked.length ? head : `${head}\n\nAdd medications to see which foods to watch.`
+  }
   const groups = SEVERITIES.flatMap((sev) => {
     const rows = warnings
       .filter((w) => w.severity === sev)
