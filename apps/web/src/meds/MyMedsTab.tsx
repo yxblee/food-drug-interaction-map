@@ -132,7 +132,8 @@ export function MyMedsTab({
       </ul>
     </section>
   )
-  // One keyed list, so no group remounts, closing its opened rows, when another becomes first.
+  // One keyed list, so no group remounts, closing its opened rows, when another becomes first,
+  // and the select stays mounted, and focused.
   // Phone: the first group leads, so the first Avoid Food keeps the first screen; then the select.
   const results = groups.map(group)
   results.splice(
