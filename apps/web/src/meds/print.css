@@ -46,6 +46,7 @@
   .meds__notice,
   .meds__actions,
   .meds__only,
+  .meds__prompt,
   .meds__picker > :not(h2):not(.meds__chips),
   .chip button,
   .meds__about,

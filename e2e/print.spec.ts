@@ -10,7 +10,7 @@ async function addMeds(page: Page, meds = ['simvastatin', 'Coumadin', 'Eliquis']
   await expect(page.locator('.warning').first()).toBeVisible()
 }
 
-test('Print pill appears only with a medication, and calls window.print()', async ({ page }) => {
+test('Print pill is absent on an empty list, and calls window.print()', async ({ page }) => {
   await page.goto('./?tab=meds')
   await expect(page.getByRole('button', { name: 'Print' })).toHaveCount(0)
   await page.evaluate(() => {

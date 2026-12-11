@@ -108,6 +108,43 @@ test('Copy and the printed page name the Medications covered', async ({ page, co
   await expect(picker(page)).toBeHidden()
 })
 
+test('Copy and Print name not-checked entries, even when narrowed to one Medication', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await addMeds(page, ['simvastatin', 'warfarin', 'Eliquis', 'Zzyzxine'])
+  await picker(page).selectOption('warfarin')
+  const line = 'Not checked (not in our dataset): Eliquis, Zzyzxine.'
+  await page.getByRole('button', { name: 'Copy' }).click()
+  await expect(page.getByText('Copied to clipboard')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    `Medications covered: Warfarin only.\n${line}`,
+  )
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.meds__printhead').getByText(line)).toBeVisible()
+})
+
+test('a list of only not-checked names can still be copied and printed', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('./?tab=meds')
+  await page.getByLabel('Add a medication').fill('Zzyzxine')
+  await page.getByLabel('Add a medication').press('Enter')
+  const line = 'Not checked (not in our dataset): Zzyzxine.'
+  await page.getByRole('button', { name: 'Copy' }).click()
+  await expect(page.getByText('Copied to clipboard')).toBeVisible()
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain(line)
+  expect(text).not.toContain('Add medications')
+  await expect(page.getByRole('button', { name: 'Print' })).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.meds__printhead').getByText(line)).toBeVisible()
+  await expect(page.getByText('Add the medications you take')).toBeHidden()
+})
+
 test('phone: 44px control, first Avoid Food on the first screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await addMeds(page, ['simvastatin', 'amlodipine', 'warfarin', 'Eliquis'])

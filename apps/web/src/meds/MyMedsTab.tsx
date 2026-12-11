@@ -11,7 +11,7 @@ import { jumpLinks, severityGroups } from '../explore/panelGroups.ts'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { checkMeds, medsWithNoFoods, pairingsFor, type FoodWarning } from './checkMeds.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
-import { foodWarningsToText } from './foodWarningsToText.ts'
+import { foodWarningsToText, NOT_EXHAUSTIVE, notCheckedLine } from './foodWarningsToText.ts'
 import { FoodCheck } from './FoodCheck.tsx'
 import { encodeShare } from './shareLink.ts'
 import { WarningRow } from './WarningRow.tsx'
@@ -193,7 +193,8 @@ export function MyMedsTab({
   }
   const copyWarnings = () => {
     const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
-    navigator.clipboard.writeText(foodWarningsToText(warnings, date, covered)).then(
+    const text = foodWarningsToText(warnings, date, covered, notChecked)
+    navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),
       () => setNotice("Couldn't copy. Try Print instead"),
     )
@@ -246,6 +247,7 @@ export function MyMedsTab({
           {meds.length > 0 ? `Foods to watch for ${covered}.` : 'Foods to watch.'} Printed {printed}
           .
         </p>
+        {notChecked.length > 0 && <p>{notCheckedLine(notChecked)}</p>}
       </div>
       <section className="meds__picker" aria-labelledby="meds-title">
         <h2 id="meds-title">My meds</h2>
@@ -378,13 +380,15 @@ export function MyMedsTab({
               <PillLabel>See on map</PillLabel>
             </button>
           )}
-          {meds.length > 0 && (
-            <button className="pill-button" onClick={() => window.print()}>
-              <PillLabel>Print</PillLabel>
-            </button>
-          )}
+          <button className="pill-button" onClick={() => window.print()}>
+            <PillLabel>Print</PillLabel>
+          </button>
           {navigator.clipboard && (
-            <button className="pill-button" disabled={warnings.length === 0} onClick={copyWarnings}>
+            <button
+              className="pill-button"
+              disabled={warnings.length === 0 && notChecked.length === 0}
+              onClick={copyWarnings}
+            >
               <PillLabel>Copy</PillLabel>
             </button>
           )}
@@ -426,7 +430,7 @@ export function MyMedsTab({
             </p>
           )}
           {meds.length === 0 ? (
-            <p>
+            <p className={notChecked.length > 0 ? 'meds__prompt' : undefined}>
               Add the medications you take, such as warfarin, simvastatin or levothyroxine, to see
               which foods to watch.
             </p>
@@ -520,8 +524,6 @@ const nodesOf = (ix: Index, food: string, drug: string) => ({
 const chipId = (id: string) => `med-chip-${id}`
 
 const UNDO_MS = 10_000
-
-const NOT_EXHAUSTIVE = "Our dataset is not exhaustive. Ask your pharmacist if you're unsure."
 
 function resultsSummary(warnings: FoodWarning[] | null, notChecked: number, only: string): string {
   const unchecked = notChecked ? `${notChecked} not checked` : ''
