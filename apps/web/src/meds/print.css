@@ -48,7 +48,7 @@
   .meds__only,
   .meds__prompt,
   .meds__picker > :not(h2):not(.meds__chips),
-  .chip button,
+  .chip button:not(.chip__open),
   .meds__about,
   .foodcheck,
   .meds__results > .meds__status,
@@ -96,6 +96,15 @@
   }
   .chip .chip__brand {
     color: #000;
+  }
+  /* On paper the name is text, not a way to anywhere. */
+  .chip .chip__open {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    text-decoration: none;
   }
   .chip--unchecked .mono-label::before {
     content: ' – ';

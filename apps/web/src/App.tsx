@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GraphPayload, Kind } from '@fdi/schema'
-import { buildIndex, splitKey } from '@fdi/schema/domain'
+import { buildIndex, nodeKey, splitKey } from '@fdi/schema/domain'
 import { AboutData } from './about/AboutData.tsx'
 import { PillLabel } from './PillLabel.tsx'
 import { fetchGraph } from './api.ts'
@@ -193,6 +193,13 @@ export function App() {
               setBrands={setBrands}
               notChecked={notChecked}
               setNotChecked={setNotChecked}
+              onOpenDrug={(id) =>
+                // The Drug panel takes focus itself when it opens.
+                update(
+                  { tab: 'explore', node: nodeKey('drug', id), q: '', meds: false },
+                  { push: true },
+                )
+              }
               onSeeOnMap={() => {
                 focusMap.current = true
                 setMapNote(

@@ -56,7 +56,8 @@ for (const scheme of ['light', 'dark'] as const) {
           '.meds__actions',
           '.meds input',
           '.foodcheck',
-          '.chip button',
+          // The Drug name is a button on screen and plain text on paper.
+          '.chip button:not(.chip__open)',
         ].filter((s) => q(s).some(vis)),
         shown: ['.meds__printhead', '.app__footer-full', '.meds__unchecked'].filter((s) =>
           q(s).some(vis),

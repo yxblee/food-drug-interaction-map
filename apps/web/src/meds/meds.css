@@ -88,6 +88,34 @@
   color: inherit;
   cursor: pointer;
 }
+/* The name is the way to the Drug's panel: underlined like a link, a hairline apart from Remove. */
+.chip .chip__open {
+  /* Right padding keeps the focus ring off the last letter; the margin takes back the chip gap. */
+  margin: 0 -6px 0 -12px;
+  padding: 0 8px 0 12px;
+  border-radius: 999px 0 0 999px;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chip .chip__open:hover {
+  text-decoration-thickness: 2px;
+}
+.chip .chip__open:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+.chip .chip__open ~ button {
+  margin-left: 0;
+  border-left: 1px solid var(--chip-muted);
+}
+/* Forced colors drop the fill; an edge keeps each name with its own Remove. */
+@media (forced-colors: active) {
+  .chip {
+    border: 1px solid;
+  }
+}
 .chip--unchecked {
   background: none;
   color: var(--ink);
