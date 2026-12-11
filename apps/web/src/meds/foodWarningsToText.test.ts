@@ -70,4 +70,26 @@ describe('foodWarningsToText', () => {
       'Foods to watch, November 18, 2026. Informational only, not medical advice.\n\nAdd medications to see which foods to watch.',
     )
   })
+
+  it('names the not-checked entries right after the Medications covered', () => {
+    const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
+    expect(
+      foodWarningsToText(rows, 'today', 'Metronidazole', ['Eliquis', 'Zzyzxine'])
+        .split('\n')
+        .slice(1, 3),
+    ).toEqual([
+      'Medications covered: Metronidazole.',
+      'Not checked (not in our dataset): Eliquis, Zzyzxine.',
+    ])
+  })
+
+  it('has no not-checked line when every entry was checked', () => {
+    expect(foodWarningsToText([], 'today', 'Metronidazole', [])).not.toContain('Not checked')
+  })
+
+  it('names not-checked entries when there are no Medications at all', () => {
+    expect(foodWarningsToText([], 'today', '', ['Eliquis'])).toBe(
+      'Foods to watch, today. Informational only, not medical advice.\nNot checked (not in our dataset): Eliquis.',
+    )
+  })
 })
