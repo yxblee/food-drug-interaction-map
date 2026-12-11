@@ -29,6 +29,7 @@ export interface MyMedsTabProps {
   notChecked: string[]
   setNotChecked: (update: (m: string[]) => string[]) => void
   onSeeOnMap: () => void
+  onOpenDrug: (id: string) => void
 }
 
 export function MyMedsTab({
@@ -42,6 +43,7 @@ export function MyMedsTab({
   notChecked,
   setNotChecked,
   onSeeOnMap,
+  onOpenDrug,
 }: MyMedsTabProps) {
   const ix = useMemo(() => buildIndex(graph.nodes, graph.interactions, graph.pairings), [graph])
   const [query, setQuery] = useState('')
@@ -348,7 +350,13 @@ export function MyMedsTab({
         <ul className="meds__chips" aria-label="Your medications">
           {meds.map((id) => (
             <li key={id} id={chipId(id)} tabIndex={-1} className="chip">
-              {name(id)}
+              <button
+                className="chip__open"
+                aria-label={`Open ${name(id)} in Explore`}
+                onClick={() => onOpenDrug(id)}
+              >
+                {name(id)}
+              </button>
               {brands[id] && (
                 <span className="chip__brand mono-label mono-label--case"> ({brands[id]})</span>
               )}

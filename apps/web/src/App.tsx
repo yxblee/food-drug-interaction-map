@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GraphPayload, Kind } from '@fdi/schema'
-import { buildIndex, splitKey } from '@fdi/schema/domain'
+import { buildIndex, nodeKey, splitKey } from '@fdi/schema/domain'
 import { AboutData } from './about/AboutData.tsx'
 import { PillLabel } from './PillLabel.tsx'
 import { fetchGraph } from './api.ts'
@@ -93,6 +93,10 @@ export function App() {
     focusMeds.current = true
     update({ tab: 'meds' }, { push: true })
   }
+
+  // One node's panel on the whole map; the panel takes focus itself when it opens.
+  const openNode = (node: string) =>
+    update({ tab: 'explore', node, q: '', meds: false }, { push: true })
 
   const retry = () => {
     setError(null)
@@ -193,6 +197,7 @@ export function App() {
               setBrands={setBrands}
               notChecked={notChecked}
               setNotChecked={setNotChecked}
+              onOpenDrug={(id) => openNode(nodeKey('drug', id))}
               onSeeOnMap={() => {
                 focusMap.current = true
                 setMapNote(
@@ -234,7 +239,7 @@ export function App() {
           onClose={() => setAboutOpen(false)}
           onSelectNode={(node) => {
             setAboutOpen(false)
-            update({ tab: 'explore', node, q: '', meds: false }, { push: true })
+            openNode(node)
           }}
         />
       )}

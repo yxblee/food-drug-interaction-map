@@ -70,7 +70,8 @@
   /* 44px rows, so the remove buttons' 44px hit areas of neighbouring rows cannot overlap. */
   min-height: 44px;
   box-sizing: border-box;
-  padding: 0 6px 0 12px;
+  /* Narrow enough that four chips keep to two rows on a 360px phone. */
+  padding: 0 6px 0 8px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
@@ -87,6 +88,35 @@
   background: none;
   color: inherit;
   cursor: pointer;
+}
+/* The name is the way to the Drug's panel: underlined like a link, a hairline apart from Remove. */
+.chip .chip__open {
+  /* Reaches the chip's left edge; the right margin takes back the chip gap. */
+  margin: 0 -6px 0 -8px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px 0 0 999px;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chip .chip__open:hover {
+  text-decoration-thickness: 2px;
+}
+.chip .chip__open:focus-visible {
+  /* On the edge of the hit area, clear of the letters. */
+  outline-offset: -2px;
+  outline-color: currentColor;
+}
+.chip .chip__open ~ button {
+  margin-left: 0;
+  border-left: 1px solid var(--chip-muted);
+}
+/* Forced colors drop the fill; an edge keeps each name with its own Remove. */
+@media (forced-colors: active) {
+  .chip {
+    border: 1px solid;
+  }
 }
 .chip--unchecked {
   background: none;
