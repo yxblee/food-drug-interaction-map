@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
 import { buildIndex, nodeKey, searchNodes, suggestNodes, type Index } from '@fdi/schema/domain'
 import { PillLabel } from '../PillLabel.tsx'
@@ -131,6 +131,17 @@ export function MyMedsTab({
         ))}
       </ul>
     </section>
+  )
+  // One keyed list, so no group remounts, closing its opened rows, when another becomes first.
+  // Phone: the first group leads, so the first Avoid Food keeps the first screen; then the select.
+  const results = groups.map(group)
+  results.splice(
+    phone ? 1 : 0,
+    0,
+    <Fragment key="controls">
+      {phone && medSelect}
+      {collapsed && jump}
+    </Fragment>,
   )
   const add = (id: string, matched: string) => {
     setQuery('')
@@ -419,7 +430,6 @@ export function MyMedsTab({
               which foods to watch.
             </p>
           ) : (
-            // Fixed child slots: on phones the select stays mounted, and focused, as groups change.
             <>
               {warnings.length === 0 && (
                 <p>
@@ -427,11 +437,7 @@ export function MyMedsTab({
                   {NOT_EXHAUSTIVE}
                 </p>
               )}
-              {/* Phone: the first group leads, so the first Avoid Food keeps the first screen. */}
-              {phone && groups[0] && group(groups[0])}
-              {phone && medSelect}
-              {collapsed && jump}
-              {(phone ? groups.slice(1) : groups).map(group)}
+              {results}
               {warnings.length > 0 && noFoods.length > 0 && (
                 <p className="meds__nofoods">
                   No Foods to watch in our dataset for {noFoods.map((d) => d.name).join(', ')}.{' '}

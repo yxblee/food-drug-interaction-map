@@ -120,3 +120,26 @@ test('phone: 44px control, first Avoid Food on the first screen', async ({ page 
     .boundingBox())!
   expect(lead.y + lead.height).toBeLessThanOrEqual(footerTop)
 })
+
+test('phone: an opened row stays open as the first Severity group changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  // Lithium has only Monitor Foods, so its group leads once Simvastatin's Avoid group is gone.
+  await addMeds(page, ['simvastatin', 'lithium'])
+  const row = page
+    .locator('.meds__results .warning', { has: page.getByRole('heading', { name: 'Coffee' }) })
+    .locator('details')
+    .first()
+  await row.locator('summary').first().click()
+  await expect(row).toHaveAttribute('open')
+
+  for (const choice of ['lithium', '']) {
+    await picker(page).selectOption(choice)
+    await expect(row).toHaveAttribute('open')
+  }
+  await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
+  await expect(page.locator('#sev-avoid')).toHaveCount(0)
+  await expect(row).toHaveAttribute('open')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.locator('#sev-avoid')).toHaveCount(1)
+  await expect(row).toHaveAttribute('open')
+})
