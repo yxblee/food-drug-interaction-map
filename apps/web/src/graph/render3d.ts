@@ -108,6 +108,37 @@ export function create3d(opts: RendererOptions): GraphRenderer {
     }
   }
 
+  // Render on demand (#267): the library's loop runs for a while after the last change, then
+  // pauses. With motion it runs longer, so rotation and particles get a few seconds before resting.
+  const awakeMs = opts.motion ? 5000 : 1000
+  let sleepTimer: ReturnType<typeof setTimeout> | undefined
+  let sleepFrame = 0
+  // Safe to call from inside the library's loop, unlike wake().
+  function stayAwake() {
+    clearTimeout(sleepTimer)
+    cancelAnimationFrame(sleepFrame)
+    sleepTimer = setTimeout(() => {
+      // Two frames first, so a stalled page still draws the final state before pausing.
+      sleepFrame = requestAnimationFrame(() => {
+        sleepFrame = requestAnimationFrame(() => fg?.pauseAnimation())
+      })
+    }, awakeMs)
+  }
+  function wake() {
+    if (!fg) return
+    stayAwake()
+    fg.resumeAnimation()
+  }
+  // Orbit, zoom, hover and click are all handled inside the loop, so input has to restart it.
+  const WAKE_EVENTS = [
+    'pointermove',
+    'pointerdown',
+    'pointerup',
+    'pointerleave',
+    'wheel',
+    'webglcontextrestored',
+  ]
+
   // Frames the focused nodes (or all); coalesced so a
   // selection and the panel opening animate as one move.
   let fitTimer: ReturnType<typeof setTimeout> | undefined
@@ -167,6 +198,7 @@ export function create3d(opts: RendererOptions): GraphRenderer {
     fg.linkColor(fg.linkColor())
     fg.linkWidth(fg.linkWidth())
     fg.linkDirectionalParticles(fg.linkDirectionalParticles())
+    wake()
   }
 
   function makeNode(n: FGNode) {
@@ -275,6 +307,7 @@ export function create3d(opts: RendererOptions): GraphRenderer {
         // Lay out up front so the first frame is already settled and can be framed.
         .warmupTicks(250)
         .cooldownTicks(100)
+        .onEngineTick(stayAwake) // stay awake while the layout is still moving
       // Weak pull to the origin so disconnected clusters sit close together.
       fg.d3Force('charge')?.strength(-70)
       fg.d3Force('pull', originPull(0.05) as never)
@@ -283,10 +316,15 @@ export function create3d(opts: RendererOptions): GraphRenderer {
       controls.autoRotateSpeed = 0.6
       el.querySelector('canvas')?.setAttribute('aria-hidden', 'true')
       // Size to the host now (the library defaults to the window) and on every resize.
-      const resize = () => fg?.width(el.clientWidth).height(el.clientHeight)
+      const resize = () => {
+        fg?.width(el.clientWidth).height(el.clientHeight)
+        wake() // resizing clears the canvas
+      }
       resize()
       observer = new ResizeObserver(resize)
       observer.observe(el)
+      for (const type of WAKE_EVENTS)
+        el.addEventListener(type, wake, { capture: true, passive: true })
       paint()
     },
 
@@ -337,6 +375,7 @@ export function create3d(opts: RendererOptions): GraphRenderer {
       active = key
       if (prev) styleNode(prev)
       if (key) styleNode(key)
+      wake()
     },
 
     setInset(i) {
@@ -356,6 +395,9 @@ export function create3d(opts: RendererOptions): GraphRenderer {
 
     destroy() {
       clearTimeout(fitTimer)
+      clearTimeout(sleepTimer)
+      cancelAnimationFrame(sleepFrame)
+      for (const type of WAKE_EVENTS) host?.removeEventListener(type, wake, { capture: true })
       observer?.disconnect()
       fg?._destructor()
       if (host) {
