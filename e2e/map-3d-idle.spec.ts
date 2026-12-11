@@ -61,15 +61,18 @@ test.describe('reduced motion', () => {
     const { x, y } = await middle(page)
     const host = page.locator('.graph3d')
     // Sweep around the middle, where the selection is framed, until the pointer is on a node.
+    let found = false
     await redraws(page, async () => {
       for (let dy = -150; dy <= 150; dy += 30)
         for (let dx = -300; dx <= 100; dx += 30) {
           await page.mouse.move(x + dx, y + dy)
           await page.waitForTimeout(60) // the library raycasts every 50ms
-          if ((await host.evaluate((el) => el.style.cursor)) === 'pointer') return
+          // Only the hover handler sets this cursor.
+          found = (await host.evaluate((el) => el.style.cursor)) === 'pointer'
+          if (found) return
         }
     })
-    await expect(host).toHaveCSS('cursor', 'pointer')
+    expect(found).toBe(true)
   })
 
   test('orbit drag, wheel zoom, pointer move and resize redraw, then settle', async ({ page }) => {
@@ -107,7 +110,7 @@ test('with motion, rotation winds down when left alone and input restarts it', a
   await redraws(page, () => page.mouse.move(x, y))
 })
 
-test('with motion, the fly-to on select runs and then the map rests', async ({ page }) => {
+test('with motion, the map rests again after selecting a node', async ({ page }) => {
   await open(page)
   await page.locator('.graph-host').focus()
   await page.keyboard.press('ArrowRight')
