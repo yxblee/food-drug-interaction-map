@@ -1,7 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { skipWebglRaster } from './webgl-raster.ts'
-
-skipWebglRaster()
 
 // #70: the 3D map (desktop only; phones get 2D). Asked for in the URL: software WebGL, as here,
 // opens 2D by default (map-default.spec.ts).

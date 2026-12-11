@@ -284,6 +284,8 @@ In forced-colours mode (Windows High Contrast) system colours replace the palett
 ### Motion
 Paper and ink cross-fade over 400ms `ease` when the tint or colour mode changes; graph focus/dim changes fade over 200ms. Both are removed under `prefers-reduced-motion`.
 
+The 3D map draws only when something changes. Its auto-rotation and link particles (neither runs under reduced motion) rest after 5s without input and resume on the next.
+
 ## Do's and Don'ts
 
 ### Do:
