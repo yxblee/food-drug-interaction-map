@@ -20,6 +20,10 @@ citations:
     title: "DILANTIN (EXTENDED PHENYTOIN SODIUM) CAPSULE, EXTENDED RELEASE [VIATRIS SPECIALTY LLC]"
     url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=86dd27d1-9cee-48ae-b55d-e2d2f7dbc593"
     setid: "86dd27d1-9cee-48ae-b55d-e2d2f7dbc593"
+  - type: study
+    title: "Effect of antacids on phenytoin bioavailability"
+    url: "https://pubmed.ncbi.nlm.nih.gov/7336470/"
+    pmid: "7336470"
 status: approved
 reviewed_at: 2026-10-15
 source: openfda
