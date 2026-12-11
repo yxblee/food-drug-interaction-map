@@ -94,7 +94,7 @@ components:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
     rounded: "{rounded.pill}"
-    padding: "4px 6px 4px 12px"
+    padding: "4px 6px 4px 8px"
   badge-avoid:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.sev-avoid}"
