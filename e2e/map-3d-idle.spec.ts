@@ -56,7 +56,23 @@ test.describe('reduced motion', () => {
     expect(await drawsOver(page, 2000)).toBe(0)
   })
 
-  test('orbit drag, wheel zoom, hover and resize redraw, then settle', async ({ page }) => {
+  test('hovering a node highlights it, redraws, then settles', async ({ page }) => {
+    await open(page, '&node=food:grapefruit')
+    const { x, y } = await middle(page)
+    const host = page.locator('.graph3d')
+    // Sweep around the middle, where the selection is framed, until the pointer is on a node.
+    await redraws(page, async () => {
+      for (let dy = -150; dy <= 150; dy += 30)
+        for (let dx = -300; dx <= 100; dx += 30) {
+          await page.mouse.move(x + dx, y + dy)
+          await page.waitForTimeout(60) // the library raycasts every 50ms
+          if ((await host.evaluate((el) => el.style.cursor)) === 'pointer') return
+        }
+    })
+    await expect(host).toHaveCSS('cursor', 'pointer')
+  })
+
+  test('orbit drag, wheel zoom, pointer move and resize redraw, then settle', async ({ page }) => {
     await open(page)
     const { x, y } = await middle(page)
     await redraws(page, () => page.mouse.move(x, y))
@@ -89,4 +105,12 @@ test('with motion, rotation winds down when left alone and input restarts it', a
   expect(await drawsOver(page, 2000)).toBe(0)
   const { x, y } = await middle(page)
   await redraws(page, () => page.mouse.move(x, y))
+})
+
+test('with motion, the fly-to on select runs and then the map rests', async ({ page }) => {
+  await open(page)
+  await page.locator('.graph-host').focus()
+  await page.keyboard.press('ArrowRight')
+  await redraws(page, () => page.keyboard.press('Enter'))
+  await expect(page.locator('.panel')).toBeVisible()
 })

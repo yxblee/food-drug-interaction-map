@@ -127,7 +127,13 @@ export function create3d(opts: RendererOptions): GraphRenderer {
   function wake() {
     if (!fg) return
     stayAwake()
+    // The first frame after a pause sees the whole pause as elapsed time, which would make
+    // auto-rotate jump. resumeAnimation() draws that frame synchronously, so hold rotation for it.
+    const controls = fg.controls() as unknown as { autoRotate: boolean }
+    const spin = controls.autoRotate
+    controls.autoRotate = false
     fg.resumeAnimation()
+    controls.autoRotate = spin
   }
   // Orbit, zoom, hover and click are all handled inside the loop, so input has to restart it.
   const WAKE_EVENTS = [
