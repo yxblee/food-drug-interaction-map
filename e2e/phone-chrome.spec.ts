@@ -49,6 +49,19 @@ for (const [w, h] of [
   })
 }
 
+// CI's fonts run wider than a laptop's, and a third chip row pushes the first Avoid off screen.
+test('360px: four Medication chips keep to two rows with 12px to spare', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await addMeds(page)
+  await page.addStyleTag({ content: '.meds__chips { padding-right: 12px }' })
+  const tops = await page
+    .getByRole('list', { name: 'Your medications' })
+    .getByRole('listitem')
+    .evaluateAll((chips) => chips.map((c) => Math.round(c.getBoundingClientRect().top)))
+  expect(tops).toHaveLength(4)
+  expect(new Set(tops).size).toBe(2)
+})
+
 test('disclaimer is a one-line summary with the full text one tap away', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('./?tab=meds')
