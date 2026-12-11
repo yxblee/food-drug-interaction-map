@@ -94,6 +94,10 @@ export function App() {
     update({ tab: 'meds' }, { push: true })
   }
 
+  // One node's panel on the whole map; the panel takes focus itself when it opens.
+  const openNode = (node: string) =>
+    update({ tab: 'explore', node, q: '', meds: false }, { push: true })
+
   const retry = () => {
     setError(null)
     setAttempt((n) => n + 1)
@@ -193,13 +197,7 @@ export function App() {
               setBrands={setBrands}
               notChecked={notChecked}
               setNotChecked={setNotChecked}
-              onOpenDrug={(id) =>
-                // The Drug panel takes focus itself when it opens.
-                update(
-                  { tab: 'explore', node: nodeKey('drug', id), q: '', meds: false },
-                  { push: true },
-                )
-              }
+              onOpenDrug={(id) => openNode(nodeKey('drug', id))}
               onSeeOnMap={() => {
                 focusMap.current = true
                 setMapNote(
@@ -241,7 +239,7 @@ export function App() {
           onClose={() => setAboutOpen(false)}
           onSelectNode={(node) => {
             setAboutOpen(false)
-            update({ tab: 'explore', node, q: '', meds: false }, { push: true })
+            openNode(node)
           }}
         />
       )}
