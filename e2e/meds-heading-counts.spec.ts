@@ -22,26 +22,28 @@ async function headingsVsRows(page: Page) {
   )
 }
 
-// A short list shows rows open; a long one collapses them. Both forms carry the count.
-const LISTS = {
-  short: ['simvastatin', 'warfarin'],
-  collapsed: ['warfarin', 'levothyroxine', 'ciprofloxacin', 'metformin'],
-}
-for (const [form, meds] of Object.entries(LISTS)) {
-  test(`each Severity heading shows its row count, and it follows "Show foods for" (${form})`, async ({
-    page,
-  }) => {
-    await addMeds(page, meds)
-    const all = await headingsVsRows(page)
-    expect(all.length).toBeGreaterThan(1)
-    for (const g of all) expect(g.heading).toMatch(new RegExp(`\\(${g.rows}\\)$`))
+const jump = (page: Page) => page.getByRole('navigation', { name: 'Jump to severity' })
 
-    await page.getByLabel('Show foods for').selectOption('warfarin')
-    const one = await headingsVsRows(page)
-    for (const g of one) expect(g.heading).toMatch(new RegExp(`\\(${g.rows}\\)$`))
-    expect(one.map((g) => g.heading)).not.toEqual(all.map((g) => g.heading))
+test('a short list: each Severity heading shows its row count', async ({ page }) => {
+  await addMeds(page, ['metformin'])
+  await expect(jump(page)).toHaveCount(0)
+  const all = await headingsVsRows(page)
+  expect(all.length).toBeGreaterThan(0)
+  for (const g of all) expect(g.heading).toMatch(new RegExp(`\\(${g.rows}\\)$`))
+})
 
-    await page.getByLabel('Show foods for').selectOption('')
-    expect((await headingsVsRows(page)).map((g) => g.heading)).toEqual(all.map((g) => g.heading))
-  })
-}
+test('a collapsed list: counts follow "Show foods for"', async ({ page }) => {
+  await addMeds(page, ['warfarin', 'levothyroxine', 'ciprofloxacin', 'metformin'])
+  await expect(jump(page)).toHaveCount(1)
+  const all = await headingsVsRows(page)
+  expect(all.length).toBeGreaterThan(1)
+  for (const g of all) expect(g.heading).toMatch(new RegExp(`\\(${g.rows}\\)$`))
+
+  await page.getByLabel('Show foods for').selectOption('warfarin')
+  const one = await headingsVsRows(page)
+  for (const g of one) expect(g.heading).toMatch(new RegExp(`\\(${g.rows}\\)$`))
+  expect(one.map((g) => g.heading)).not.toEqual(all.map((g) => g.heading))
+
+  await page.getByLabel('Show foods for').selectOption('')
+  expect((await headingsVsRows(page)).map((g) => g.heading)).toEqual(all.map((g) => g.heading))
+})
