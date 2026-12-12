@@ -101,6 +101,7 @@ export function MyMedsTab({
   const warnings = useMemo(() => checkMeds(ix, shown), [ix, shown])
   const shownHelps = useMemo(() => pairingsFor(ix, shown), [ix, shown])
   const noFoods = medsWithNoFoods(ix, shown, warnings)
+  const noFoodNames = noFoods.map((d) => d.name)
   const { collapsed, groups } = severityGroups(warnings)
   const phone = useMedia('(max-width: 768px)')
   const jump = <JumpNav links={jumpLinks(groups, shownHelps.length > 0, 'helps-title')} />
@@ -200,13 +201,7 @@ export function MyMedsTab({
   }
   const copyWarnings = () => {
     const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
-    const text = foodWarningsToText(
-      warnings,
-      date,
-      covered,
-      notChecked,
-      noFoods.map((d) => d.name),
-    )
+    const text = foodWarningsToText(warnings, date, covered, notChecked, noFoodNames)
     navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),
       () => setNotice("Couldn't copy. Try Print instead"),
@@ -463,7 +458,7 @@ export function MyMedsTab({
               )}
               {results}
               {warnings.length > 0 && noFoods.length > 0 && (
-                <p className="meds__nofoods">{noFoodsLine(noFoods.map((d) => d.name))}</p>
+                <p className="meds__nofoods">{noFoodsLine(noFoodNames)}</p>
               )}
             </>
           )}

@@ -18,7 +18,7 @@ export function foodWarningsToText(
   date: string,
   covered?: string,
   notChecked: string[] = [],
-  noFoods: string[] = [],
+  noFoodMeds: string[] = [],
 ): string {
   const head =
     `Foods to watch, ${date}. Informational only, not medical advice.` +
@@ -41,5 +41,5 @@ export function foodWarningsToText(
       )
     return rows.length ? [[SEVERITY_LABEL[sev], ...rows].join('\n')] : []
   })
-  return [head, ...groups, ...(noFoods.length ? [noFoodsLine(noFoods)] : [])].join('\n\n')
+  return [head, ...groups, ...(noFoodMeds.length ? [noFoodsLine(noFoodMeds)] : [])].join('\n\n')
 }
