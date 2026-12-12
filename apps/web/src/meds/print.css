@@ -60,6 +60,7 @@
   .chat,
   .meds__sev h3 .badge,
   .irow__ext,
+  .irow__copy,
   .sr-only {
     display: none !important;
   }
