@@ -145,3 +145,38 @@ test('a row opened in a short list stays open across the threshold; untouched ro
   const others = page.locator('section[aria-labelledby^="sev-"] li.warning > details[open]')
   await expect(others).toHaveCount(1)
 })
+
+// #290: removing a Medication (chip ✕) across the threshold, then Undo back over it.
+test('a row opened in a long list stays open when removing a Medication drops under the threshold, and when Undo brings it back', async ({
+  page,
+}) => {
+  await open(page, SHORT)
+  const food = (await rows(page).first().locator('.warning__name').innerText()).trim()
+  await open(page, LONG.slice(0, 3))
+  expect(await rows(page).count()).toBeGreaterThan(5)
+  await row(page, food).locator(':scope > details > summary').click()
+  await expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
+  await mark(page, food)
+  const isOpen = () =>
+    expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
+
+  let removed = ''
+  for (const m of LONG.slice(0, 3)) {
+    if ((await rows(page).count()) <= 5) break
+    removed = m
+    await page.getByRole('button', { name: new RegExp(`^Remove ${m}`, 'i') }).click()
+    await isOpen()
+  }
+  expect(await rows(page).count()).toBeLessThanOrEqual(5)
+  expect(await kept(page, food)).toBe(true)
+  // Untouched rows take the short-list default: Avoid and Caution up front.
+  await expect(
+    page.locator('.meds__sev:has(#sev-avoid, #sev-caution) li.warning > details:not([open])'),
+  ).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  expect(removed).not.toBe('')
+  expect(await rows(page).count()).toBeGreaterThan(5)
+  await isOpen()
+  expect(await kept(page, food)).toBe(true)
+})
