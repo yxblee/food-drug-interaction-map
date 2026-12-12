@@ -81,7 +81,8 @@ test('Avoid and Caution show advice up front, with one disclosure for the detail
   await expect(more.getByText('Mechanism', { exact: true })).toBeVisible()
   // One level only: no disclosure inside the disclosure.
   await expect(more.locator('details')).toHaveCount(0)
-  await expect(warning.locator('.warning > details')).toHaveCount(0)
+  // An Avoid row's advice is open up front.
+  await expect(warning.locator(':scope > details[open]')).toHaveCount(1)
 
   // "Avoid" once (the group heading); Amlodipine's own Minimal badge still shows.
   await expect(avoid.locator('.badge', { hasText: /^Avoid$/ })).toHaveCount(1)
