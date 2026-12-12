@@ -201,7 +201,11 @@ export function MyMedsTab({
   }
   const copyWarnings = () => {
     const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
-    const text = foodWarningsToText(warnings, date, covered, notChecked, noFoodNames)
+    const text = foodWarningsToText(warnings, date, {
+      covered,
+      notChecked,
+      noFoodNames,
+    })
     navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),
       () => setNotice("Couldn't copy. Try Print instead"),
