@@ -5,7 +5,7 @@ mechanisms: [additive-bleeding-risk]
 severity: caution
 effect: increases
 summary: "Alcohol can raise bleeding risk with warfarin, and heavy drinking makes the effect unpredictable."
-advice: "Ask your prescriber how much alcohol, if any, is right for you. Avoid binge drinking, and keep your pattern consistent so INR results stay predictable."
+advice: "Ask your prescriber how much alcohol, if any, is right for you. Avoid binge drinking. Tell your prescriber if how much you drink changes, so your INR (blood clotting test) can be checked."
 details: "NIAAA lists warfarin among medicines that interact with alcohol: even occasional drinking can lead to internal bleeding, while heavier drinking can either cause bleeding or have the opposite effect and raise the chance of clots."
 citations:
   - type: "guideline"
