@@ -20,10 +20,9 @@ citations:
     title: CAFFEINE [United Natural Foods, Inc. dba UNFI]
     url: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=15e4d040-ed21-46e7-98c6-56267f388f57
     setid: 15e4d040-ed21-46e7-98c6-56267f388f57
-  - type: study
-    title: Systematic review of the potential adverse effects of caffeine consumption in healthy adults, pregnant women, adolescents, and children.
-    url: https://pubmed.ncbi.nlm.nih.gov/28438661/
-    pmid: "28438661"
+  - type: guideline
+    title: Caffeine | Effects of Caffeine | MedlinePlus
+    url: https://medlineplus.gov/caffeine.html
 status: approved
 reviewed_at: 2026-10-15
 source: openfda
