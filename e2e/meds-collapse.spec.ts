@@ -145,3 +145,49 @@ test('a row opened in a short list stays open across the threshold; untouched ro
   const others = page.locator('section[aria-labelledby^="sev-"] li.warning > details[open]')
   await expect(others).toHaveCount(1)
 })
+
+// #290: removing a Medication (chip ✕) across the threshold, then Undo back over it.
+// A Food can move between Severity groups when a Medication goes, so only its open state is kept, not its node.
+// Levothyroxine's Monitor Food is closed by default in a short list, so staying open is the person's choice.
+test('an opened row survives Remove and Undo across the threshold', async ({ page }) => {
+  await open(page, ['levothyroxine'])
+  const food = (
+    await page
+      .locator('section[aria-labelledby="sev-monitor"] li.warning .warning__name')
+      .first()
+      .innerText()
+  ).trim()
+  const input = page.getByLabel('Add a medication')
+  for (const m of ['warfarin', 'ciprofloxacin', 'metformin']) {
+    await input.fill(m)
+    await input.press('Enter')
+  }
+  expect(await rows(page).count()).toBeGreaterThan(5)
+  await row(page, food).locator(':scope > details > summary').click()
+  const expectOpen = () =>
+    expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
+  await expectOpen()
+
+  const groupOf = () =>
+    row(page, food).evaluate((e) => e.closest('section')?.getAttribute('aria-labelledby'))
+  const before = await groupOf()
+  let removed = ''
+  for (const m of ['warfarin', 'ciprofloxacin', 'metformin']) {
+    if ((await rows(page).count()) <= 5) break
+    removed = m
+    await page.getByRole('button', { name: new RegExp(`^Remove ${m}`, 'i') }).click()
+    await expect(page.getByRole('button', { name: new RegExp(`^Remove ${m}`, 'i') })).toHaveCount(0)
+    await expectOpen()
+  }
+  expect(removed).not.toBe('')
+  expect(await groupOf()).not.toBe(before) // the Food moved Severity group, so its row remounted
+  expect(await rows(page).count()).toBeLessThanOrEqual(5)
+  // Untouched rows take the short-list default: Caution up front.
+  const caution = page.locator('section[aria-labelledby="sev-caution"] li.warning > details')
+  expect(await caution.count()).toBeGreaterThan(0)
+  await expect(caution.and(page.locator(':not([open])'))).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => rows(page).count()).toBeGreaterThan(5)
+  await expectOpen()
+})
