@@ -168,6 +168,9 @@ test('an opened row survives Remove and Undo across the threshold', async ({ pag
     expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
   await expectOpen()
 
+  const groupOf = () =>
+    row(page, food).evaluate((e) => e.closest('section')?.getAttribute('aria-labelledby'))
+  const before = await groupOf()
   let removed = ''
   for (const m of ['warfarin', 'ciprofloxacin', 'metformin']) {
     if ((await rows(page).count()) <= 5) break
@@ -177,6 +180,7 @@ test('an opened row survives Remove and Undo across the threshold', async ({ pag
     await expectOpen()
   }
   expect(removed).not.toBe('')
+  expect(await groupOf()).not.toBe(before) // the Food moved Severity group, so its row remounted
   expect(await rows(page).count()).toBeLessThanOrEqual(5)
   // Untouched rows take the short-list default: Caution up front.
   const caution = page.locator('section[aria-labelledby="sev-caution"] li.warning > details')
