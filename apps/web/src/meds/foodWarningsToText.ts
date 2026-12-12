@@ -8,12 +8,17 @@ export const NOT_EXHAUSTIVE = "Our dataset is not exhaustive. Ask your pharmacis
 export const notCheckedLine = (names: string[]) =>
   `Not checked (not in our dataset): ${names.join(', ')}.`
 
+/** The screen and Copy say this in the same words. */
+export const noFoodsLine = (names: string[]) =>
+  `No Foods to watch in our dataset for ${names.join(', ')}. ${NOT_EXHAUSTIVE}`
+
 /** Plain-text Foods to watch for the clipboard: the same Severity groups Print shows, no links. */
 export function foodWarningsToText(
   warnings: FoodWarning[],
   date: string,
   covered?: string,
   notChecked: string[] = [],
+  noFoodMeds: string[] = [],
 ): string {
   const head =
     `Foods to watch, ${date}. Informational only, not medical advice.` +
@@ -36,5 +41,5 @@ export function foodWarningsToText(
       )
     return rows.length ? [[SEVERITY_LABEL[sev], ...rows].join('\n')] : []
   })
-  return [head, ...groups].join('\n\n')
+  return [head, ...groups, ...(noFoodMeds.length ? [noFoodsLine(noFoodMeds)] : [])].join('\n\n')
 }

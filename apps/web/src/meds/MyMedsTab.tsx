@@ -11,7 +11,12 @@ import { jumpLinks, severityGroups } from '../explore/panelGroups.ts'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { checkMeds, medsWithNoFoods, pairingsFor, type FoodWarning } from './checkMeds.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
-import { foodWarningsToText, NOT_EXHAUSTIVE, notCheckedLine } from './foodWarningsToText.ts'
+import {
+  foodWarningsToText,
+  NOT_EXHAUSTIVE,
+  noFoodsLine,
+  notCheckedLine,
+} from './foodWarningsToText.ts'
 import { FoodCheck } from './FoodCheck.tsx'
 import { encodeShare } from './shareLink.ts'
 import { WarningRow } from './WarningRow.tsx'
@@ -96,6 +101,7 @@ export function MyMedsTab({
   const warnings = useMemo(() => checkMeds(ix, shown), [ix, shown])
   const shownHelps = useMemo(() => pairingsFor(ix, shown), [ix, shown])
   const noFoods = medsWithNoFoods(ix, shown, warnings)
+  const noFoodNames = noFoods.map((d) => d.name)
   const { collapsed, groups } = severityGroups(warnings)
   const phone = useMedia('(max-width: 768px)')
   const jump = <JumpNav links={jumpLinks(groups, shownHelps.length > 0, 'helps-title')} />
@@ -195,7 +201,7 @@ export function MyMedsTab({
   }
   const copyWarnings = () => {
     const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
-    const text = foodWarningsToText(warnings, date, covered, notChecked)
+    const text = foodWarningsToText(warnings, date, covered, notChecked, noFoodNames)
     navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),
       () => setNotice("Couldn't copy. Try Print instead"),
@@ -452,10 +458,7 @@ export function MyMedsTab({
               )}
               {results}
               {warnings.length > 0 && noFoods.length > 0 && (
-                <p className="meds__nofoods">
-                  No Foods to watch in our dataset for {noFoods.map((d) => d.name).join(', ')}.{' '}
-                  {NOT_EXHAUSTIVE}
-                </p>
+                <p className="meds__nofoods">{noFoodsLine(noFoodNames)}</p>
               )}
             </>
           )}
