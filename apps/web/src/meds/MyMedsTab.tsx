@@ -204,7 +204,7 @@ export function MyMedsTab({
     const text = foodWarningsToText(warnings, date, {
       covered,
       notChecked,
-      noFoodMeds: noFoodNames,
+      noFoodNames,
     })
     navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),

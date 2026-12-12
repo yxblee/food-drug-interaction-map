@@ -51,6 +51,7 @@ describe('foodWarningsToText', () => {
         warning('Grapefruit', 'avoid', 'Simvastatin', 'Skip it.'),
       ],
       'November 18, 2026',
+      {},
     )
     expect(text).toBe(
       [
@@ -66,7 +67,7 @@ describe('foodWarningsToText', () => {
   })
 
   it('says to add medications when there is nothing to copy', () => {
-    expect(foodWarningsToText([], 'November 18, 2026')).toBe(
+    expect(foodWarningsToText([], 'November 18, 2026', {})).toBe(
       'Foods to watch, November 18, 2026. Informational only, not medical advice.\n\nAdd medications to see which foods to watch.',
     )
   })
@@ -119,7 +120,7 @@ describe('foodWarningsToText', () => {
       foodWarningsToText(rows, 'today', {
         covered: 'Metronidazole, Metformin, Eliquis',
         notChecked: [],
-        noFoodMeds: ['Metformin', 'Eliquis'],
+        noFoodNames: ['Metformin', 'Eliquis'],
       })
         .split('\n\n')
         .slice(2),
@@ -133,7 +134,7 @@ describe('foodWarningsToText', () => {
       foodWarningsToText([], 'today', {
         covered: 'Metformin',
         notChecked: [],
-        noFoodMeds: ['Metformin'],
+        noFoodNames: ['Metformin'],
       }),
     ).toBe(foodWarningsToText([], 'today', { covered: 'Metformin' }))
   })
