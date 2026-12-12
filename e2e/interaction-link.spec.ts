@@ -88,3 +88,17 @@ test('a known id the named panel does not list says so inside the panel', async 
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Warfarin')
   await expect(panel.getByRole('status').filter({ hasText: "isn't listed here" })).toBeVisible()
 })
+
+test('printing from Explore: an opened Interaction has no Copy link, but keeps its Report link', async ({
+  page,
+}) => {
+  await page.goto('./?node=drug%3Aisoniazid&view=2d')
+  const row = page.getByRole('complementary').locator('li.irow').first()
+  await row.locator('details.irow__more > summary').click()
+  const copy = row.getByRole('button', { name: 'Copy link to this Interaction' })
+  await expect(copy).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(copy).toBeHidden()
+  await expect(row.locator('.irow__copy')).toBeHidden()
+  await expect(row.locator('.report-link')).toBeVisible()
+})

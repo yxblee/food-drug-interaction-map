@@ -99,4 +99,27 @@ describe('foodWarningsToText', () => {
       "\n\nNo Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
     )
   })
+
+  it("names Medications with no Foods to watch after the Severity groups, in the screen's words", () => {
+    const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
+    expect(
+      foodWarningsToText(
+        rows,
+        'today',
+        'Metronidazole, Metformin, Eliquis',
+        [],
+        ['Metformin', 'Eliquis'],
+      )
+        .split('\n\n')
+        .slice(2),
+    ).toEqual([
+      "No Foods to watch in our dataset for Metformin, Eliquis. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
+    ])
+  })
+
+  it('leaves the all-none text unchanged even when names are passed', () => {
+    expect(foodWarningsToText([], 'today', 'Metformin', [], ['Metformin'])).toBe(
+      foodWarningsToText([], 'today', 'Metformin'),
+    )
+  })
 })
