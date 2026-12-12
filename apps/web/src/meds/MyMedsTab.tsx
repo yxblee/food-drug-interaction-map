@@ -95,6 +95,7 @@ export function MyMedsTab({
   // Foods to watch for one Medication ('' is all). This view only: never stored or put in the URL.
   const [only, setOnly] = useState('')
   // Rows the person opened or closed, by Food: a Food that changes Severity group remounts, so the choice lives here.
+  // Kept for the visit, so Undo (or a re-add) brings a Food back as the person left it.
   const [chosen, setChosen] = useState<Record<string, boolean>>({})
   // Reset while rendering, so Undo or a later add cannot bring an ended narrowing back.
   if (only && (meds.length < 2 || !meds.includes(only))) setOnly('')
