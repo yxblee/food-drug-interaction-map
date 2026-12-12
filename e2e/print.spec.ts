@@ -58,9 +58,11 @@ for (const scheme of ['light', 'dark'] as const) {
           '.foodcheck',
           // The Drug name is a button on screen and plain text on paper.
           '.chip button:not(.chip__open)',
+          // Copy link does nothing on paper.
+          '.irow__copy',
         ].filter((s) => q(s).some(vis)),
-        shown: ['.meds__printhead', '.app__footer-full', '.meds__unchecked'].filter((s) =>
-          q(s).some(vis),
+        shown: ['.meds__printhead', '.app__footer-full', '.meds__unchecked', '.report-link'].filter(
+          (s) => q(s).some(vis),
         ),
         text: document.body.innerText,
         openAll: q('.meds details, .app__footer details')
@@ -81,7 +83,12 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(r.bg).toBe('rgb(255, 255, 255)')
     expect(r.ink).toBe('rgb(0, 0, 0)')
     expect(r.visibleControls).toEqual([])
-    expect(r.shown).toEqual(['.meds__printhead', '.app__footer-full', '.meds__unchecked'])
+    expect(r.shown).toEqual([
+      '.meds__printhead',
+      '.app__footer-full',
+      '.meds__unchecked',
+      '.report-link',
+    ])
     expect(r.text).toContain('Food–Drug Interaction Map')
     expect(r.text).toMatch(/Warfarin \(Coumadin\)/i)
     expect(r.text).toContain('Zzyzxine')
