@@ -19,10 +19,10 @@ test('a short list looks as it does today: no jump links, no collapsed rows', as
   expect(await rows(page).count()).toBeLessThanOrEqual(5)
   await expect(page.locator('li.warning--collapsed')).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Jump to severity' })).toHaveCount(0)
-  // Avoid and Caution keep their advice up front, not behind a summary.
-  await expect(
-    page.locator('.meds__sev:has(#sev-avoid, #sev-caution) li.warning > details'),
-  ).toHaveCount(0)
+  // Avoid and Caution keep their advice up front: open by default.
+  const upFront = page.locator('.meds__sev:has(#sev-avoid, #sev-caution) li.warning > details')
+  expect(await upFront.count()).toBeGreaterThan(0)
+  await expect(upFront.and(page.locator(':not([open])'))).toHaveCount(0)
 })
 
 test('a long list collapses every Food to one line that opens to its advice', async ({ page }) => {
@@ -97,4 +97,51 @@ test('at 375px a short list has no jump links', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await open(page, SHORT)
   await expect(page.getByRole('navigation', { name: 'Jump to severity' })).toHaveCount(0)
+})
+
+// #280: a row the person opened stays open, and is not remounted, across the 5-warning threshold.
+const row = (page: Page, food: string) =>
+  rows(page).filter({ has: page.locator('.warning__name', { hasText: food }) })
+const mark = (page: Page, food: string) =>
+  row(page, food).evaluate((el) => ((el as HTMLElement & { __kept?: boolean }).__kept = true))
+const kept = (page: Page, food: string) =>
+  row(page, food).evaluate((el) => !!(el as HTMLElement & { __kept?: boolean }).__kept)
+
+test('a row opened in a long list stays open, same node, once narrowed under the threshold', async ({
+  page,
+}) => {
+  await open(page, SHORT)
+  const food = (await rows(page).first().locator('.warning__name').innerText()).trim()
+  await open(page, LONG.slice(0, 3))
+  expect(await rows(page).count()).toBeGreaterThan(5)
+  await row(page, food).locator(':scope > details > summary').click()
+  await row(page, food).locator(':scope > details > summary').focus()
+  await mark(page, food)
+  await page.getByLabel('Show foods for').selectOption({ label: 'Metformin' })
+  expect(await rows(page).count()).toBeLessThanOrEqual(5)
+  await expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
+  expect(await kept(page, food)).toBe(true)
+  await expect(row(page, food).locator(':scope > details > summary')).toBeFocused()
+})
+
+test('a row opened in a short list stays open across the threshold; untouched rows follow it', async ({
+  page,
+}) => {
+  await open(page, SHORT)
+  const food = (await rows(page).first().locator('.warning__name').innerText()).trim()
+  const summary = row(page, food).locator(':scope > details > summary')
+  await summary.click() // closes the up-front row
+  await summary.click() // the person opens it
+  await expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
+  await mark(page, food)
+  const input = page.getByLabel('Add a medication')
+  for (const m of LONG.slice(0, 3)) {
+    await input.fill(m)
+    await input.press('Enter')
+  }
+  expect(await rows(page).count()).toBeGreaterThan(5)
+  await expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
+  expect(await kept(page, food)).toBe(true)
+  const others = page.locator('section[aria-labelledby^="sev-"] li.warning > details[open]')
+  await expect(others).toHaveCount(1)
 })

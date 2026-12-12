@@ -22,6 +22,9 @@ export function WarningRow({
 }) {
   const [detail, setDetail] = useState<NodeDetail | null>(null)
   const [failed, setFailed] = useState(false)
+  // What the person chose, if they chose: it outlives the collapse threshold. Untouched rows
+  // (null) take the default. One <details> in both modes, so crossing never remounts the row.
+  const [chosen, setChosen] = useState<boolean | null>(null)
   const affectedIds = new Set(w.affected.map((h) => h.interaction.id))
   // A Drug whose own Severity is minimal, under a more severe row, is named apart.
   const negligible = w.affected.filter(
@@ -110,19 +113,18 @@ export function WarningRow({
   )
   return (
     <li className={collapsible ? 'warning warning--collapsed' : 'warning'}>
-      {upFront ? (
-        <>
-          <div className="warning__lead">{lead}</div>
-          {body}
-        </>
-      ) : (
-        <details>
-          <summary>
-            <span className="warning__lead">{lead}</span>
-          </summary>
-          {body}
-        </details>
-      )}
+      <details open={chosen ?? upFront}>
+        <summary
+          onClick={(e) => {
+            // Controlled: React owns `open`, so print can still open every row in the DOM.
+            e.preventDefault()
+            setChosen(!(chosen ?? upFront))
+          }}
+        >
+          <span className="warning__lead">{lead}</span>
+        </summary>
+        {body}
+      </details>
     </li>
   )
 }
