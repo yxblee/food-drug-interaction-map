@@ -12,6 +12,8 @@ export function WarningRow({
   helps = [],
   showSeverity,
   collapsible,
+  choice,
+  onChoice,
 }: {
   warning: FoodWarning
   /** Helpful pairings for the Medication list, to say when this Food helps another listed Drug. */
@@ -19,12 +21,17 @@ export function WarningRow({
   showSeverity?: boolean
   /** A long list: every row, Avoid and Caution too, starts as one line that opens to its advice. */
   collapsible?: boolean
+  /** The person's open/close choice, held by the caller so it survives a move between Severity groups. */
+  choice?: boolean
+  onChoice?: (open: boolean) => void
 }) {
   const [detail, setDetail] = useState<NodeDetail | null>(null)
   const [failed, setFailed] = useState(false)
   // What the person chose, if they chose: it outlives the collapse threshold. Untouched rows
   // (null) take the default. One <details> in both modes, so crossing never remounts the row.
-  const [chosen, setChosen] = useState<boolean | null>(null)
+  const [local, setLocal] = useState<boolean | null>(null)
+  const chosen = onChoice ? (choice ?? null) : local
+  const setChosen = onChoice ?? setLocal
   const affectedIds = new Set(w.affected.map((h) => h.interaction.id))
   // A Drug whose own Severity is minimal, under a more severe row, is named apart.
   const negligible = w.affected.filter(
