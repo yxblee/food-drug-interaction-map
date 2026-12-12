@@ -47,6 +47,7 @@ export function WarningRow({
   )
   // Avoid and Caution show their advice up front; Monitor and Minimal stay collapsed on screen.
   const upFront = !collapsible && (w.severity === 'avoid' || w.severity === 'caution')
+  const open = chosen ?? upFront
   const load = () => {
     if (detail) return
     setFailed(false)
@@ -113,12 +114,12 @@ export function WarningRow({
   )
   return (
     <li className={collapsible ? 'warning warning--collapsed' : 'warning'}>
-      <details open={chosen ?? upFront}>
+      <details open={open}>
         <summary
           onClick={(e) => {
             // Controlled: React owns `open`, so print can still open every row in the DOM.
             e.preventDefault()
-            setChosen(!(chosen ?? upFront))
+            setChosen(!open)
           }}
         >
           <span className="warning__lead">{lead}</span>
