@@ -280,7 +280,7 @@ test('Severity headings announce the word once', async ({ page }) => {
   const headings = page.getByRole('heading', { level: 3 })
   await expect(headings.first()).toBeVisible()
   for (const h of await headings.all()) {
-    await expect(h).toHaveAccessibleName(/^(Avoid|Caution|Monitor|Minimal)$/)
+    await expect(h).toHaveAccessibleName(/^(Avoid|Caution|Monitor|Minimal) \(\d+\)$/)
   }
 })
 

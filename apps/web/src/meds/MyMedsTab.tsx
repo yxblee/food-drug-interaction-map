@@ -129,7 +129,7 @@ export function MyMedsTab({
   )
   const group = ({ severity: sev, rows }: (typeof groups)[number]) => (
     <section key={sev} aria-labelledby={`sev-${sev}`} className="meds__sev">
-      <SeverityGroupHeading severity={sev} />
+      <SeverityGroupHeading severity={sev} count={rows.length} />
       <ul className="meds__list">
         {rows.map((w) => (
           <WarningRow
