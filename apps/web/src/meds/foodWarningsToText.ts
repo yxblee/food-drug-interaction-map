@@ -9,7 +9,7 @@ export const notCheckedLine = (names: string[]) =>
   `Not checked (not in our dataset): ${names.join(', ')}.`
 
 /** The screen and Copy say this in the same words. */
-export const noFoodsSentence = (subject: string) =>
+const noFoodsSentence = (subject: string) =>
   `No Foods to watch in our dataset for ${subject}. ${NOT_EXHAUSTIVE}`
 export const noFoodsLine = (names: string[]) => noFoodsSentence(names.join(', '))
 
