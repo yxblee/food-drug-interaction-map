@@ -12,13 +12,17 @@ export const notCheckedLine = (names: string[]) =>
 export const noFoodsLine = (names: string[]) =>
   `No Foods to watch in our dataset for ${names.join(', ')}. ${NOT_EXHAUSTIVE}`
 
+export type FoodWarningsTextOptions = {
+  covered?: string
+  notChecked?: string[]
+  noFoodMeds?: string[]
+}
+
 /** Plain-text Foods to watch for the clipboard: the same Severity groups Print shows, no links. */
 export function foodWarningsToText(
   warnings: FoodWarning[],
   date: string,
-  covered?: string,
-  notChecked: string[] = [],
-  noFoodMeds: string[] = [],
+  { covered, notChecked = [], noFoodMeds = [] }: FoodWarningsTextOptions = {},
 ): string {
   const head =
     `Foods to watch, ${date}. Informational only, not medical advice.` +
@@ -27,8 +31,7 @@ export function foodWarningsToText(
       ? `\n${notCheckedLine(notChecked)}\nBeing missing here doesn't mean it's safe; ask your pharmacist.`
       : '')
   if (!warnings.length) {
-    if (covered)
-      return `${head}\n\nNo Foods to watch in our dataset for the medications covered. ${NOT_EXHAUSTIVE}`
+    if (covered) return `${head}\n\n${noFoodsLine(['the medications covered'])}`
     return notChecked.length ? head : `${head}\n\nAdd medications to see which foods to watch.`
   }
   const groups = SEVERITIES.flatMap((sev) => {

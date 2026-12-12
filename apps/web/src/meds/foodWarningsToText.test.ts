@@ -39,9 +39,9 @@ const warning = (
 describe('foodWarningsToText', () => {
   it('names the Medications covered under the date line', () => {
     const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
-    expect(foodWarningsToText(rows, 'today', 'Metronidazole, Warfarin').split('\n')[1]).toBe(
-      'Medications covered: Metronidazole, Warfarin.',
-    )
+    expect(
+      foodWarningsToText(rows, 'today', { covered: 'Metronidazole, Warfarin' }).split('\n')[1],
+    ).toBe('Medications covered: Metronidazole, Warfarin.')
   })
 
   it('opens with the date and disclaimer, then lists Severity groups in order', () => {
@@ -74,7 +74,10 @@ describe('foodWarningsToText', () => {
   it('names the not-checked entries right after the Medications covered', () => {
     const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
     expect(
-      foodWarningsToText(rows, 'today', 'Metronidazole', ['Eliquis', 'Zzyzxine'])
+      foodWarningsToText(rows, 'today', {
+        covered: 'Metronidazole',
+        notChecked: ['Eliquis', 'Zzyzxine'],
+      })
         .split('\n')
         .slice(1, 4),
     ).toEqual([
@@ -85,17 +88,27 @@ describe('foodWarningsToText', () => {
   })
 
   it('has no not-checked line when every entry was checked', () => {
-    expect(foodWarningsToText([], 'today', 'Metronidazole', [])).not.toContain('Not checked')
+    expect(
+      foodWarningsToText([], 'today', { covered: 'Metronidazole', notChecked: [] }),
+    ).not.toContain('Not checked')
   })
 
   it('names not-checked entries when there are no Medications at all', () => {
-    expect(foodWarningsToText([], 'today', '', ['Eliquis'])).toBe(
+    expect(foodWarningsToText([], 'today', { covered: '', notChecked: ['Eliquis'] })).toBe(
       "Foods to watch, today. Informational only, not medical advice.\nNot checked (not in our dataset): Eliquis.\nBeing missing here doesn't mean it's safe; ask your pharmacist.",
     )
   })
 
+  it('pins the full all-none text when Medications are covered and none has Foods to watch', () => {
+    expect(foodWarningsToText([], 'today', { covered: 'Metformin' })).toBe(
+      "Foods to watch, today. Informational only, not medical advice.\nMedications covered: Metformin.\n\nNo Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
+    )
+  })
+
   it('says so when the Medications covered have no Foods to watch', () => {
-    expect(foodWarningsToText([], 'today', 'Metformin', ['Eliquis'])).toContain(
+    expect(
+      foodWarningsToText([], 'today', { covered: 'Metformin', notChecked: ['Eliquis'] }),
+    ).toContain(
       "\n\nNo Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
     )
   })
@@ -103,13 +116,11 @@ describe('foodWarningsToText', () => {
   it("names Medications with no Foods to watch after the Severity groups, in the screen's words", () => {
     const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
     expect(
-      foodWarningsToText(
-        rows,
-        'today',
-        'Metronidazole, Metformin, Eliquis',
-        [],
-        ['Metformin', 'Eliquis'],
-      )
+      foodWarningsToText(rows, 'today', {
+        covered: 'Metronidazole, Metformin, Eliquis',
+        notChecked: [],
+        noFoodMeds: ['Metformin', 'Eliquis'],
+      })
         .split('\n\n')
         .slice(2),
     ).toEqual([
@@ -118,8 +129,12 @@ describe('foodWarningsToText', () => {
   })
 
   it('leaves the all-none text unchanged even when names are passed', () => {
-    expect(foodWarningsToText([], 'today', 'Metformin', [], ['Metformin'])).toBe(
-      foodWarningsToText([], 'today', 'Metformin'),
-    )
+    expect(
+      foodWarningsToText([], 'today', {
+        covered: 'Metformin',
+        notChecked: [],
+        noFoodMeds: ['Metformin'],
+      }),
+    ).toBe(foodWarningsToText([], 'today', { covered: 'Metformin' }))
   })
 })
