@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { helpsHeading, helpsSection, openHelps } from './helps.ts'
 
 // #251: forced colours (Windows High Contrast). Severity, selected state, the focus ring and the
 // 2D map's nodes and edges stay visible and distinct, in system colours.
@@ -216,6 +217,40 @@ test('hovered edges turn Highlight and keep their Severity width', async ({ page
   }
   expect(graded).toBeGreaterThan(0)
 })
+
+// "Helps to take with" (#312, #316): on My meds and under "Can I have…?" (a meal, metformin listed).
+for (const [where, withMeal] of [
+  ['My meds', false],
+  ['Can I have a meal?', true],
+] as const) {
+  test(`${where}: Helps to take with keeps its heading, rows, Source links and focus ring`, async ({
+    page,
+  }) => {
+    await openHelps(page, withMeal)
+    const title = helpsHeading(page, withMeal)
+    const section = helpsSection(page, withMeal)
+    const row = section.locator('li.irow--pairing').first()
+    await expect(row).toBeVisible()
+    await row.locator('summary').click()
+    const link = row.getByRole('link').first()
+    await expect(link).toBeVisible()
+
+    const text = await system(page, 'CanvasText')
+    await expect(title).toHaveCSS('color', text)
+    await expect(row.locator('.irow__advice')).toHaveCSS('color', text)
+    await expect(section.locator('.sev-meaning')).toBeVisible()
+    await expect(link).toHaveCSS('color', await system(page, 'LinkText'))
+    await expect(link.locator('.irow__cite-title')).toHaveCSS('text-decoration-line', 'underline')
+
+    // A real Tab from the open row's Sources summary lands on the first Source link.
+    await row.locator('summary').focus()
+    await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    await expect(link).toHaveCSS('outline-style', 'solid')
+    await expect(link).toHaveCSS('outline-color', await system(page, 'Highlight'))
+    expect(parseFloat(await css(link, 'outline-width'))).toBeGreaterThanOrEqual(2)
+  })
+}
 
 test.describe('without forced colours', () => {
   test.use({ contextOptions: { forcedColors: 'none', reducedMotion: 'reduce' } })

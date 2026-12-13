@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { helpsHeading, helpsSection, openHelps } from './helps.ts'
 
 // WCAG 1.4.10 Reflow (320 CSS px; 320×256 is 1280×1024 at 400%) and 1.4.12 Text Spacing (#252).
 test.use({ viewport: { width: 320, height: 256 } })
@@ -27,6 +28,22 @@ async function openDrugPanel(page: Page) {
   await openAll(panel)
   return panel
 }
+
+/** Helpful pairing section shown, its rows opened. */
+async function openHelpsRows(page: Page, withMeal: boolean) {
+  await openHelps(page, withMeal)
+  const root = page.locator('.meds')
+  await openAll(root)
+  await expect(helpsSection(page, withMeal).getByRole('link').first()).toBeVisible()
+  return root
+}
+
+const helpsControls = (withMeal: boolean) => (page: Page) => [
+  helpsHeading(page, withMeal),
+  helpsSection(page, withMeal).locator('.sev-meaning'),
+  helpsSection(page, withMeal).getByRole('link').first(),
+  ...chromeControls(page),
+]
 
 const pages: {
   name: string
@@ -65,6 +82,22 @@ const pages: {
       page.getByRole('button', { name: 'Clear all' }),
       ...chromeControls(page),
     ],
+  },
+  {
+    name: 'My meds, Helps to take with',
+    content: ['.meds'],
+    async open(page) {
+      return openHelpsRows(page, false)
+    },
+    controls: helpsControls(false),
+  },
+  {
+    name: 'Can I have a meal?, Helps to take with',
+    content: ['.meds'],
+    async open(page) {
+      return openHelpsRows(page, true)
+    },
+    controls: helpsControls(true),
   },
   {
     name: 'Explore Drug panel',
