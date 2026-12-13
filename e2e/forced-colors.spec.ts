@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { helpsHeading, helpsSection, openHelps } from './helps.ts'
+import { helpsHeading, helpsSection, openHelps, openPanelHelps } from './helps.ts'
 
 // #251: forced colours (Windows High Contrast). Severity, selected state, the focus ring and the
 // 2D map's nodes and edges stay visible and distinct, in system colours.
@@ -259,6 +259,25 @@ for (const [where, withMeal] of [
     expect(parseFloat(await css(link, 'outline-width'))).toBeGreaterThanOrEqual(2)
   })
 }
+
+test('Explore side panel: Helpful pairing rows keep their rule and Source links', async ({
+  page,
+}) => {
+  const { section } = await openPanelHelps(page)
+  const text = await system(page, 'CanvasText')
+  const rows = section.locator('li.irow--pairing')
+  expect(await rows.count()).toBeGreaterThan(0)
+  for (const each of await rows.all()) {
+    await expect(each).toHaveCSS('border-top-style', 'solid')
+    await expect(each).toHaveCSS('border-top-width', '1px')
+    await expect(each).toHaveCSS('border-top-color', text)
+  }
+  const row = rows.first()
+  await row.locator('summary').click()
+  const link = row.getByRole('link').first()
+  await expect(link).toBeVisible()
+  await expect(link).toHaveCSS('color', await system(page, 'LinkText'))
+})
 
 test.describe('without forced colours', () => {
   test.use({ contextOptions: { forcedColors: 'none', reducedMotion: 'reduce' } })

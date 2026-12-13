@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { helpsHeading, helpsSection, openHelps } from './helps.ts'
+import { helpsHeading, helpsSection, openHelps, openPanelHelps } from './helps.ts'
 
 // WCAG 1.4.10 Reflow (320 CSS px; 320×256 is 1280×1024 at 400%) and 1.4.12 Text Spacing (#252).
 test.use({ viewport: { width: 320, height: 256 } })
@@ -331,3 +331,33 @@ for (const [where, withMeal] of [
     expect(rowSpill, 'row').toBeLessThanOrEqual(0)
   })
 }
+
+// A long Drug name in the Explore side panel's Helpful pairings wraps instead of pushing the row sideways.
+test('320×256 Explore side panel: a long Drug name in Helpful pairings wraps', async ({ page }) => {
+  // A Food panel lists Drug names, the case a long name matters for.
+  const { panel, section } = await openPanelHelps(page, 'food:a-meal')
+  await openAll(panel)
+  const name = section.locator('li.irow--pairing .irow__name').first()
+  const LONG = 'Hydroxyprogesterone-caproate-extended-release-suspension'
+  // Real names are short, so swap the text in the DOM; nothing re-renders it.
+  await name.evaluate((el, t) => {
+    const target = el.querySelector('button') ?? el
+    target.textContent = t
+  }, LONG)
+  await expect(name).toContainText(LONG)
+  expect(
+    await name.evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+    ),
+    'name wraps onto more than one line',
+  ).toBeGreaterThan(1.5)
+  await expectNoSidewaysScroll(page, panel)
+  // A renamed class would otherwise scan nothing and pass.
+  await expect(page.locator('aside.panel section.panel__pairs')).toHaveCount(1)
+  expect(await spilledText(page, ['aside.panel section.panel__pairs'])).toEqual([])
+  const rowSpill = await section
+    .locator('li.irow--pairing')
+    .first()
+    .evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(rowSpill, 'row').toBeLessThanOrEqual(0)
+})
