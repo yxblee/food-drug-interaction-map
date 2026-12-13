@@ -2,7 +2,7 @@ id: "a-meal--tinidazole"
 food: "a-meal"
 drug: "tinidazole"
 summary: "The tinidazole label gives its doses with food."
-advice: "The Tindamax label says the single 2 g dose for trichomoniasis and giardiasis, and the 3-day course for amebiasis, are taken with food. MedlinePlus also says to take it with food. Ask your pharmacist how this applies to your own dose."
+advice: "The Tindamax label gives every dose with food. MedlinePlus also says to take it with food. Ask your pharmacist how this applies to your own dose."
 citations:
   - type: "label"
     title: "Tindamax (tinidazole) tablet"
@@ -11,5 +11,6 @@ citations:
   - type: "guideline"
     title: "Tinidazole: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a604036.html"
-status: "pending"
+status: "approved"
 source: "curated"
+reviewed_at: 2026-12-13
