@@ -16,6 +16,10 @@ citations:
     title: "Herbal and dietary supplement--drug interactions in patients with chronic illnesses."
     url: "https://pubmed.ncbi.nlm.nih.gov/18236826/"
     pmid: "18236826"
+  - type: "label"
+    title: "JANTOVEN (WARFARIN SODIUM) TABLET [UPSHER-SMITH LABORATORIES, LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730"
+    setid: "19a69a72-ac5d-45d5-a94d-a5aaecbe4730"
 status: approved
 source: curated
-reviewed_at: 2026-11-23
+reviewed_at: 2026-12-12
