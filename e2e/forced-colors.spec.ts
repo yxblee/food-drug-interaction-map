@@ -242,7 +242,7 @@ for (const [where, withMeal] of [
     await expect(link).toHaveCSS('color', await system(page, 'LinkText'))
     await expect(link.locator('.irow__cite-title')).toHaveCSS('text-decoration-line', 'underline')
 
-    // A real Tab from the open Sources summary lands on the first Source link.
+    // A real Tab from the open row's Sources summary lands on the first Source link.
     await row.locator('summary').focus()
     await page.keyboard.press('Tab')
     await expect(link).toBeFocused()
