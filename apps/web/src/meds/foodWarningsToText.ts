@@ -20,13 +20,21 @@ export type FoodWarningsTextOptions = {
   noFoodNames?: string[]
   /** Helpful pairings for the Medications covered: listed last, never under a Severity heading. */
   helps?: DrugPairings[]
+  /** Name of the Drug class an inherited pairing comes from; the screen's "Applies to" line. */
+  inheritedName?: (id: string) => string | undefined
 }
 
 /** Plain-text Foods to watch for the clipboard: the same Severity groups Print shows, no links. */
 export function foodWarningsToText(
   warnings: FoodWarning[],
   date: string,
-  { covered, notChecked = [], noFoodNames = [], helps = [] }: FoodWarningsTextOptions,
+  {
+    covered,
+    notChecked = [],
+    noFoodNames = [],
+    helps = [],
+    inheritedName,
+  }: FoodWarningsTextOptions,
 ): string {
   const head =
     `Foods to watch, ${date}. Informational only, not medical advice.` +
@@ -40,10 +48,14 @@ export function foodWarningsToText(
           'Helps to take with',
           PAIRING_MEANING,
           ...helps.flatMap(({ drug, pairings }) =>
-            pairings.map(
-              (p) =>
-                `- ${drug.name} with ${p.food.name}. What the source says: ${p.pairing.advice}`,
-            ),
+            pairings.map((p) => {
+              const owner = p.inheritedFrom && inheritedName?.(p.inheritedFrom)
+              return (
+                `- ${drug.name} with ${p.food.name}.` +
+                (owner ? ` Applies to ${owner}.` : '') +
+                ` What the source says: ${p.pairing.advice}`
+              )
+            }),
           ),
         ].join('\n'),
       ]
