@@ -133,6 +133,83 @@ describe('foodWarningsToText Helpful pairings', () => {
   })
 })
 
+describe('foodWarningsToText byte-exact list shapes', () => {
+  const HEAD = 'Foods to watch, today. Informational only, not medical advice.'
+  const MEANING =
+    'Reported by the Sources. Not a warning. Ask your pharmacist or doctor about your own medicines.'
+  const NOT_CHECKED = [
+    'Not checked (not in our dataset): Eliquis.',
+    "Being missing here doesn't mean it's safe; ask your pharmacist.",
+  ].join('\n')
+  const helps = helpsOf('Metformin', 'A meal', 'Take with a meal.')
+
+  it('warnings and Helps together: Severity groups, then Helps, nothing merged or dropped', () => {
+    const rows = [
+      warning('Grapefruit', 'avoid', 'Simvastatin', 'Skip it.'),
+      warning('Alcohol', 'monitor', 'Warfarin', 'Keep it modest.'),
+    ]
+    expect(
+      foodWarningsToText(rows, 'today', { covered: 'Simvastatin, Warfarin, Metformin', helps }),
+    ).toBe(
+      [
+        HEAD + '\nMedications covered: Simvastatin, Warfarin, Metformin.',
+        'Avoid\n- Grapefruit (Simvastatin). What to do: Skip it.',
+        'Monitor\n- Alcohol (Warfarin). What to do: Keep it modest.',
+        `Helps to take with\n${MEANING}\n- Metformin with A meal. What the source says: Take with a meal.`,
+      ].join('\n\n'),
+    )
+  })
+
+  it('not-checked meds alongside Helps: both named, Helps last', () => {
+    expect(
+      foodWarningsToText([], 'today', { covered: 'Metformin', notChecked: ['Eliquis'], helps }),
+    ).toBe(
+      [
+        `${HEAD}\nMedications covered: Metformin.\n${NOT_CHECKED}`,
+        "No Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
+        `Helps to take with\n${MEANING}\n- Metformin with A meal. What the source says: Take with a meal.`,
+      ].join('\n\n'),
+    )
+  })
+
+  it('not-checked meds with Helps but no covered line still keeps the Helps', () => {
+    expect(foodWarningsToText([], 'today', { covered: '', notChecked: ['Eliquis'], helps })).toBe(
+      [
+        `${HEAD}\n${NOT_CHECKED}`,
+        `Helps to take with\n${MEANING}\n- Metformin with A meal. What the source says: Take with a meal.`,
+      ].join('\n\n'),
+    )
+  })
+
+  it('inherited pairing whose class name does not resolve: no "undefined", plain direct line', () => {
+    const inherited: DrugPairings[] = [
+      { ...helps[0], pairings: [{ ...helps[0].pairings[0], inheritedFrom: 'gone' }] },
+    ]
+    const text = foodWarningsToText([], 'today', {
+      covered: 'Metformin',
+      helps: inherited,
+      inheritedName: () => undefined,
+    })
+    expect(text).not.toContain('undefined')
+    expect(text).toBe(
+      [
+        HEAD + '\nMedications covered: Metformin.',
+        "No Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
+        `Helps to take with\n${MEANING}\n- Metformin with A meal. What the source says: Take with a meal.`,
+      ].join('\n\n'),
+    )
+  })
+
+  it('inherited pairing with no inheritedName resolver at all: same plain line', () => {
+    const inherited: DrugPairings[] = [
+      { ...helps[0], pairings: [{ ...helps[0].pairings[0], inheritedFrom: 'gone' }] },
+    ]
+    const text = foodWarningsToText([], 'today', { covered: 'Metformin', helps: inherited })
+    expect(text).not.toContain('undefined')
+    expect(text).not.toContain('Applies to')
+  })
+})
+
 describe('foodWarningsToText', () => {
   it('names the Medications covered under the date line', () => {
     const rows = [warning('Alcohol', 'avoid', 'Metronidazole', 'Do not drink.')]
