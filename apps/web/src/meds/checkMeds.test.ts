@@ -5,6 +5,7 @@ import {
   checkFood,
   checkMeds,
   helpedBy,
+  pairingsForFood,
   mapKeysFor,
   medsWithNoFoods,
   namesOnlyDrug,
@@ -264,6 +265,21 @@ describe('helpedBy', () => {
     expect(helpedBy(helps, food('meal'), new Set(['metformin'])).map((d) => d.id)).toEqual([
       'atorvastatin',
     ])
+  })
+})
+
+describe('pairingsForFood', () => {
+  const helps = pairingsFor(pix, ['atorvastatin', 'metformin', 'warfarin'])
+  const food = (id: string) => pix.nodes.get(`food:${id}`)!
+  it('keeps only the pairings of the Food or its Food group, per listed Drug', () => {
+    const out = pairingsForFood(helps, food('kale'))
+    expect(out.map((h) => h.drug.id)).toEqual(['atorvastatin'])
+    expect(
+      out[0].pairings.every((p) => p.food.id === 'kale' || p.food.id === food('kale').parent),
+    ).toBe(true)
+  })
+  it('is empty for a Food no listed Drug pairs with', () => {
+    expect(pairingsForFood(helps, food('grapefruit'))).toEqual([])
   })
 })
 

@@ -109,7 +109,7 @@ export function FoodCheck({
           ))}
         </ul>
       )}
-      {helpful.length > 0 && (
+      {food && helpful.length > 0 && (
         <section className="foodcheck__helps" aria-label={`${food.name} helps`}>
           <p className="sev-meaning">{PAIRING_MEANING}</p>
           <ul className="panel__rows">

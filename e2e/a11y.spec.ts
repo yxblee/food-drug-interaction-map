@@ -95,6 +95,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page, 'li.warning > details[open] li.irow')
     })
 
+    test('My meds, Can I have…? with a Helpful pairing', async ({ page }) => {
+      await page.goto('./?tab=meds')
+      const med = page.getByLabel('Add a medication')
+      await med.fill('metformin')
+      await med.press('Enter')
+      const food = page.getByLabel('Can I have…?')
+      await food.fill('a meal')
+      await food.press('Enter')
+      await expect(page.locator('.foodcheck__helps li.irow--pairing')).toBeVisible()
+      await expectNoViolations(page, '.foodcheck')
+    })
+
     test('My meds, the Undo notice after removing a Medication', async ({ page }) => {
       // The notice lasts 10 s (UNDO_MS), less than the three axe runs take: stretch that one timer.
       await page.addInitScript(() => {
