@@ -331,3 +331,33 @@ for (const [where, withMeal] of [
     expect(rowSpill, 'row').toBeLessThanOrEqual(0)
   })
 }
+
+// A long Drug name in the Explore side panel's Helpful pairings wraps instead of pushing the row sideways.
+test('320×256 Explore side panel: a long Drug name in Helpful pairings wraps', async ({ page }) => {
+  // A Food panel lists Drug names, the case a long name matters for.
+  await page.goto('./?node=food%3Aa-meal')
+  const panel = page.locator('aside.panel')
+  const section = panel.locator('section.panel__pairs')
+  await expect(section.locator('li.irow--pairing').first()).toBeVisible()
+  await openAll(panel)
+  const name = section.locator('li.irow--pairing .irow__name').first()
+  const LONG = 'Hydroxyprogesterone-caproate-extended-release-suspension'
+  await name.evaluate((el, t) => {
+    const target = el.querySelector('button') ?? el
+    target.textContent = t
+  }, LONG)
+  await expect(name).toContainText(LONG)
+  expect(
+    await name.evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+    ),
+    'name wraps onto more than one line',
+  ).toBeGreaterThan(1.5)
+  await expectNoSidewaysScroll(page, panel)
+  expect(await spilledText(page, ['aside.panel section.panel__pairs'])).toEqual([])
+  const rowSpill = await section
+    .locator('li.irow--pairing')
+    .first()
+    .evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(rowSpill, 'row').toBeLessThanOrEqual(0)
+})

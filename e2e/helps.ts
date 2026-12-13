@@ -27,3 +27,13 @@ export async function openHelps(page: Page, withMeal: boolean) {
   await expect(helpsHeading(page, withMeal)).toHaveText('Helps to take with')
   await expect(helpsHeading(page, withMeal)).toBeVisible()
 }
+
+/** The Explore side panel's Helpful pairings section for metformin (real data). Waits for rows. */
+export async function openPanelHelps(page: Page) {
+  await page.goto('./?node=drug%3Ametformin')
+  const panel = page.locator('aside.panel')
+  const section = panel.locator('section.panel__pairs')
+  // Without rows the checks that follow would measure nothing and pass.
+  await expect(section.locator('li.irow--pairing').first()).toBeVisible()
+  return { panel, section }
+}
