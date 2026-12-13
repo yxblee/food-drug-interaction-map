@@ -77,6 +77,45 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page, 'li.irow')
     })
 
+    test('My meds, a long list with one Food row opened', async ({ page }) => {
+      await page.goto('./?tab=meds')
+      const input = page.getByLabel('Add a medication')
+      // Long enough that every Food row starts collapsed.
+      for (const name of ['warfarin', 'levothyroxine', 'ciprofloxacin', 'metformin']) {
+        await input.fill(name)
+        await input.press('Enter')
+      }
+      const rows = page.locator('section[aria-labelledby^="sev-"] li.warning')
+      await expect(rows.first()).toBeVisible()
+      await expect(page.locator('li.warning:not(:has(li.irow))')).toHaveCount(0)
+      await expect.poll(() => rows.count()).toBeGreaterThan(5)
+      await expect(rows.locator('> details[open]')).toHaveCount(0)
+      await rows.first().locator('> details > summary').click()
+      await expect(rows.locator('> details[open] li.irow').first()).toBeVisible()
+      await expectNoViolations(page, 'li.warning > details[open] li.irow')
+    })
+
+    test('My meds, the Undo notice after removing a Medication', async ({ page }) => {
+      // The notice lasts 10 s (UNDO_MS), less than the three axe runs take: stretch that one timer.
+      await page.addInitScript(() => {
+        const set = window.setTimeout.bind(window)
+        window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
+          set(fn, ms === 10_000 ? 3_600_000 : ms, ...args)) as typeof window.setTimeout
+      })
+      await page.goto('./?tab=meds')
+      const input = page.getByLabel('Add a medication')
+      for (const name of ['warfarin', 'simvastatin']) {
+        await input.fill(name)
+        await input.press('Enter')
+      }
+      await expect(page.locator('li.warning').first()).toBeVisible()
+      await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
+      const undo = page.getByRole('button', { name: 'Undo' })
+      await expect(undo).toBeVisible()
+      await expectNoViolations(page, '.meds__status:has(button)')
+      await expect(undo).toBeVisible()
+    })
+
     // No one Drug has both inherited rows and a Helpful pairing, so the Drug panel takes two.
     for (const [panel, node] of [
       ['Food', 'food:grapefruit'],
