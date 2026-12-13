@@ -1,4 +1,4 @@
 id: "alcohol-dose-dumping"
 name: "Alcohol speeds up drug release (dose dumping)"
-kind: "absorption"
-explanation: "Some extended-release medicines are built to release slowly. Alcohol can dissolve that coating faster, so more of the dose is released at once than intended."
+kind: "other"
+explanation: "Some extended-release medicines are built to release slowly. Alcohol can make a tablet release its dose faster than intended, so more of it may reach the body at once."

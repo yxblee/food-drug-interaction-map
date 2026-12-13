@@ -6,7 +6,7 @@ severity: "caution"
 effect: "increases"
 summary: "Alcohol can add to the drowsiness and dizziness carbamazepine causes."
 advice: "Be careful with alcohol while taking carbamazepine, and ask your prescriber whether any is safe for you. Avoid driving or operating machinery until you know how the medicine affects you."
-details: "The Tegretol label says to be cautious if alcohol is taken with Tegretol because of a possible additive sedative effect. MedlinePlus says alcohol can add to the drowsiness or dizziness the medicine causes."
+details: "Carbamazepine often causes drowsiness and dizziness, and the Tegretol label warns that alcohol may add to its sedating effect. MedlinePlus likewise says alcohol can add to the drowsiness or dizziness the medicine causes."
 citations:
   - type: "label"
     title: "TEGRETOL (CARBAMAZEPINE) SUSPENSION TEGRETOL (CARBAMAZEPINE) TABLET TEGRETOL XR (CARBAMAZEPINE) TABLET, EXTENDED RELEASE [NOVARTIS PHARMACEUTICALS CORPORATION]"
