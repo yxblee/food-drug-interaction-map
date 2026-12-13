@@ -279,7 +279,9 @@ describe('pairingsForFood', () => {
     ).toBe(true)
   })
   it('is empty for a Food no listed Drug pairs with', () => {
-    expect(pairingsForFood(helps, food('grapefruit'))).toEqual([])
+    expect(pairingsForFood(helps, { ...food('kale'), id: 'unpaired', parent: undefined })).toEqual(
+      [],
+    )
   })
 })
 
