@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { helpsHeading, helpsSection, openHelps } from './helps.ts'
 
 // #251: forced colours (Windows High Contrast). Severity, selected state, the focus ring and the
 // 2D map's nodes and edges stay visible and distinct, in system colours.
@@ -218,26 +219,16 @@ test('hovered edges turn Highlight and keep their Severity width', async ({ page
 })
 
 // "Helps to take with" (#312, #316): on My meds and under "Can I have…?" (a meal, metformin listed).
-for (const [where, check, heading] of [
-  ['My meds', false, '#helps-title'],
-  ['Can I have a meal?', true, '#foodcheck-helps-title'],
+for (const [where, withMeal] of [
+  ['My meds', false],
+  ['Can I have a meal?', true],
 ] as const) {
   test(`${where}: Helps to take with keeps its heading, rows, Source links and focus ring`, async ({
     page,
   }) => {
-    await page.goto('./?tab=meds')
-    const med = page.getByLabel('Add a medication')
-    await med.fill('metformin')
-    await med.press('Enter')
-    if (check) {
-      const food = page.getByLabel('Can I have…?')
-      await food.fill('a meal')
-      await food.press('Enter')
-    }
-    const title = page.locator(heading)
-    // A renamed id would otherwise assert nothing.
-    await expect(title).toHaveText('Helps to take with')
-    const section = page.locator('section', { has: title }).last()
+    await openHelps(page, withMeal)
+    const title = helpsHeading(page, withMeal)
+    const section = helpsSection(page, withMeal)
     const row = section.locator('li.irow--pairing').first()
     await expect(row).toBeVisible()
     await row.locator('summary').click()
@@ -251,8 +242,9 @@ for (const [where, check, heading] of [
     await expect(link).toHaveCSS('color', await system(page, 'LinkText'))
     await expect(link.locator('.irow__cite-title')).toHaveCSS('text-decoration-line', 'underline')
 
+    // A real Tab from the open Sources summary lands on the first Source link.
+    await row.locator('summary').focus()
     await page.keyboard.press('Tab')
-    await link.focus()
     await expect(link).toBeFocused()
     await expect(link).toHaveCSS('outline-style', 'solid')
     await expect(link).toHaveCSS('outline-color', await system(page, 'Highlight'))

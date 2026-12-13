@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { helpsHeading, helpsSection, openHelps } from './helps.ts'
 
 // WCAG 1.4.10 Reflow (320 CSS px; 320×256 is 1280×1024 at 400%) and 1.4.12 Text Spacing (#252).
 test.use({ viewport: { width: 320, height: 256 } })
@@ -28,35 +29,19 @@ async function openDrugPanel(page: Page) {
   return panel
 }
 
-/** The "Helps to take with" heading on My meds (#helps-title) or under "Can I have…?". */
-const helpsHeading = (page: Page, check: boolean) =>
-  page.locator(check ? '#foodcheck-helps-title' : '#helps-title')
-const helpsSection = (page: Page, check: boolean) =>
-  page.locator('section', { has: helpsHeading(page, check) })
-
-/** Metformin listed; optionally "a meal" checked. Returns the page content with the section shown and its rows opened. */
-async function openHelps(page: Page, check: boolean) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  await input.fill('metformin')
-  await input.press('Enter')
-  if (check) {
-    const food = page.getByLabel('Can I have…?')
-    await food.fill('a meal')
-    await food.press('Enter')
-  }
-  await input.blur()
+/** Helpful pairing section shown, its rows opened. */
+async function openHelpsRows(page: Page, withMeal: boolean) {
+  await openHelps(page, withMeal)
   const root = page.locator('.meds')
-  // Without the section the checks below would measure nothing and pass.
-  await expect(helpsHeading(page, check)).toHaveText('Helps to take with')
   await openAll(root)
-  await expect(helpsSection(page, check).getByRole('link').first()).toBeVisible()
+  await expect(helpsSection(page, withMeal).getByRole('link').first()).toBeVisible()
   return root
 }
 
-const helpsControls = (check: boolean) => (page: Page) => [
-  helpsHeading(page, check),
-  helpsSection(page, check).getByRole('link').first(),
+const helpsControls = (withMeal: boolean) => (page: Page) => [
+  helpsHeading(page, withMeal),
+  helpsSection(page, withMeal).locator('.sev-meaning'),
+  helpsSection(page, withMeal).getByRole('link').first(),
   ...chromeControls(page),
 ]
 
@@ -102,7 +87,7 @@ const pages: {
     name: 'My meds, Helps to take with',
     content: ['.meds'],
     async open(page) {
-      return openHelps(page, false)
+      return openHelpsRows(page, false)
     },
     controls: helpsControls(false),
   },
@@ -110,7 +95,7 @@ const pages: {
     name: 'Can I have a meal?, Helps to take with',
     content: ['.meds'],
     async open(page) {
-      return openHelps(page, true)
+      return openHelpsRows(page, true)
     },
     controls: helpsControls(true),
   },
