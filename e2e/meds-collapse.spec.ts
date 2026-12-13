@@ -213,9 +213,8 @@ test('an untouched row stays closed when Remove moves a Food between groups', as
     if ((await rows(page).count()) <= 5) break // a short list opens Caution up front
     const after = await groups()
     if (Object.keys(after).some((f) => f in before && after[f] !== before[f])) moved = true
-    await expect(
-      page.locator('section[aria-labelledby^="sev-"] li.warning > details[open]'),
-    ).toHaveCount(0)
+    await expect(rows(page).locator(':scope > details[open]')).toHaveCount(0)
   }
-  expect(moved).toBe(true)
+  // The removals above must move a Food between groups while the list stays long, or this test proves nothing.
+  expect(moved, 'no removal moved a Food between groups above the threshold').toBe(true)
 })
