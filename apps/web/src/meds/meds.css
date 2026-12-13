@@ -132,6 +132,10 @@
 .foodcheck .meds__list {
   margin: 8px 0 0;
 }
+.foodcheck__helps h4 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+}
 .meds__status button {
   border: 0;
   background: none;
