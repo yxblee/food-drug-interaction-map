@@ -21,7 +21,9 @@ test('Can I have…? names the Helpful pairing when the Food has no warning', as
   const check = await checkFood(page, ['metformin'], 'a meal')
   const answer = check.getByRole('status')
   await expect(answer).toContainText('Metformin')
-  await expect(answer).toContainText('helps')
+  await expect(answer).toContainText(
+    'A meal is a Helpful pairing for Metformin: see Helps to take with below.',
+  )
   // The caveat stays wherever no warning exists.
   await expect(answer).toContainText('not exhaustive')
   const row = check.locator('li.irow--pairing', { hasText: 'Metformin' })
@@ -56,7 +58,9 @@ test('Can I have…? shows a warning and a Helpful pairing together', async ({ p
   })
   const check = await checkFood(page, ['linezolid', 'metformin'], 'aged cheeses')
   await expect(check.getByRole('status')).toContainText('interacts with Linezolid')
-  await expect(check.getByRole('status')).toContainText('Metformin')
+  await expect(check.getByRole('status')).toContainText(
+    'Aged cheeses is also a Helpful pairing for Metformin: see Helps to take with below.',
+  )
   await expect(check.locator('.warning .badge')).not.toHaveCount(0)
   const row = check.locator('li.irow--pairing', { hasText: 'Metformin' })
   await expect(row).toBeVisible()

@@ -86,14 +86,26 @@ export function FoodCheck({
                 {meds.length === 1 ? 'medication' : 'medications'} on your list. That doesn't mean
                 the combination is safe: our dataset is not exhaustive. Ask your pharmacist if
                 you're unsure.
-                {helpful.length > 0 && <> It helps {helpedNames}, below.</>}
+                {helpful.length > 0 && (
+                  <>
+                    {' '}
+                    <FoodName food={food} matched={picked.matched} /> is a Helpful pairing for{' '}
+                    {helpedNames}: see Helps to take with below.
+                  </>
+                )}
               </>
             ) : (
               <>
                 <FoodName food={food} matched={picked.matched} /> interacts with {drugs.join(', ')}{' '}
                 on your list. Severity: {mixed && 'up to '}
                 {SEVERITY_LABEL[warnings[0].severity]}.
-                {helpful.length > 0 && <> It also helps {helpedNames}, below.</>}
+                {helpful.length > 0 && (
+                  <>
+                    {' '}
+                    <FoodName food={food} matched={picked.matched} /> is also a Helpful pairing for{' '}
+                    {helpedNames}: see Helps to take with below.
+                  </>
+                )}
               </>
             )}
             {meds.length > 0 && notChecked.length > 0 && (
