@@ -217,6 +217,49 @@ test('hovered edges turn Highlight and keep their Severity width', async ({ page
   expect(graded).toBeGreaterThan(0)
 })
 
+// "Helps to take with" (#312, #316): on My meds and under "Can I have…?" (a meal, metformin listed).
+for (const [where, check, heading] of [
+  ['My meds', false, '#helps-title'],
+  ['Can I have a meal?', true, '#foodcheck-helps-title'],
+] as const) {
+  test(`${where}: Helps to take with keeps its heading, rows, Source links and focus ring`, async ({
+    page,
+  }) => {
+    await page.goto('./?tab=meds')
+    const med = page.getByLabel('Add a medication')
+    await med.fill('metformin')
+    await med.press('Enter')
+    if (check) {
+      const food = page.getByLabel('Can I have…?')
+      await food.fill('a meal')
+      await food.press('Enter')
+    }
+    const title = page.locator(heading)
+    // A renamed id would otherwise assert nothing.
+    await expect(title).toHaveText('Helps to take with')
+    const section = page.locator('section', { has: title }).last()
+    const row = section.locator('li.irow--pairing').first()
+    await expect(row).toBeVisible()
+    await row.locator('summary').click()
+    const link = row.getByRole('link').first()
+    await expect(link).toBeVisible()
+
+    const text = await system(page, 'CanvasText')
+    await expect(title).toHaveCSS('color', text)
+    await expect(row.locator('.irow__advice')).toHaveCSS('color', text)
+    await expect(section.locator('.sev-meaning')).toBeVisible()
+    await expect(link).toHaveCSS('color', await system(page, 'LinkText'))
+    await expect(link.locator('.irow__cite-title')).toHaveCSS('text-decoration-line', 'underline')
+
+    await page.keyboard.press('Tab')
+    await link.focus()
+    await expect(link).toBeFocused()
+    await expect(link).toHaveCSS('outline-style', 'solid')
+    await expect(link).toHaveCSS('outline-color', await system(page, 'Highlight'))
+    expect(parseFloat(await css(link, 'outline-width'))).toBeGreaterThanOrEqual(2)
+  })
+}
+
 test.describe('without forced colours', () => {
   test.use({ contextOptions: { forcedColors: 'none', reducedMotion: 'reduce' } })
 
