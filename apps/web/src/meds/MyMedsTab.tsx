@@ -211,6 +211,7 @@ export function MyMedsTab({
       notChecked,
       noFoodNames,
       helps: shownHelps,
+      inheritedName: (id) => ix.nodes.get(nodeKey('drug', id))?.name,
     })
     navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),
