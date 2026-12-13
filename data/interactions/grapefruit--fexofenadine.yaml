@@ -37,6 +37,9 @@ citations:
       desloratadine.
     url: https://pubmed.ncbi.nlm.nih.gov/11978146/
     pmid: "11978146"
+  - type: guideline
+    title: "Fexofenadine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a697035.html"
 status: approved
 source: ddid
 reviewed_at: 2026-10-15
