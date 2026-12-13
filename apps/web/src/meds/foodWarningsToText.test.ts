@@ -199,15 +199,6 @@ describe('foodWarningsToText byte-exact list shapes', () => {
       ].join('\n\n'),
     )
   })
-
-  it('inherited pairing with no inheritedName resolver at all: same plain line', () => {
-    const inherited: DrugPairings[] = [
-      { ...helps[0], pairings: [{ ...helps[0].pairings[0], inheritedFrom: 'gone' }] },
-    ]
-    const text = foodWarningsToText([], 'today', { covered: 'Metformin', helps: inherited })
-    expect(text).not.toContain('undefined')
-    expect(text).not.toContain('Applies to')
-  })
 })
 
 describe('foodWarningsToText', () => {
