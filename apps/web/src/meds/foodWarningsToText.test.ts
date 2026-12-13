@@ -114,6 +114,17 @@ describe('foodWarningsToText Helpful pairings', () => {
     expect(text.endsWith(`\n\n${section}`)).toBe(true)
   })
 
+  it('copies a direct pairing byte-for-byte as before, whether or not names are supplied', () => {
+    const exact = [
+      'Foods to watch, today. Informational only, not medical advice.\nMedications covered: Metformin.',
+      "No Foods to watch in our dataset for the medications covered. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",
+      section,
+    ].join('\n\n')
+    const opts = { covered: 'Metformin', helps }
+    expect(foodWarningsToText([], 'today', opts)).toBe(exact)
+    expect(foodWarningsToText([], 'today', { ...opts, inheritedName: () => 'Statins' })).toBe(exact)
+  })
+
   it('without Helpful pairings copies exactly as before', () => {
     const rows = [warning('Alcohol', 'avoid', 'Warfarin', 'Skip it.')]
     expect(foodWarningsToText(rows, 'today', { helps: [] })).toBe(
