@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const LONG = ['warfarin', 'levothyroxine', 'ciprofloxacin', 'metformin']
-const SHORT = ['metformin']
+import { LONG, SHORT } from './meds-lists.ts'
 
 const rows = (page: Page) => page.locator('section[aria-labelledby^="sev-"] li.warning')
 async function open(page: Page, meds: string[]) {
@@ -190,4 +189,33 @@ test('an opened row survives Remove and Undo across the threshold', async ({ pag
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect.poll(() => rows(page).count()).toBeGreaterThan(5)
   await expectOpen()
+})
+
+// #300: removing a Medication moves a Food between Severity groups; a row the person never opened stays closed.
+test('an untouched row stays closed when Remove moves a Food between groups', async ({ page }) => {
+  await open(page, LONG)
+  expect(await rows(page).count()).toBeGreaterThan(5)
+  const groups = () =>
+    rows(page).evaluateAll((els) =>
+      Object.fromEntries(
+        els.map((e) => [
+          e.querySelector('.warning__name')!.textContent!.trim(),
+          e.closest('section')!.getAttribute('aria-labelledby'),
+        ]),
+      ),
+    )
+  let moved = false
+  for (const m of ['metformin', 'ciprofloxacin', 'warfarin']) {
+    const before = await groups()
+    const btn = page.getByRole('button', { name: new RegExp(`^Remove ${m}`, 'i') })
+    await btn.click()
+    await expect(btn).toHaveCount(0)
+    if ((await rows(page).count()) <= 5) break // a short list opens Caution up front
+    const after = await groups()
+    if (Object.keys(after).some((f) => f in before && after[f] !== before[f])) moved = true
+    await expect(
+      page.locator('section[aria-labelledby^="sev-"] li.warning > details[open]'),
+    ).toHaveCount(0)
+  }
+  expect(moved).toBe(true)
 })
