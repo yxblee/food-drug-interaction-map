@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { LONG, SHORT } from './meds-lists.ts'
+import { OVER_COLLAPSE_THRESHOLD, AT_OR_UNDER_COLLAPSE_THRESHOLD } from './meds-lists.ts'
 
 const rows = (page: Page) => page.locator('section[aria-labelledby^="sev-"] li.warning')
 async function open(page: Page, meds: string[]) {
@@ -14,7 +14,7 @@ async function open(page: Page, meds: string[]) {
 }
 
 test('a short list looks as it does today: no jump links, no collapsed rows', async ({ page }) => {
-  await open(page, SHORT)
+  await open(page, AT_OR_UNDER_COLLAPSE_THRESHOLD)
   expect(await rows(page).count()).toBeLessThanOrEqual(5)
   await expect(page.locator('li.warning--collapsed')).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Jump to severity' })).toHaveCount(0)
@@ -25,7 +25,7 @@ test('a short list looks as it does today: no jump links, no collapsed rows', as
 })
 
 test('a long list collapses every Food to one line that opens to its advice', async ({ page }) => {
-  await open(page, LONG)
+  await open(page, OVER_COLLAPSE_THRESHOLD)
   expect(await rows(page).count()).toBeGreaterThan(5)
   const all = await rows(page).count()
   await expect(page.locator('section[aria-labelledby^="sev-"] li.warning > details')).toHaveCount(
@@ -49,7 +49,7 @@ test('a long list collapses every Food to one line that opens to its advice', as
 })
 
 test('a jump link moves focus to its Severity heading', async ({ page }) => {
-  await open(page, LONG)
+  await open(page, OVER_COLLAPSE_THRESHOLD)
   const nav = page.getByRole('navigation', { name: 'Jump to severity' })
   await expect(nav).toBeVisible()
   const links = nav.getByRole('link')
@@ -62,7 +62,7 @@ test('a jump link moves focus to its Severity heading', async ({ page }) => {
 })
 
 test('print keeps every row expanded', async ({ page }) => {
-  await open(page, LONG)
+  await open(page, OVER_COLLAPSE_THRESHOLD)
   await page.waitForFunction(() =>
     [...document.querySelectorAll('.warning')].every((w) => w.querySelector('.irow')),
   )
@@ -74,7 +74,7 @@ test('print keeps every row expanded', async ({ page }) => {
 })
 
 test('the Helps to take with jump link focuses its heading', async ({ page }) => {
-  await open(page, LONG)
+  await open(page, OVER_COLLAPSE_THRESHOLD)
   const link = page.getByRole('navigation', { name: 'Jump to severity' }).getByRole('link', {
     name: 'Helps to take with',
   })
@@ -85,7 +85,7 @@ test('the Helps to take with jump link focuses its heading', async ({ page }) =>
 
 test('at 375px a long list is collapsed', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await open(page, LONG)
+  await open(page, OVER_COLLAPSE_THRESHOLD)
   await expect(page.getByRole('navigation', { name: 'Jump to severity' })).toBeVisible()
   await expect(
     page.locator('section[aria-labelledby^="sev-"] li.warning > details[open]'),
@@ -94,7 +94,7 @@ test('at 375px a long list is collapsed', async ({ page }) => {
 
 test('at 375px a short list has no jump links', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await open(page, SHORT)
+  await open(page, AT_OR_UNDER_COLLAPSE_THRESHOLD)
   await expect(page.getByRole('navigation', { name: 'Jump to severity' })).toHaveCount(0)
 })
 
@@ -109,9 +109,9 @@ const kept = (page: Page, food: string) =>
 test('a row opened in a long list stays open, same node, once narrowed under the threshold', async ({
   page,
 }) => {
-  await open(page, SHORT)
+  await open(page, AT_OR_UNDER_COLLAPSE_THRESHOLD)
   const food = (await rows(page).first().locator('.warning__name').innerText()).trim()
-  await open(page, LONG.slice(0, 3))
+  await open(page, OVER_COLLAPSE_THRESHOLD.slice(0, 3))
   expect(await rows(page).count()).toBeGreaterThan(5)
   await row(page, food).locator(':scope > details > summary').click()
   await row(page, food).locator(':scope > details > summary').focus()
@@ -126,7 +126,7 @@ test('a row opened in a long list stays open, same node, once narrowed under the
 test('a row opened in a short list stays open across the threshold; untouched rows follow it', async ({
   page,
 }) => {
-  await open(page, SHORT)
+  await open(page, AT_OR_UNDER_COLLAPSE_THRESHOLD)
   const food = (await rows(page).first().locator('.warning__name').innerText()).trim()
   const summary = row(page, food).locator(':scope > details > summary')
   await summary.click() // closes the up-front row
@@ -134,7 +134,7 @@ test('a row opened in a short list stays open across the threshold; untouched ro
   await expect(row(page, food).locator(':scope > details')).toHaveJSProperty('open', true)
   await mark(page, food)
   const input = page.getByLabel('Add a medication')
-  for (const m of LONG.slice(0, 3)) {
+  for (const m of OVER_COLLAPSE_THRESHOLD.slice(0, 3)) {
     await input.fill(m)
     await input.press('Enter')
   }
@@ -193,7 +193,7 @@ test('an opened row survives Remove and Undo across the threshold', async ({ pag
 
 // #300: removing a Medication moves a Food between Severity groups; a row the person never opened stays closed.
 test('an untouched row stays closed when Remove moves a Food between groups', async ({ page }) => {
-  await open(page, LONG)
+  await open(page, OVER_COLLAPSE_THRESHOLD)
   expect(await rows(page).count()).toBeGreaterThan(5)
   const groups = () =>
     rows(page).evaluateAll((els) =>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LONG, SHORT } from './meds-lists.ts'
+import { OVER_COLLAPSE_THRESHOLD, AT_OR_UNDER_COLLAPSE_THRESHOLD } from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 waitForRouteHandlersAtTeardown()
@@ -26,7 +26,7 @@ async function headingsVsRows(page: Page) {
 const jump = (page: Page) => page.getByRole('navigation', { name: 'Jump to severity' })
 
 test('a short list: each Severity heading shows its row count', async ({ page }) => {
-  await addMeds(page, SHORT)
+  await addMeds(page, AT_OR_UNDER_COLLAPSE_THRESHOLD)
   await expect(jump(page)).toHaveCount(0)
   const all = await headingsVsRows(page)
   expect(all.length).toBeGreaterThan(0)
@@ -34,7 +34,7 @@ test('a short list: each Severity heading shows its row count', async ({ page })
 })
 
 test('a collapsed list: counts follow "Show foods for"', async ({ page }) => {
-  await addMeds(page, LONG)
+  await addMeds(page, OVER_COLLAPSE_THRESHOLD)
   await expect(jump(page)).toHaveCount(1)
   const all = await headingsVsRows(page)
   expect(all.length).toBeGreaterThan(1)
