@@ -81,6 +81,39 @@ describe('foodWarningsToText Helpful pairings', () => {
     expect(text.endsWith(`\n\n${section}`)).toBe(true)
   })
 
+  it('names the Drug class an inherited pairing comes from, as the screen does', () => {
+    const inherited: DrugPairings[] = [
+      {
+        ...helps[0],
+        pairings: [{ ...helps[0].pairings[0], inheritedFrom: 'statins' }],
+      },
+    ]
+    const names: Record<string, string> = { statins: 'Statins' }
+    const text = foodWarningsToText([], 'today', {
+      covered: 'Metformin',
+      helps: inherited,
+      inheritedName: (id) => names[id],
+    })
+    expect(
+      text.endsWith(
+        '- Metformin with A meal. Applies to Statins. What the source says: Take with a meal.',
+      ),
+    ).toBe(true)
+  })
+
+  it('leaves out the class line when the class is unknown or the pairing is not inherited', () => {
+    const inherited: DrugPairings[] = [
+      { ...helps[0], pairings: [{ ...helps[0].pairings[0], inheritedFrom: 'nope' }] },
+    ]
+    const text = foodWarningsToText([], 'today', {
+      covered: 'Metformin',
+      helps: inherited,
+      inheritedName: () => undefined,
+    })
+    expect(text).not.toContain('Applies to')
+    expect(text.endsWith(`\n\n${section}`)).toBe(true)
+  })
+
   it('without Helpful pairings copies exactly as before', () => {
     const rows = [warning('Alcohol', 'avoid', 'Warfarin', 'Skip it.')]
     expect(foodWarningsToText(rows, 'today', { helps: [] })).toBe(
