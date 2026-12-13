@@ -122,6 +122,14 @@ export function pairingsFor(ix: Index, drugIds: string[]): DrugPairings[] {
   return out
 }
 
+/** The Helpful pairings a Food (itself or through its Food group) has with the listed Drugs. */
+export function pairingsForFood(helps: DrugPairings[], food: GraphNode): DrugPairings[] {
+  return helps.flatMap(({ drug, pairings }) => {
+    const mine = pairings.filter((p) => p.food.id === food.id || p.food.id === food.parent)
+    return mine.length ? [{ drug, pairings: mine }] : []
+  })
+}
+
 /** The listed Drugs a Food helps (itself or through its Food group), minus `except` Drug ids. */
 export function helpedBy(helps: DrugPairings[], food: GraphNode, except: Set<string>): GraphNode[] {
   return helps

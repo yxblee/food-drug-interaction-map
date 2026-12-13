@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
 import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
+import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
-import { checkFood, type DrugPairings } from './checkMeds.ts'
+import { checkFood, pairingsForFood, type DrugPairings } from './checkMeds.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
 import { WarningRow } from './WarningRow.tsx'
 
@@ -27,6 +28,9 @@ export function FoodCheck({
   const options = useMemo(() => searchNodes(foods, query, 8), [foods, query])
   const food = picked && ix.nodes.get(nodeKey('food', picked.id))
   const warnings = useMemo(() => (picked ? checkFood(ix, picked.id, meds) : []), [ix, picked, meds])
+  // Helpful pairings never carry a Severity (ADR 0005): they sit beside the answer, not in it.
+  const helpful = food ? pairingsForFood(helps, food) : []
+  const helpedDrugs = helpful.map((h) => h.drug.name).join(', ')
   const drugs = [...new Set(warnings.flatMap((w) => w.affected.map((h) => h.drug.name)))]
   const mixed = warnings.some((w) =>
     w.affected.some((h) => h.interaction.severity !== warnings[0].severity),
@@ -82,12 +86,14 @@ export function FoodCheck({
                 {meds.length === 1 ? 'medication' : 'medications'} on your list. That doesn't mean
                 the combination is safe: our dataset is not exhaustive. Ask your pharmacist if
                 you're unsure.
+                {helpful.length > 0 && <> It helps {helpedDrugs}, below.</>}
               </>
             ) : (
               <>
                 <FoodName food={food} matched={picked.matched} /> interacts with {drugs.join(', ')}{' '}
                 on your list. Severity: {mixed && 'up to '}
                 {SEVERITY_LABEL[warnings[0].severity]}.
+                {helpful.length > 0 && <> It also helps {helpedDrugs}, below.</>}
               </>
             )}
             {meds.length > 0 && notChecked.length > 0 && (
@@ -102,6 +108,24 @@ export function FoodCheck({
             <WarningRow key={w.food.id} warning={w} helps={helps} showSeverity />
           ))}
         </ul>
+      )}
+      {helpful.length > 0 && (
+        <section className="foodcheck__helps" aria-label={`${food.name} helps`}>
+          <p className="sev-meaning">{PAIRING_MEANING}</p>
+          <ul className="panel__rows">
+            {helpful.flatMap(({ drug, pairings }) =>
+              pairings.map(({ pairing, inheritedFrom }) => (
+                <PairingRow
+                  key={pairing.id}
+                  pairing={pairing}
+                  nodes={{ [nodeKey('drug', drug.id)]: drug }}
+                  perspective="food"
+                  inheritedFrom={inheritedFrom}
+                />
+              )),
+            )}
+          </ul>
+        </section>
       )}
     </section>
   )
