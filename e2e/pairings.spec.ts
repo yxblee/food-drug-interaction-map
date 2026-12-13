@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { TWO_DRUGS_ONE_WITH_PAIRINGS, ONE_DRUG_WITH_PAIRINGS } from './meds-lists.ts'
+import { TWO_MEDICATIONS_ONE_WITH_PAIRINGS, ONE_MEDICATION_WITH_PAIRINGS } from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 // Two test fixtures that replace the real Helpful pairings in the static payloads the app fetches.
@@ -75,7 +75,7 @@ test('My meds lists Helps to take with, below Foods to watch, with Sources and n
   page,
 }) => {
   await withFixturePairings(page)
-  await addMeds(page, ONE_DRUG_WITH_PAIRINGS)
+  await addMeds(page, ONE_MEDICATION_WITH_PAIRINGS)
   const helps = page.locator('section.meds__helps')
   await expect(helps.getByRole('heading', { name: 'Helps to take with' })).toBeVisible()
   const row = helps.locator('li.irow', { hasText: 'A meal' })
@@ -104,7 +104,7 @@ test('a warning says when its Food helps another listed Drug, and stays in full'
   page,
 }) => {
   await withFixturePairings(page)
-  await addMeds(page, TWO_DRUGS_ONE_WITH_PAIRINGS)
+  await addMeds(page, TWO_MEDICATIONS_ONE_WITH_PAIRINGS)
   const row = page
     .locator('section.meds__sev:not(.meds__helps) li.warning', { hasText: 'Aged cheeses' })
     .first()
@@ -140,7 +140,7 @@ test('without pairings, the Explore panel has no Helpful pairings section', asyn
 
 test('Helps to take with prints with its Sources', async ({ page }) => {
   await withFixturePairings(page)
-  await addMeds(page, ONE_DRUG_WITH_PAIRINGS)
+  await addMeds(page, ONE_MEDICATION_WITH_PAIRINGS)
   await page.emulateMedia({ media: 'print' })
   const helps = page.locator('section.meds__helps')
   await expect(helps.getByRole('heading', { name: 'Helps to take with' })).toBeVisible()
