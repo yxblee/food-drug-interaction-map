@@ -85,8 +85,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await input.fill(name)
         await input.press('Enter')
       }
-      await expect(page.locator('li.warning:not(:has(li.irow))')).toHaveCount(0)
       const rows = page.locator('section[aria-labelledby^="sev-"] li.warning')
+      await expect(rows.first()).toBeVisible()
+      await expect(page.locator('li.warning:not(:has(li.irow))')).toHaveCount(0)
       expect(await rows.count()).toBeGreaterThan(5)
       await expect(rows.locator('> details[open]')).toHaveCount(0)
       await rows.first().locator('> details > summary').click()
