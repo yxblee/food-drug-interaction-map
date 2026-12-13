@@ -309,18 +309,19 @@ for (const [where, withMeal] of [
     const LONG = 'Hydroxyprogesterone-caproate-extended-release-suspension'
     // Real names are short, so swap the text in the DOM; nothing re-renders it.
     await name.evaluate((el, t) => {
+      // Explore-style rows make the name a button; here it may be plain text.
       const target = el.querySelector('button') ?? el
       target.textContent = t
     }, LONG)
     await expect(name).toContainText(LONG)
     expect(
-      await name.evaluate((el) => el.getBoundingClientRect().height),
+      await name.evaluate(
+        (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+      ),
       'name wraps onto more than one line',
-    ).toBeGreaterThan(30)
+    ).toBeGreaterThan(1.5)
     await expectNoSidewaysScroll(page, root)
-    expect(
-      await spilledText(page, [`#${withMeal ? 'foodcheck-helps-title' : 'helps-title'}`]),
-    ).toEqual([])
+    expect(await spilledText(page, ['.meds'])).toEqual([])
     const rowSpill = await section
       .locator('li.irow--pairing')
       .first()

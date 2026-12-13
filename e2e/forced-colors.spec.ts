@@ -241,10 +241,11 @@ for (const [where, withMeal] of [
     await expect(section.locator('.pairing-meaning')).toBeVisible()
     // Rows are told apart by their rule; forced colours must keep it visible, in the text colour.
     const rows = section.locator('li.irow--pairing')
-    for (const r of await rows.all()) {
-      await expect(r).toHaveCSS('border-top-style', 'solid')
-      await expect(r).toHaveCSS('border-top-width', '1px')
-      await expect(r).toHaveCSS('border-top-color', text)
+    expect(await rows.count()).toBeGreaterThan(0)
+    for (const each of await rows.all()) {
+      await expect(each).toHaveCSS('border-top-style', 'solid')
+      await expect(each).toHaveCSS('border-top-width', '1px')
+      await expect(each).toHaveCSS('border-top-color', text)
     }
     await expect(link).toHaveCSS('color', await system(page, 'LinkText'))
     await expect(link.locator('.irow__cite-title')).toHaveCSS('text-decoration-line', 'underline')
