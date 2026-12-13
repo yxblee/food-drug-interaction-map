@@ -1,0 +1,13 @@
+id: "a-meal--triamterene"
+food: "a-meal"
+drug: "triamterene"
+summary: "The triamterene label recommends taking it after meals to help avoid stomach upset."
+advice: "The Dyrenium label tells patients that, to help avoid stomach upset, it is recommended that the drug be taken after meals. Ask your pharmacist how this applies to your own dose."
+citations:
+  - type: "label"
+    title: "Dyrenium (triamterene) capsule"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ebb177c0-d45d-4443-a85a-e76bd9931a42"
+    setid: "ebb177c0-d45d-4443-a85a-e76bd9931a42"
+status: "approved"
+source: "curated"
+reviewed_at: 2026-12-13
