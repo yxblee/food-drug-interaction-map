@@ -64,7 +64,9 @@ export function foodWarningsToText(
     if (covered) {
       return [head, noFoodsSentence('the medications covered'), ...helpsText].join('\n\n')
     }
-    return notChecked.length ? head : `${head}\n\nAdd medications to see which foods to watch.`
+    return notChecked.length
+      ? [head, ...helpsText].join('\n\n')
+      : `${head}\n\nAdd medications to see which foods to watch.`
   }
   const groups = SEVERITIES.flatMap((sev) => {
     const rows = warnings
