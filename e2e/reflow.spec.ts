@@ -321,6 +321,8 @@ for (const [where, withMeal] of [
       'name wraps onto more than one line',
     ).toBeGreaterThan(1.5)
     await expectNoSidewaysScroll(page, root)
+    // A renamed class would otherwise scan nothing and pass.
+    await expect(page.locator('.meds')).toHaveCount(1)
     expect(await spilledText(page, ['.meds'])).toEqual([])
     const rowSpill = await section
       .locator('li.irow--pairing')
