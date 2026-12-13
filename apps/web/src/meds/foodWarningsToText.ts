@@ -1,6 +1,7 @@
 import { SEVERITIES } from '@fdi/schema'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
-import type { FoodWarning } from './checkMeds.ts'
+import { PAIRING_MEANING } from '../explore/PairingRow.tsx'
+import type { DrugPairings, FoodWarning } from './checkMeds.ts'
 
 export const NOT_EXHAUSTIVE = "Our dataset is not exhaustive. Ask your pharmacist if you're unsure."
 
@@ -17,13 +18,15 @@ export type FoodWarningsTextOptions = {
   covered?: string
   notChecked?: string[]
   noFoodNames?: string[]
+  /** Helpful pairings for the Medications covered: listed last, never under a Severity heading. */
+  helps?: DrugPairings[]
 }
 
 /** Plain-text Foods to watch for the clipboard: the same Severity groups Print shows, no links. */
 export function foodWarningsToText(
   warnings: FoodWarning[],
   date: string,
-  { covered, notChecked = [], noFoodNames = [] }: FoodWarningsTextOptions,
+  { covered, notChecked = [], noFoodNames = [], helps = [] }: FoodWarningsTextOptions,
 ): string {
   const head =
     `Foods to watch, ${date}. Informational only, not medical advice.` +
@@ -31,8 +34,24 @@ export function foodWarningsToText(
     (notChecked.length
       ? `\n${notCheckedLine(notChecked)}\nBeing missing here doesn't mean it's safe; ask your pharmacist.`
       : '')
+  const helpsText = helps.length
+    ? [
+        [
+          'Helps to take with',
+          PAIRING_MEANING,
+          ...helps.flatMap(({ drug, pairings }) =>
+            pairings.map(
+              (p) =>
+                `- ${drug.name} with ${p.food.name}. What the source says: ${p.pairing.advice}`,
+            ),
+          ),
+        ].join('\n'),
+      ]
+    : []
   if (!warnings.length) {
-    if (covered) return `${head}\n\n${noFoodsSentence('the medications covered')}`
+    if (covered) {
+      return [head, noFoodsSentence('the medications covered'), ...helpsText].join('\n\n')
+    }
     return notChecked.length ? head : `${head}\n\nAdd medications to see which foods to watch.`
   }
   const groups = SEVERITIES.flatMap((sev) => {
@@ -45,5 +64,10 @@ export function foodWarningsToText(
       )
     return rows.length ? [[SEVERITY_LABEL[sev], ...rows].join('\n')] : []
   })
-  return [head, ...groups, ...(noFoodNames.length ? [noFoodsLine(noFoodNames)] : [])].join('\n\n')
+  return [
+    head,
+    ...groups,
+    ...(noFoodNames.length ? [noFoodsLine(noFoodNames)] : []),
+    ...helpsText,
+  ].join('\n\n')
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { GraphInteraction, GraphNode } from '@fdi/schema'
-import type { FoodWarning } from './checkMeds.ts'
+import type { DrugPairings, FoodWarning } from './checkMeds.ts'
 import { foodWarningsToText } from './foodWarningsToText.ts'
 
 const node = (kind: GraphNode['kind'], name: string): GraphNode => ({
@@ -34,6 +34,59 @@ const warning = (
       },
     },
   ],
+})
+
+const helpsOf = (drug: string, food: string, advice: string): DrugPairings[] => [
+  {
+    drug: node('drug', drug),
+    pairings: [
+      {
+        food: node('food', food),
+        pairing: {
+          id: `${food}--${drug}`,
+          food: food.toLowerCase(),
+          drug: drug.toLowerCase(),
+          mechanisms: [],
+          summary: 'Summary.',
+          advice,
+          citations: [],
+          status: 'approved',
+          source: 'curated',
+          reviewed_at: '2026-11-17',
+        },
+      },
+    ],
+  },
+]
+
+describe('foodWarningsToText Helpful pairings', () => {
+  const helps = helpsOf('Metformin', 'A meal', 'Take with a meal.')
+  const section = [
+    'Helps to take with',
+    'Reported by the Sources. Not a warning. Ask your pharmacist or doctor about your own medicines.',
+    '- Metformin with A meal. What the source says: Take with a meal.',
+  ].join('\n')
+
+  it('adds the section after the Severity groups, with no Severity word on its lines', () => {
+    const rows = [warning('Alcohol', 'avoid', 'Warfarin', 'Skip it.')]
+    const text = foodWarningsToText(rows, 'today', { covered: 'Metformin, Warfarin', helps })
+    expect(text.endsWith(`\n\n${section}`)).toBe(true)
+    expect(text.indexOf('Avoid')).toBeLessThan(text.indexOf('Helps to take with'))
+    expect(text.slice(text.indexOf('Helps to take with'))).not.toMatch(/Avoid|Monitor|Caution/)
+  })
+
+  it('with only Helpful pairings still says there are no Foods to watch, then lists them', () => {
+    const text = foodWarningsToText([], 'today', { covered: 'Metformin', helps })
+    expect(text).toContain('No Foods to watch in our dataset for the medications covered.')
+    expect(text.endsWith(`\n\n${section}`)).toBe(true)
+  })
+
+  it('without Helpful pairings copies exactly as before', () => {
+    const rows = [warning('Alcohol', 'avoid', 'Warfarin', 'Skip it.')]
+    expect(foodWarningsToText(rows, 'today', { helps: [] })).toBe(
+      foodWarningsToText(rows, 'today', {}),
+    )
+  })
 })
 
 describe('foodWarningsToText', () => {

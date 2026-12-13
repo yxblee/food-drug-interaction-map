@@ -210,6 +210,7 @@ export function MyMedsTab({
       covered,
       notChecked,
       noFoodNames,
+      helps: shownHelps,
     })
     navigator.clipboard.writeText(text).then(
       () => setNotice('Copied to clipboard'),
