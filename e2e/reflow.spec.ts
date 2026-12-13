@@ -40,7 +40,7 @@ async function openHelpsRows(page: Page, withMeal: boolean) {
 
 const helpsControls = (withMeal: boolean) => (page: Page) => [
   helpsHeading(page, withMeal),
-  helpsSection(page, withMeal).locator('.sev-meaning'),
+  helpsSection(page, withMeal).locator('.pairing-meaning'),
   helpsSection(page, withMeal).getByRole('link').first(),
   ...chromeControls(page),
 ]
@@ -296,3 +296,35 @@ test('320×256 Explore scrolls from the edge beside the map', async ({ page }) =
   await page.mouse.wheel(0, 2000)
   await expect.poll(scrollTop).toBeGreaterThan(middle)
 })
+
+// A long Drug name in "Helps to take with" wraps instead of pushing the row sideways.
+for (const [where, withMeal] of [
+  ['My meds', false],
+  ['Can I have a meal?', true],
+] as const) {
+  test(`320×256 ${where}: a long Drug name in Helps to take with wraps`, async ({ page }) => {
+    const root = await openHelpsRows(page, withMeal)
+    const section = helpsSection(page, withMeal)
+    const name = section.locator('li.irow--pairing .irow__name').first()
+    const LONG = 'Hydroxyprogesterone-caproate-extended-release-suspension'
+    // Real names are short, so swap the text in the DOM; nothing re-renders it.
+    await name.evaluate((el, t) => {
+      const target = el.querySelector('button') ?? el
+      target.textContent = t
+    }, LONG)
+    await expect(name).toContainText(LONG)
+    expect(
+      await name.evaluate((el) => el.getBoundingClientRect().height),
+      'name wraps onto more than one line',
+    ).toBeGreaterThan(30)
+    await expectNoSidewaysScroll(page, root)
+    expect(
+      await spilledText(page, [`#${withMeal ? 'foodcheck-helps-title' : 'helps-title'}`]),
+    ).toEqual([])
+    const rowSpill = await section
+      .locator('li.irow--pairing')
+      .first()
+      .evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect(rowSpill, 'row').toBeLessThanOrEqual(0)
+  })
+}

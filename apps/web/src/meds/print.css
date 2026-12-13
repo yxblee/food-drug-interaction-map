@@ -138,7 +138,8 @@
     margin: 14pt 0 2pt;
     font-size: 13pt;
   }
-  .sev-meaning {
+  .sev-meaning,
+  .pairing-meaning {
     break-after: avoid;
     color: #000;
   }

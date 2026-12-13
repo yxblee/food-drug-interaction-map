@@ -477,7 +477,7 @@ export function MyMedsTab({
               <h3 id="helps-title" tabIndex={-1}>
                 Helps to take with
               </h3>
-              <p className="sev-meaning">{PAIRING_MEANING}</p>
+              <p className="pairing-meaning">{PAIRING_MEANING}</p>
               <ul className="meds__list">
                 {shownHelps.map(({ drug, pairings }) => (
                   <li key={drug.id} className="warning">

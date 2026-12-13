@@ -254,7 +254,7 @@ export function SidePanel({
               <h3 id="pairs-title" tabIndex={-1}>
                 Helpful pairings <span className="sev-count">({d.pairings.length})</span>
               </h3>
-              <p className="sev-meaning">{PAIRING_MEANING}</p>
+              <p className="pairing-meaning">{PAIRING_MEANING}</p>
               <ul className="panel__rows">
                 {d.pairings.map((r) => (
                   <PairingRow

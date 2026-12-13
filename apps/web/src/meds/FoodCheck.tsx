@@ -124,7 +124,7 @@ export function FoodCheck({
       {food && helpful.length > 0 && (
         <section className="foodcheck__helps" aria-labelledby="foodcheck-helps-title">
           <h4 id="foodcheck-helps-title">Helps to take with</h4>
-          <p className="sev-meaning">{PAIRING_MEANING}</p>
+          <p className="pairing-meaning">{PAIRING_MEANING}</p>
           <ul className="panel__rows">
             {helpful.flatMap(({ drug, pairings }) =>
               pairings.map(({ pairing, inheritedFrom }) => (
