@@ -14,7 +14,7 @@ const HEADER = [
 ]
 
 /** RFC 4180: quote a cell holding a comma, quote or line break; double the quotes inside. */
-const cell = (s: string) => (/[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s)
+export const cell = (s: string) => (/[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s)
 
 /**
  * The Approved Interactions as CSV text, one row per recorded Interaction (Drug class and Food
