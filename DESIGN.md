@@ -212,6 +212,7 @@ Each tint is a full six-role palette (paper, ink, muted, line, badge background,
 - **Fine print** (14px): the persistent disclaimer footer.
 
 ### Named Rules
+**The Browser-Size Rule.** Sizes above are px at a 16px browser default; the CSS writes them in rem (15px = 0.9375rem), so text follows the person's default text size. Text controls set `min-height`, never `height`.
 **The Typewritten Tag Rule.** Anything that classifies (kind, group, section, severity) is set in uppercase monospace with open tracking. Anything a person reads as a sentence is set in the body sans, sentence case.
 
 ## Layout
