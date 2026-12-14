@@ -153,8 +153,8 @@ test('the map outlines itself when a redraw removes the active node', async ({ p
 // Passes without any renderer code of its own: the browser sends pointerenter to a shape redrawn
 // under a still mouse. Pinned here because the label the mouse reveals depends on it.
 test('the hover label follows a redraw under a still mouse', async ({ page }) => {
-  // Each round redraws three times and waits for the map to settle.
-  test.setTimeout(90_000)
+  // Each redraw waits for the map to settle.
+  test.setTimeout(120_000)
   await openMap(page, '?view=2d')
   const redraw = async () => {
     await toggleMechanisms(page)
@@ -192,21 +192,36 @@ test('the hover label follows a redraw under a still mouse', async ({ page }) =>
     return under
   }
 
-  // Nodes a redraw took from under the mouse, and nodes it brought there.
+  // Nodes a redraw took from under the mouse, and nodes it brought there. Every redraw lays the map
+  // out afresh, so the test does not guess where shapes will be: the mouse stays still while
+  // redraws keep changing what is under it, and otherwise moves onto the next shape nearest the
+  // middle of the others, where a redraw is most likely to put a different shape. It goes on until
+  // both have happened, whatever the Dataset's size. Each redraw takes about a second.
   let left = 0
   let arrived = 0
-  for (let i = 0; i < 20 && !(left && arrived); i++) {
-    // Aim where a shape sits in the other drawing.
+  let before: string | null = null
+  let still = { x: 0, y: 0 }
+  let changed = false
+  for (let i = 0; i < 60 && !(left && arrived); i++) {
+    if (!before || !changed) {
+      const all = await spots()
+      expect(all.length).toBeGreaterThan(0)
+      const mid = {
+        x: all.reduce((sum, p) => sum + p.x, 0) / all.length,
+        y: all.reduce((sum, p) => sum + p.y, 0) / all.length,
+      }
+      const dist = (p: { x: number; y: number }) => Math.hypot(p.x - mid.x, p.y - mid.y)
+      const closest = [...all].sort((a, b) => dist(a) - dist(b))
+      still = closest[i % closest.length]!
+      await page.mouse.move(still.x, still.y)
+      before = await revealed(still)
+    }
     await redraw()
-    const all = await spots()
-    const at = all[(i * 11) % all.length]!
-    await redraw()
-    await page.mouse.move(at.x, at.y)
-    const before = await revealed(at)
-    await redraw()
-    const after = await revealed(at)
+    const after = await revealed(still)
     if (before && before !== after) left++
     if (after && after !== before) arrived++
+    changed = after !== before
+    before = after
   }
   // Guards against a vacuous pass: both happened.
   expect(left).toBeGreaterThan(0)
