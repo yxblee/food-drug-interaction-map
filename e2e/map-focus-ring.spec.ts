@@ -193,23 +193,25 @@ test('the hover label follows a redraw under a still mouse', async ({ page }) =>
   }
 
   // Nodes a redraw took from under the mouse, and nodes it brought there. Every redraw lays the map
-  // out afresh, so the test does not guess where shapes will be: after each redraw the mouse
-  // stays where it is if a shape is under it, and otherwise moves onto the shape nearest the middle
-  // of the others, where a redraw is most likely to put a different shape. It goes on until both
-  // have happened, whatever the Dataset's size.
+  // out afresh, so the test does not guess where shapes will be: the mouse stays still while
+  // redraws keep changing what is under it, and otherwise moves onto the next shape nearest the
+  // middle of the others, where a redraw is most likely to put a different shape. It goes on until
+  // both have happened, whatever the Dataset's size. Each redraw takes about a second.
   let left = 0
   let arrived = 0
   let before: string | null = null
   let still = { x: 0, y: 0 }
+  let changed = false
   for (let i = 0; i < 60 && !(left && arrived); i++) {
-    if (!before) {
+    if (!before || !changed) {
       const all = await spots()
+      expect(all.length).toBeGreaterThan(0)
       const mid = {
         x: all.reduce((sum, p) => sum + p.x, 0) / all.length,
         y: all.reduce((sum, p) => sum + p.y, 0) / all.length,
       }
       const dist = (p: { x: number; y: number }) => Math.hypot(p.x - mid.x, p.y - mid.y)
-      const closest = all.sort((a, b) => dist(a) - dist(b))
+      const closest = [...all].sort((a, b) => dist(a) - dist(b))
       still = closest[i % closest.length]!
       await page.mouse.move(still.x, still.y)
       before = await revealed(still)
@@ -218,6 +220,7 @@ test('the hover label follows a redraw under a still mouse', async ({ page }) =>
     const after = await revealed(still)
     if (before && before !== after) left++
     if (after && after !== before) arrived++
+    changed = after !== before
     before = after
   }
   // Guards against a vacuous pass: both happened.
