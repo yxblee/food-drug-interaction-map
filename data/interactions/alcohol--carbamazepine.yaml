@@ -15,5 +15,6 @@ citations:
   - type: "guideline"
     title: "Carbamazepine: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a682237.html"
-status: "pending"
+status: "approved"
 source: "openfda"
+reviewed_at: 2026-12-14

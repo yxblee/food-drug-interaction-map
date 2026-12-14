@@ -1,13 +1,17 @@
 id: "alcohol--venlafaxine"
 food: "alcohol"
 drug: "venlafaxine"
-mechanisms: ["alcohol-dose-dumping"]
+mechanisms: ["cns-depression", "alcohol-dose-dumping"]
 severity: "avoid"
 effect: "increases"
-summary: "Alcohol can make venlafaxine extended-release tablets release their dose faster than intended."
-advice: "Avoid alcohol while taking venlafaxine extended-release tablets. Ask your pharmacist about your own medicine and any drinking."
-details: "The venlafaxine extended-release tablet label advises avoiding alcohol during treatment, because in a laboratory study alcohol increased how fast the tablets released the drug. MedlinePlus says to talk to your doctor about safe use of alcoholic beverages and that alcohol can make the side effects worse. This applies to the extended-release tablets the label describes."
+summary: "Venlafaxine labels advise avoiding alcohol, which can make side effects worse and can make extended-release tablets release their dose too fast."
+advice: "Avoid alcohol while taking venlafaxine. Ask your pharmacist about your own medicine and any drinking."
+details: "The Effexor XR label advises patients to avoid alcohol, and its Medication Guide says drinking can increase the risk of serious side effects. The venlafaxine extended-release tablet label also advises avoiding alcohol, because in a laboratory study strong alcohol made the tablets release the drug much faster than intended. MedlinePlus says alcohol can make the side effects of venlafaxine worse."
 citations:
+  - type: "label"
+    title: "EFFEXOR XR (VENLAFAXINE HYDROCHLORIDE) CAPSULE, EXTENDED RELEASE [VIATRIS SPECIALTY LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c848a5d8-ba94-4c84-80e3-0bf35fb8e32e"
+    setid: "c848a5d8-ba94-4c84-80e3-0bf35fb8e32e"
   - type: "label"
     title: "VENLAFAXINE TABLET, EXTENDED RELEASE [ALMATICA PHARMA LLC]"
     url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e81a2daf-b8b2-7c05-b532-bc775700b100"
@@ -15,5 +19,6 @@ citations:
   - type: "guideline"
     title: "Venlafaxine: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a694020.html"
-status: "pending"
+status: "approved"
 source: "openfda"
+reviewed_at: 2026-12-14
