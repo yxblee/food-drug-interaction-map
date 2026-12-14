@@ -42,7 +42,7 @@ Searches and chatbots answer one drug at a time with no comparable severity, no 
 
 ## Evidence on Hand
 
-- 140 hand-written Approved Interactions, each citing a DailyMed label, NIH ODS/NCCIH fact sheet or PubMed review (`data/`, `docs/data-sources.md`). Sources are linked, not copied.
+- 143 hand-written Approved Interactions, each citing a DailyMed label, NIH ODS/NCCIH fact sheet or PubMed review (`data/`, `docs/data-sources.md`). Sources are linked, not copied.
 - Live demo: https://yxblee.github.io/food-drug-interaction-map/
 - No testimonials, user counts, clinical validation or endorsements exist; do not fabricate them.
 - Absence from the Dataset does not mean a combination is safe; never imply otherwise.
