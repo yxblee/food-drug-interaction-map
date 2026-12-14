@@ -8,6 +8,7 @@ import {
   recentlyReviewed,
 } from './facts.ts'
 import { csvFileName, interactionsToCsv } from './interactionsToCsv.ts'
+import { pairingsCsvFileName, pairingsToCsv } from './pairingsToCsv.ts'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
 import { nodeKey } from '@fdi/schema/domain'
 import { ReportLink } from '../explore/ReportLink.tsx'
@@ -15,13 +16,11 @@ import { ABOUT_REPORT_URL } from '../explore/reportUrl.ts'
 import './AboutData.css'
 
 /** Built in the browser from the loaded Dataset: no request, so it works offline. */
-function downloadCsv(graph: GraphPayload) {
-  const url = URL.createObjectURL(
-    new Blob([interactionsToCsv(graph)], { type: 'text/csv;charset=utf-8' }),
-  )
+function downloadCsv(text: string, fileName: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = csvFileName(graph)
+  a.download = fileName
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -139,10 +138,24 @@ export function AboutData({
         <h3 className="about__sub">Take the data with you</h3>
         <p>
           Every Interaction as a spreadsheet file: Drug, Food, Severity, Effect, Mechanisms,
-          summary, review date and Source links. Helpful pairings are not included.
+          summary, review date and Source links. Helpful pairings are not included; they have their
+          own file.
         </p>
-        <button className="about__download pill-button" onClick={() => downloadCsv(graph)}>
+        <button
+          className="about__download pill-button"
+          onClick={() => downloadCsv(interactionsToCsv(graph), csvFileName(graph))}
+        >
           Download the interactions (CSV)
+        </button>
+        <p>
+          Every Helpful pairing, a food that can help when taken with a drug, as its own spreadsheet
+          file: Drug, Food, Mechanisms, summary, advice, review date and Source links.
+        </p>
+        <button
+          className="about__download pill-button"
+          onClick={() => downloadCsv(pairingsToCsv(graph), pairingsCsvFileName(graph))}
+        >
+          Download the Helpful pairings (CSV)
         </button>
 
         <h3 className="about__sub">Your medication list</h3>
