@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { GraphInteraction, GraphNode, GraphPayload } from '@fdi/schema'
-import { csvFileName, interactionsToCsv } from './interactionsToCsv.ts'
+import { cell, csvFileName, interactionsToCsv } from './interactionsToCsv.ts'
 
 const node = (kind: GraphNode['kind'], id: string, name = id, group = false): GraphNode => ({
   kind,
@@ -100,5 +100,37 @@ describe('csvFileName', () => {
   })
   it('omits the date when none is recorded', () => {
     expect(csvFileName(graph([], null))).toBe('food-drug-interactions.csv')
+  })
+})
+
+describe('cell formula guard', () => {
+  it.each([
+    ['=', "'=1+1"],
+    ['+', "'+1"],
+    ['-', "'-1"],
+    ['@', "'@SUM(A1)"],
+    ['\t', "'\tx"],
+    ['\r', '"\'\rx"'],
+  ])('neutralises a cell starting with %j', (lead, out) => {
+    const body = { '=': '1+1', '+': '1', '-': '1', '@': 'SUM(A1)', '\t': 'x', '\r': 'x' }[lead]
+    expect(cell(lead + body)).toBe(out)
+  })
+
+  it('prefixes then quotes a formula holding a comma or quote', () => {
+    expect(cell('=HYPERLINK("http://x","y")')).toBe('"\'=HYPERLINK(""http://x"",""y"")"')
+  })
+
+  it('leaves ordinary cells byte-identical', () => {
+    expect(cell('Plain text')).toBe('Plain text')
+    expect(cell('a, b')).toBe('"a, b"')
+    expect(cell('say "hi"')).toBe('"say ""hi"""')
+    expect(cell('two\nlines')).toBe('"two\nlines"')
+    expect(cell('1-2 hours')).toBe('1-2 hours')
+    expect(cell('')).toBe('')
+  })
+
+  it('neutralises a formula-like Summary in the Interactions CSV', () => {
+    const csv = interactionsToCsv(graph([ix({ summary: '=1+1' })]))
+    expect(lines(csv)[2]).toContain(",'=1+1,")
   })
 })

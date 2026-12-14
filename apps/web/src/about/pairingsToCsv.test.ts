@@ -100,3 +100,12 @@ describe('pairingsCsvFileName', () => {
     expect(pairingsCsvFileName(graph([], null))).toBe('food-drug-helpful-pairings.csv')
   })
 })
+
+describe('pairingsToCsv formula guard', () => {
+  it('neutralises a formula-like Advice cell', () => {
+    const csv = pairingsToCsv(graph([pairing({ advice: '@cmd' })]))
+    expect(lines(csv)[2]).toBe(
+      "Metformin,A meal,Less stomach upset,Eases stomach upset.,'@cmd,2026-10-08,https://dailymed.example/1",
+    )
+  })
+})
