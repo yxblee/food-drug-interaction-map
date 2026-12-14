@@ -2,6 +2,7 @@ id: folic-acid
 name: Folic acid
 rxnorm: "4511"
 medlineplus: "https://medlineplus.gov/druginfo/meds/a682591.html"
+dailymed: "fd85395e-6a0b-4072-a80b-36095c0c6dd6"
 aliases:
   - Folacin
   - Quiofic
