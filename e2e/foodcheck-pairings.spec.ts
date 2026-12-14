@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
@@ -74,3 +75,36 @@ test('Can I have…? is unchanged for a Food with no Helpful pairing', async ({ 
   )
   await expect(check.locator('li.irow--pairing')).toHaveCount(0)
 })
+
+test('Can I have…? with an empty list links to the Food in Explore', async ({ page }) => {
+  const check = await checkFood(page, [], 'grapefruit')
+  const answer = check.getByRole('status')
+  await expect(answer).toContainText('Add your medications first')
+  const link = answer.getByRole('link', { name: 'See what Grapefruit affects in Explore' })
+  await link.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/node=food(%3A|:)grapefruit/)
+  await expect(page.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('heading', { name: 'Grapefruit', level: 2 })).toBeVisible()
+})
+
+test('Can I have…? with a Medication list has no Explore link', async ({ page }) => {
+  const check = await checkFood(page, ['metformin'], 'grapefruit')
+  await expect(check.getByRole('status')).toContainText('Grapefruit')
+  await expect(check.getByRole('status').getByRole('link')).toHaveCount(0)
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`Explore link, ${colorScheme}`, () => {
+    test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } })
+    test('has no axe violations', async ({ page }) => {
+      const check = await checkFood(page, [], 'grapefruit')
+      await expect(check.getByRole('link', { name: /in Explore/ })).toBeVisible()
+      const { violations } = await new AxeBuilder({ page })
+        .include('.foodcheck')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(violations.map((v) => v.id)).toEqual([])
+    })
+  })
+}
