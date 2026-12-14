@@ -198,6 +198,7 @@ export function App() {
               notChecked={notChecked}
               setNotChecked={setNotChecked}
               onOpenDrug={(id) => openNode(nodeKey('drug', id))}
+              onOpenFood={(id) => openNode(nodeKey('food', id))}
               onSeeOnMap={() => {
                 focusMap.current = true
                 setMapNote(
