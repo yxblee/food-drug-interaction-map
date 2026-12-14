@@ -2,6 +2,7 @@ id: "ramipril"
 name: "Ramipril"
 rxnorm: "35296"
 medlineplus: "https://medlineplus.gov/druginfo/meds/a692027.html"
+dailymed: "a8cdec12-81d1-4ef4-82c0-d05d93c37a07"
 aliases: ["Altace", "Vostally"]
 parent: "ace-inhibitors"
 drug_class: "ACE inhibitor"

@@ -2,6 +2,7 @@ id: "levofloxacin"
 name: "Levofloxacin"
 rxnorm: "82122"
 medlineplus: "https://medlineplus.gov/druginfo/meds/a697040.html"
+dailymed: "529ac72c-c4a0-4001-8cf9-b94f5bf7265c"
 aliases: ["Levaquin"]
 parent: "fluoroquinolones"
 drug_class: "Fluoroquinolone antibiotic"

@@ -2,5 +2,6 @@ id: "penicillamine"
 name: "Penicillamine"
 rxnorm: "7975"
 medlineplus: "https://medlineplus.gov/druginfo/meds/a618021.html"
+dailymed: "80e736d3-2017-4d68-94b4-38255c3c59c6"
 aliases: ["Cuprimine", "Depen"]
 drug_class: "Chelating agent"
