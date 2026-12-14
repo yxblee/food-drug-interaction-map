@@ -73,6 +73,8 @@ const textSizes = (page: Page) =>
       .filter(
         (el) =>
           [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()) &&
+          // Map labels are 11px ÷ the fit zoom, which varies between loads: not comparable.
+          !el.closest('svg') &&
           getComputedStyle(el).display !== 'none',
       )
       .map(
@@ -110,7 +112,9 @@ for (const screen of screens) {
     const big = sizes[BIG_PX]!
     expect(big.length).toBe(small.length)
     // Text that stayed in px keeps its size: list it.
-    const stuck = small.filter((s, i) => Number(big[i]!.split('|')[1]) !== Number(s.split('|')[1]) * 2)
+    const stuck = small.filter(
+      (s, i) => Number(big[i]!.split('|')[1]) !== Number(s.split('|')[1]) * 2,
+    )
     expect(stuck).toEqual([])
   })
 }
