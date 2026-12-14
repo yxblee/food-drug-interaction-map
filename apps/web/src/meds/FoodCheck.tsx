@@ -4,7 +4,7 @@ import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
 import { checkFood, pairingsForFood, type DrugPairings } from './checkMeds.ts'
-import { decode, encode } from '../urlState.ts'
+import { DEFAULT_STATE, encode } from '../urlState.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
 import { WarningRow } from './WarningRow.tsx'
 
@@ -81,7 +81,7 @@ export function FoodCheck({
                   Add your medications first, then we can check{' '}
                   <FoodName food={food} matched={picked.matched} /> against them.{' '}
                   <a
-                    href={`?${encode({ ...decode(''), tab: 'explore', node: nodeKey('food', food.id) })}`}
+                    href={`?${encode({ ...DEFAULT_STATE, node: nodeKey('food', food.id) })}`}
                     onClick={(e) => {
                       e.preventDefault()
                       onOpenFood(food.id)
