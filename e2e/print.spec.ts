@@ -149,6 +149,7 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(r.fills).toEqual([])
     expect(r.meaningText).toMatch(/Not a warning/)
     expect(r.meaningFollowsHeading).toBe(true)
+    expect(r.headingBreakAfter).toMatch(/avoid/)
     expect(r.meaningBreakAfter).toMatch(/avoid/)
     expect(r.closed).toBe(0)
     expect(r.sources.length).toBeGreaterThan(0)
