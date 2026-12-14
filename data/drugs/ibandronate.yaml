@@ -2,6 +2,7 @@ id: "ibandronate"
 name: "Ibandronate"
 rxnorm: "115264"
 medlineplus: "https://medlineplus.gov/druginfo/meds/a605035.html"
+dailymed: "f94d9c49-245a-8081-42c4-785113fce498"
 aliases: ["Boniva"]
 parent: "bisphosphonates"
 drug_class: "Bisphosphonate"

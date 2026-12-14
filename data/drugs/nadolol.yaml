@@ -2,5 +2,6 @@ id: nadolol
 name: Nadolol
 rxnorm: "7226"
 medlineplus: "https://medlineplus.gov/druginfo/meds/a682666.html"
+dailymed: "16d317c0-829a-4233-b1aa-b96348c4ca25"
 aliases:
   - Corgard
