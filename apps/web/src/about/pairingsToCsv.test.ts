@@ -100,3 +100,10 @@ describe('pairingsCsvFileName', () => {
     expect(pairingsCsvFileName(graph([], null))).toBe('food-drug-helpful-pairings.csv')
   })
 })
+
+describe('pairingsToCsv formula guard', () => {
+  it('neutralises a formula-like Advice cell', () => {
+    const csv = pairingsToCsv(graph([pairing({ advice: '@cmd' })]))
+    expect(lines(csv)[2]).toContain(",'@cmd,")
+  })
+})

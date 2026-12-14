@@ -13,8 +13,15 @@ const HEADER = [
   'Citation URLs',
 ]
 
-/** RFC 4180: quote a cell holding a comma, quote or line break; double the quotes inside. */
-export const cell = (s: string) => (/[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s)
+/**
+ * RFC 4180: quote a cell holding a comma, quote or line break; double the quotes inside.
+ * A cell starting with = + - @ tab or CR is prefixed with ' first so a spreadsheet never reads it
+ * as a formula (OWASP CSV injection).
+ */
+export const cell = (raw: string) => {
+  const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
+}
 
 /**
  * The Approved Interactions as CSV text, one row per recorded Interaction (Drug class and Food
