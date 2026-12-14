@@ -19,8 +19,8 @@ const HEADER = [
  * as a formula (OWASP CSV injection).
  */
 export const cell = (raw: string) => {
-  const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
-  return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
+  const guarded = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return /[",\r\n]/.test(guarded) ? `"${guarded.replaceAll('"', '""')}"` : guarded
 }
 
 /**
