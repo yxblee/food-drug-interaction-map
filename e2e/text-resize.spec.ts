@@ -129,8 +129,16 @@ test('default size keeps today’s computed sizes', async ({ page }) => {
       .first()
       .evaluate((el) => getComputedStyle(el).fontSize)
   // Literals are the pre-#359 values.
-  expect(await px('body')).toBe('15px')
-  expect(await px('.meds h2')).toBe('28px')
-  expect(await px('.mono-label')).toBe('12px')
-  expect(await px('.badge')).toBe('11px')
+  for (const [sel, size] of [
+    ['body', '15px'],
+    ['.meds h2', '28px'],
+    ['.meds__sev h3', '18px'],
+    ['.meds input', '16px'],
+    ['.sev-meaning', '15px'],
+    ['.mono-label', '12px'],
+    ['.badge', '11px'],
+    ['.app__footer-full', '14px'],
+  ] as const) {
+    expect(await px(sel), sel).toBe(size)
+  }
 })
