@@ -6,7 +6,7 @@ severity: "caution"
 effect: "decreases"
 summary: "Iron supplements can interfere with how well ibandronate is absorbed."
 advice: "Take iron supplements at a different time of day from ibandronate, and not within the wait on your label after a dose."
-details: "The ibandronate label says products containing calcium and other multivalent cations, with aluminum, magnesium and iron as examples, are likely to interfere with absorption, and not to take other medicines or supplements within 60 minutes of a dose. The label does not name a mechanism."
+details: "The ibandronate label says products containing calcium and other multivalent cations, with aluminum, magnesium and iron as examples, are likely to interfere with absorption, and not to take other medicines or supplements within 60 minutes of a dose."
 citations:
   - type: "label"
     title: "IBANDRONATE SODIUM TABLET [DR. REDDY'S LABORATORIES LIMITED]"
