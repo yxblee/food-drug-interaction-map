@@ -20,7 +20,8 @@ async function tabAudit(page: Page, steps: number) {
       // One box per line: a link that wraps has a bounding box bigger than what it paints.
       for (const r of el.getClientRects()) {
         if (r.width === 0 || r.height === 0) continue
-        if (r.left < 0 || r.top < 0 || r.right > vw || r.bottom > vh) return `${name} outside viewport`
+        if (r.left < 0 || r.top < 0 || r.right > vw || r.bottom > vh)
+          return `${name} outside viewport`
         // The corners (inset 2px, clear of rounded edges) must hit the control, or a part of it.
         // An inline link's box is its font's content area, which neighbouring lines may overlap
         // without painting over it, so it is probed at mid-height instead.
