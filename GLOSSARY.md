@@ -103,6 +103,10 @@ _Avoid_: Med (outside the UI), prescription
 The Medications a person has entered. It stays on their device and is never sent anywhere.
 _Avoid_: My meds (outside the UI), profile, regimen, prescriptions
 
+**Previous visit**:
+The last calendar day, before today, on which a person opened My meds, kept on their device only. A Food warning is marked "New" when an Interaction behind it was reviewed after that day. The first visit has no previous visit and marks nothing; returning on the same day keeps the same previous visit, so marks stay through reloads.
+_Avoid_: Last login, session, account activity
+
 **Food warning**:
 One Food that interacts with something on a Medication list, shown at its worst Severity with every affected Medication. Shown to people under "Foods to watch".
 _Avoid_: Alert, hit

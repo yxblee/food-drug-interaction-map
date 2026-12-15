@@ -18,6 +18,8 @@ import {
   notCheckedLine,
 } from './foodWarningsToText.ts'
 import { FoodCheck } from './FoodCheck.tsx'
+import { recordVisit } from './medsStorage.ts'
+import { safeStorage } from '../storage.ts'
 import { encodeShare } from './shareLink.ts'
 import { WarningRow } from './WarningRow.tsx'
 import './meds.css'
@@ -53,6 +55,11 @@ export function MyMedsTab({
   onOpenFood,
 }: MyMedsTabProps) {
   const ix = useMemo(() => buildIndex(graph.nodes, graph.interactions, graph.pairings), [graph])
+  // The visit is recorded once per mount; the same day returns the same previous visit.
+  const [previousVisit] = useState(() => {
+    const storage = safeStorage()
+    return storage ? recordVisit(storage, new Date().toLocaleDateString('en-CA')) : null
+  })
   const [query, setQuery] = useState('')
   const [notice, setNotice] = useState('')
   // The list before a removal or "Clear all", in memory only, for UNDO_MS.
@@ -140,6 +147,7 @@ export function MyMedsTab({
             helps={shownHelps}
             collapsible={collapsed}
             showSeverity={collapsed}
+            previousVisit={previousVisit}
             choice={chosen[w.food.id]}
             onChoice={(open) => setChosen((c) => ({ ...c, [w.food.id]: open }))}
           />

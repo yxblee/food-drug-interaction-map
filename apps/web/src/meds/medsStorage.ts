@@ -67,3 +67,47 @@ export function saveBrands(
   if (Object.keys(brands).length) storage.setItem(BRANDS_KEY, JSON.stringify(brands))
   else storage.removeItem(BRANDS_KEY)
 }
+
+/** `{previous, last}` ISO dates of My meds visits, on this device only. A visit is a calendar day. */
+export const VISIT_KEY = 'fdi:meds:visit'
+
+/** True when the Interaction was reviewed strictly after the previous visit. A first visit (null) marks nothing. */
+export function isNewSince(reviewedAt: string | undefined, previous: string | null): boolean {
+  return !!reviewedAt && !!previous && reviewedAt > previous
+}
+
+/**
+ * Records a visit on `today` (ISO date) and returns the previous visit the marks are measured from.
+ * A reload or return on the same day keeps the same previous visit, so marks never vanish mid-visit;
+ * the first visit on a later day moves it to the day last seen.
+ */
+export function recordVisit(
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  today: string,
+): string | null {
+  let saved: { previous: string | null; last: string } | null = null
+  try {
+    const raw: unknown = JSON.parse(storage.getItem(VISIT_KEY) ?? 'null')
+    const o = raw as { previous?: unknown; last?: unknown } | null
+    if (o && typeof o.last === 'string')
+      saved = {
+        previous: typeof o.previous === 'string' ? o.previous : null,
+        last: o.last,
+      }
+  } catch {
+    saved = null
+  }
+  const previous = !saved ? null : saved.last < today ? saved.last : saved.previous
+  try {
+    storage.setItem(
+      VISIT_KEY,
+      JSON.stringify({
+        previous,
+        last: saved && saved.last > today ? saved.last : today,
+      }),
+    )
+  } catch {
+    // storage full or blocked: the marks still show for this visit
+  }
+  return previous
+}

@@ -233,6 +233,8 @@
   list-style: none;
   /* Keeps the 44px target but takes 24px of row height, so the first Avoid lead stays on screen. */
   margin-block: -10px;
+  /* Paints above the status line the pull-in overlaps, so the focus ring is never covered (#369). */
+  position: relative;
 }
 .severity-key summary::-webkit-details-marker {
   display: none;
@@ -349,6 +351,18 @@
   display: inline;
   margin: 0;
   font: inherit;
+}
+/* "New" (reviewed since the last visit): the word and a square outline carry it, not colour, so
+   it survives forced colours (borders stay) and print. Square, to read apart from the round Severity badge. */
+.warning__new {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font: 700 0.6875rem/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  vertical-align: 0.1em;
 }
 
 /* At 320px the key wraps under the heading: keep its 44px target (pulled up 8px) off the heading. */
