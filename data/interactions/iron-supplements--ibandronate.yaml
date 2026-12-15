@@ -1,7 +1,7 @@
 id: "iron-supplements--ibandronate"
 food: "iron-supplements"
 drug: "ibandronate"
-mechanisms: ["reduced-absorption"]
+mechanisms: ["chelation"]
 severity: "caution"
 effect: "decreases"
 summary: "Iron supplements can interfere with how well ibandronate is absorbed."

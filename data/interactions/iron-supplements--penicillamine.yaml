@@ -1,7 +1,7 @@
 id: "iron-supplements--penicillamine"
 food: "iron-supplements"
 drug: "penicillamine"
-mechanisms: ["reduced-absorption"]
+mechanisms: ["chelation"]
 severity: "caution"
 effect: "decreases"
 summary: "Iron can lower how well penicillamine is absorbed and works."
