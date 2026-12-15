@@ -4,8 +4,14 @@ import { groupTerm } from '@fdi/schema/domain'
 import { fetchNode } from '../api.ts'
 import { InteractionRow } from '../explore/InteractionRow.tsx'
 import { SeverityBadge } from '../explore/SeverityBadge.tsx'
-import { isNewSince } from './medsStorage.ts'
-import { helpedBy, namesOnlyDrug, type DrugPairings, type FoodWarning } from './checkMeds.ts'
+import {
+  helpedBy,
+  isNewWarning,
+  negligibleHits,
+  namesOnlyDrug,
+  type DrugPairings,
+  type FoodWarning,
+} from './checkMeds.ts'
 
 /** One Food warning. `showSeverity` prints its badge where no Severity group heading sits above it. */
 export function WarningRow({
@@ -38,12 +44,9 @@ export function WarningRow({
   const setChosen = onChoice ?? setLocal
   const affectedIds = new Set(w.affected.map((h) => h.interaction.id))
   // A Drug whose own Severity is minimal, under a more severe row, is named apart.
-  const negligible = w.affected.filter(
-    (h) => h.interaction.severity === 'minimal' && w.severity !== 'minimal',
-  )
+  const negligible = negligibleHits(w)
   const affecting = w.affected.filter((h) => !negligible.includes(h))
-  // Negligible Drugs are said to need no attention, so their reviews do not make the row New.
-  const isNew = affecting.some((h) => isNewSince(h.interaction.reviewed_at, previousVisit))
+  const isNew = isNewWarning(w, previousVisit)
   const drugChip = (h: FoodWarning['affected'][number], i: number) => (
     <Fragment key={`${h.drug.id}:${h.interaction.id}`}>
       {i > 0 && ', '}
