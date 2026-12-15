@@ -189,15 +189,16 @@ test('a search with no match suggests a next step and says absence is not safety
   await expect(page.getByText("doesn't mean a combination is safe")).toBeVisible()
 })
 
-// Screen-space box of the nodes currently in focus, and the canvas area the panel leaves free.
+// Screen-space box of the nodes currently in focus, and the canvas area the bar and panel leave free.
 async function framing(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
     const host = document.querySelector('.graph-host')!.getBoundingClientRect()
     const panel = document.querySelector('.panel')?.getBoundingClientRect()
     const wide = !panel || panel.width < host.width * 0.9
+    const bar = document.querySelector('.explore__bar')!.getBoundingClientRect()
     const free = {
       left: host.left,
-      top: host.top,
+      top: panel ? Math.max(host.top, bar.bottom) : host.top,
       right: panel && wide ? panel.left : host.right,
       bottom: panel && !wide ? panel.top : host.bottom,
     }

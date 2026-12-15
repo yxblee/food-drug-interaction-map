@@ -177,11 +177,11 @@ describe('fitTransform', () => {
   })
 
   it('has nothing to frame without points', () => {
-    expect(fitTransform([], size, { right: 0, bottom: 0 })).toBeNull()
+    expect(fitTransform([], size, { right: 0, bottom: 0, top: 0 })).toBeNull()
   })
 
   it('centres the points and fills the viewport minus padding', () => {
-    const t = fitTransform(pts, size, { right: 0, bottom: 0 }, 50)!
+    const t = fitTransform(pts, size, { right: 0, bottom: 0, top: 0 }, 50)!
     const [a, b] = [project(t, pts[0]!), project(t, pts[1]!)]
     expect(a.x).toBeCloseTo(-450)
     expect(b.x).toBeCloseTo(450)
@@ -189,25 +189,30 @@ describe('fitTransform', () => {
   })
 
   it('keeps the points inside the space left of a right inset', () => {
-    const t = fitTransform(pts, size, { right: 400, bottom: 0 }, 50)!
+    const t = fitTransform(pts, size, { right: 400, bottom: 0, top: 0 }, 50)!
     const [a, b] = [project(t, pts[0]!), project(t, pts[1]!)]
     expect(a.x).toBeGreaterThanOrEqual(-500 + 50)
     expect(b.x).toBeLessThanOrEqual(500 - 400 - 50 + 0.001)
   })
 
   it('keeps the points above a bottom inset', () => {
-    const t = fitTransform(pts, size, { right: 0, bottom: 300 }, 50)!
+    const t = fitTransform(pts, size, { right: 0, bottom: 300, top: 0 }, 50)!
     expect(project(t, pts[1]!).y).toBeLessThanOrEqual(300 - 300 - 30 + 0.001)
   })
 
+  it('keeps the points below a top inset', () => {
+    const t = fitTransform(pts, size, { right: 0, bottom: 0, top: 300 }, 50)!
+    expect(project(t, pts[0]!).y).toBeGreaterThanOrEqual(-300 + 300 + 30 - 0.001)
+  })
+
   it('does not zoom a single node past the maximum', () => {
-    expect(fitTransform([{ x: 5, y: 5 }], size, { right: 0, bottom: 0 })!.k).toBe(2.5)
+    expect(fitTransform([{ x: 5, y: 5 }], size, { right: 0, bottom: 0, top: 0 })!.k).toBe(2.5)
   })
 })
 
 describe('fitCamera', () => {
   const size = { width: 1000, height: 1000 }
-  const none = { right: 0, bottom: 0 }
+  const none = { right: 0, bottom: 0, top: 0 }
   const line = [
     { x: -100, y: 0, z: 0 },
     { x: 100, y: 0, z: 0 },
@@ -231,8 +236,15 @@ describe('fitCamera', () => {
   })
   it('slides the look-at point right and down when a panel covers the right or bottom', () => {
     expect(fitCamera(line, 90, size, none, 0).target.x).toBe(0)
-    expect(fitCamera(line, 90, size, { right: 400, bottom: 0 }, 0).target.x).toBeGreaterThan(0)
-    expect(fitCamera(line, 90, size, { right: 0, bottom: 300 }, 0).target.y).toBeLessThan(0)
+    expect(
+      fitCamera(line, 90, size, { right: 400, bottom: 0, top: 0 }, 0).target.x,
+    ).toBeGreaterThan(0)
+    expect(fitCamera(line, 90, size, { right: 0, bottom: 300, top: 0 }, 0).target.y).toBeLessThan(0)
+  })
+  it('slides the look-at point up when a bar covers the top', () => {
+    expect(
+      fitCamera(line, 90, size, { right: 0, bottom: 0, top: 300 }, 0).target.y,
+    ).toBeGreaterThan(0)
   })
 })
 
