@@ -10,13 +10,16 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 /**
  * Tabs `steps` times; returns what is wrong with each focused control (empty when all is well).
- * Fails if fewer than 10 controls took focus, so a page that lost its controls cannot pass.
+ * Fails if fewer than 10 controls took focus, or fewer than 5 inside `scope`, so a page that lost
+ * its controls cannot pass.
  */
-async function tabAudit(page: Page, steps: number) {
+async function tabAudit(page: Page, steps: number, scope?: string) {
   const problems: string[] = []
   let none = 0
+  let inScope = 0
   for (let i = 0; i < steps; i++) {
     await page.keyboard.press('Tab')
+    if (scope && (await page.locator(`${scope} :focus`).count())) inScope++
     const bad = await page.evaluate(() => {
       const el = document.activeElement
       if (!el || el === document.body) return 'none'
@@ -53,6 +56,7 @@ async function tabAudit(page: Page, steps: number) {
     else if (bad) problems.push(bad)
   }
   if (steps - none < 10) problems.push(`only ${steps - none} controls took focus`)
+  if (scope && inScope < 5) problems.push(`only ${inScope} focus stops inside ${scope}`)
   return problems
 }
 
@@ -90,5 +94,5 @@ test('Explore panel: every tabbed control is fully visible', async ({ page }) =>
   const panel = page.locator('aside.panel')
   await expect(panel.locator('.panel__title')).not.toHaveText('…')
   await panel.evaluate((el) => el.querySelectorAll('details').forEach((d) => (d.open = true)))
-  expect(await tabAudit(page, 60)).toEqual([])
+  expect(await tabAudit(page, 60, 'aside.panel')).toEqual([])
 })
