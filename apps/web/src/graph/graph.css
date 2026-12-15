@@ -115,7 +115,7 @@
   display: inline;
 }
 .graph2d .label {
-  font: calc(11px / var(--k, 1)) var(--font-mono);
+  font: calc(0.6875rem / var(--k, 1)) var(--font-mono);
   letter-spacing: 0.1em;
   fill: var(--muted);
   /* A paper halo, so a link or shape never shows through behind the letters. */
@@ -168,8 +168,8 @@
 .graph-zoom button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 1px solid var(--btn-border);
   border-radius: 999px;
@@ -228,7 +228,7 @@
 }
 .graph-status__loading {
   margin: 0;
-  font: 600 13px/1.4 var(--font-mono);
+  font: 600 0.8125rem/1.4 var(--font-mono);
   color: var(--muted);
 }
 .graph-status__notice {

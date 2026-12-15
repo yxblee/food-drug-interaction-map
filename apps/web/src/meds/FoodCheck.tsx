@@ -4,6 +4,7 @@ import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
 import { checkFood, pairingsForFood, type DrugPairings } from './checkMeds.ts'
+import { DEFAULT_STATE, encode } from '../urlState.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
 import { WarningRow } from './WarningRow.tsx'
 
@@ -14,12 +15,14 @@ export function FoodCheck({
   meds,
   notChecked,
   helps,
+  onOpenFood,
 }: {
   graph: GraphPayload
   ix: Index
   meds: string[]
   notChecked: string[]
   helps: DrugPairings[]
+  onOpenFood: (id: string) => void
 }) {
   const [query, setQuery] = useState('')
   // The Food being answered, with the name the person typed (an Alias such as "wine").
@@ -76,7 +79,16 @@ export function FoodCheck({
               ) : (
                 <>
                   Add your medications first, then we can check{' '}
-                  <FoodName food={food} matched={picked.matched} /> against them.
+                  <FoodName food={food} matched={picked.matched} /> against them.{' '}
+                  <a
+                    href={`?${encode({ ...DEFAULT_STATE, node: nodeKey('food', food.id) })}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      onOpenFood(food.id)
+                    }}
+                  >
+                    See what {food.name} affects in Explore
+                  </a>
                 </>
               )
             ) : warnings.length === 0 ? (

@@ -35,6 +35,7 @@ export interface MyMedsTabProps {
   setNotChecked: (update: (m: string[]) => string[]) => void
   onSeeOnMap: () => void
   onOpenDrug: (id: string) => void
+  onOpenFood: (id: string) => void
 }
 
 export function MyMedsTab({
@@ -49,6 +50,7 @@ export function MyMedsTab({
   setNotChecked,
   onSeeOnMap,
   onOpenDrug,
+  onOpenFood,
 }: MyMedsTabProps) {
   const ix = useMemo(() => buildIndex(graph.nodes, graph.interactions, graph.pairings), [graph])
   const [query, setQuery] = useState('')
@@ -532,7 +534,14 @@ export function MyMedsTab({
         </section>
 
         {/* After the results in the DOM and on screen at every width, so Tab follows what is seen. */}
-        <FoodCheck graph={graph} ix={ix} meds={meds} notChecked={notChecked} helps={helps} />
+        <FoodCheck
+          graph={graph}
+          ix={ix}
+          meds={meds}
+          notChecked={notChecked}
+          helps={helps}
+          onOpenFood={onOpenFood}
+        />
       </div>
     </div>
   )
