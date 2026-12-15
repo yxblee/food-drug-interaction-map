@@ -6,6 +6,7 @@ import {
   filterRenderGraph,
   fitCamera,
   fitTransform,
+  NO_INSET,
   nodeRadius,
   toRenderGraph,
 } from './renderGraph.ts'
@@ -177,11 +178,11 @@ describe('fitTransform', () => {
   })
 
   it('has nothing to frame without points', () => {
-    expect(fitTransform([], size, { right: 0, bottom: 0, top: 0 })).toBeNull()
+    expect(fitTransform([], size, NO_INSET)).toBeNull()
   })
 
   it('centres the points and fills the viewport minus padding', () => {
-    const t = fitTransform(pts, size, { right: 0, bottom: 0, top: 0 }, 50)!
+    const t = fitTransform(pts, size, NO_INSET, 50)!
     const [a, b] = [project(t, pts[0]!), project(t, pts[1]!)]
     expect(a.x).toBeCloseTo(-450)
     expect(b.x).toBeCloseTo(450)
@@ -206,13 +207,13 @@ describe('fitTransform', () => {
   })
 
   it('does not zoom a single node past the maximum', () => {
-    expect(fitTransform([{ x: 5, y: 5 }], size, { right: 0, bottom: 0, top: 0 })!.k).toBe(2.5)
+    expect(fitTransform([{ x: 5, y: 5 }], size, NO_INSET)!.k).toBe(2.5)
   })
 })
 
 describe('fitCamera', () => {
   const size = { width: 1000, height: 1000 }
-  const none = { right: 0, bottom: 0, top: 0 }
+  const none = NO_INSET
   const line = [
     { x: -100, y: 0, z: 0 },
     { x: 100, y: 0, z: 0 },
