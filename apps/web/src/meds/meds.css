@@ -233,6 +233,8 @@
   list-style: none;
   /* Keeps the 44px target but takes 24px of row height, so the first Avoid lead stays on screen. */
   margin-block: -10px;
+  /* Paints above the status line the pull-in overlaps, so the focus ring is never covered (#369). */
+  position: relative;
 }
 .severity-key summary::-webkit-details-marker {
   display: none;
