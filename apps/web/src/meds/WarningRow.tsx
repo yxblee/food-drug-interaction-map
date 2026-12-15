@@ -14,6 +14,7 @@ export function WarningRow({
   collapsible,
   choice,
   onChoice,
+  isNew,
 }: {
   warning: FoodWarning
   /** Helpful pairings for the Medication list, to say when this Food helps another listed Drug. */
@@ -24,6 +25,8 @@ export function WarningRow({
   /** The person's open/close choice, held by the caller so it survives a move between Severity groups. */
   choice?: boolean
   onChoice?: (open: boolean) => void
+  /** An Interaction behind this warning was reviewed after the person's previous visit. */
+  isNew?: boolean
 }) {
   const [detail, setDetail] = useState<NodeDetail | null>(null)
   const [failed, setFailed] = useState(false)
@@ -77,6 +80,12 @@ export function WarningRow({
       <h4 className="warning__name">
         <strong>{w.food.name}</strong>
       </h4>
+      {isNew && (
+        <>
+          {' '}
+          <span className="warning__new">New</span>
+        </>
+      )}
       {w.food.group && <span className="mono-label"> {groupTerm('food')}</span>}:{' '}
       <span className="warning__drugs">
         {affecting.length > 0 && (
