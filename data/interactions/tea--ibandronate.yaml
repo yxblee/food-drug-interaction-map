@@ -1,0 +1,20 @@
+id: "tea--ibandronate"
+food: "tea"
+drug: "ibandronate"
+mechanisms: ["reduced-absorption"]
+severity: "avoid"
+effect: "decreases"
+summary: "Tea taken with ibandronate can lower how much of the pill is absorbed."
+advice: "Swallow ibandronate with plain water only, and wait the time on your label before tea or any other drink."
+details: "The ibandronate label says plain water is the only drink to take with the tablets, and its patient information says not to take them with mineral water, coffee, tea, soda or juice. The label says absorption is impaired by food or beverages other than plain water. The MedlinePlus ibandronate page says never to take it with tea, coffee, juice, milk or mineral water."
+citations:
+  - type: "label"
+    title: "IBANDRONATE SODIUM TABLET [DR. REDDY'S LABORATORIES LIMITED]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f94d9c49-245a-8081-42c4-785113fce498"
+    setid: "f94d9c49-245a-8081-42c4-785113fce498"
+  - type: "guideline"
+    title: "Ibandronate: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a605035.html"
+status: "approved"
+reviewed_at: 2026-12-15
+source: "curated"

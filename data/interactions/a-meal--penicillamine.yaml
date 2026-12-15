@@ -1,0 +1,20 @@
+id: "a-meal--penicillamine"
+food: "a-meal"
+drug: "penicillamine"
+mechanisms: ["reduced-absorption"]
+severity: "caution"
+effect: "decreases"
+summary: "Food lowers how much penicillamine is absorbed, so it is taken on an empty stomach."
+advice: "Take it on an empty stomach, at least 1 hour before meals or 2 hours after, as your label says. Ask your pharmacist how this fits your day."
+details: "The Cuprimine label says it should be given on an empty stomach, at least 1 hour before meals or 2 hours after meals, and at least 1 hour apart from any other drug, food or milk, and that food, antacids and iron reduce absorption of the drug. The MedlinePlus penicillamine page gives the same timing."
+citations:
+  - type: "label"
+    title: "CUPRIMINE (PENICILLAMINE) CAPSULE [BAUSCH HEALTH US, LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80e736d3-2017-4d68-94b4-38255c3c59c6"
+    setid: "80e736d3-2017-4d68-94b4-38255c3c59c6"
+  - type: "guideline"
+    title: "Penicillamine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a618021.html"
+status: "approved"
+reviewed_at: 2026-12-15
+source: "curated"

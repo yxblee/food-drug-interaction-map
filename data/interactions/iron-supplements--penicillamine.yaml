@@ -1,0 +1,20 @@
+id: "iron-supplements--penicillamine"
+food: "iron-supplements"
+drug: "penicillamine"
+mechanisms: ["chelation"]
+severity: "caution"
+effect: "decreases"
+summary: "Iron can lower how well penicillamine is absorbed and works."
+advice: "Keep iron supplements about 2 hours away from penicillamine, as your label and pharmacist advise."
+details: "The Cuprimine label says food, antacids and iron reduce absorption of the drug, and that 2 hours should pass between penicillamine and oral iron, which has been shown to reduce its effects. The MedlinePlus penicillamine page gives the same 2-hour gap."
+citations:
+  - type: "label"
+    title: "CUPRIMINE (PENICILLAMINE) CAPSULE [BAUSCH HEALTH US, LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80e736d3-2017-4d68-94b4-38255c3c59c6"
+    setid: "80e736d3-2017-4d68-94b4-38255c3c59c6"
+  - type: "guideline"
+    title: "Penicillamine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a618021.html"
+status: "approved"
+reviewed_at: 2026-12-15
+source: "curated"
