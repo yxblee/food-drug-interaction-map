@@ -63,6 +63,8 @@
   min-height: 44px;
   line-height: 44px;
   margin-block: -8px;
+  /* Paints above the meta line the pull-in overlaps, so the focus ring is never covered (#369). */
+  position: relative;
   color: inherit;
   text-underline-offset: 3px;
 }
