@@ -15,5 +15,6 @@ citations:
   - type: "guideline"
     title: "Penicillamine: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a618021.html"
-status: "pending"
+status: "approved"
+reviewed_at: 2026-12-15
 source: "curated"

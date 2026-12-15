@@ -15,5 +15,6 @@ citations:
   - type: "guideline"
     title: "Ibandronate: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a605035.html"
-status: "pending"
+status: "approved"
+reviewed_at: 2026-12-15
 source: "curated"
