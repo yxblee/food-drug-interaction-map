@@ -4,6 +4,7 @@ import { groupTerm } from '@fdi/schema/domain'
 import { fetchNode } from '../api.ts'
 import { InteractionRow } from '../explore/InteractionRow.tsx'
 import { SeverityBadge } from '../explore/SeverityBadge.tsx'
+import { isNewSince } from './medsStorage.ts'
 import { helpedBy, namesOnlyDrug, type DrugPairings, type FoodWarning } from './checkMeds.ts'
 
 /** One Food warning. `showSeverity` prints its badge where no Severity group heading sits above it. */
@@ -14,7 +15,7 @@ export function WarningRow({
   collapsible,
   choice,
   onChoice,
-  isNew,
+  previousVisit = null,
 }: {
   warning: FoodWarning
   /** Helpful pairings for the Medication list, to say when this Food helps another listed Drug. */
@@ -25,8 +26,8 @@ export function WarningRow({
   /** The person's open/close choice, held by the caller so it survives a move between Severity groups. */
   choice?: boolean
   onChoice?: (open: boolean) => void
-  /** An Interaction behind this warning was reviewed after the person's previous visit. */
-  isNew?: boolean
+  /** Marks the row New when an Interaction behind its warning was reviewed after this ISO date. */
+  previousVisit?: string | null
 }) {
   const [detail, setDetail] = useState<NodeDetail | null>(null)
   const [failed, setFailed] = useState(false)
@@ -41,6 +42,8 @@ export function WarningRow({
     (h) => h.interaction.severity === 'minimal' && w.severity !== 'minimal',
   )
   const affecting = w.affected.filter((h) => !negligible.includes(h))
+  // Negligible Drugs are said to need no attention, so their reviews do not make the row New.
+  const isNew = affecting.some((h) => isNewSince(h.interaction.reviewed_at, previousVisit))
   const drugChip = (h: FoodWarning['affected'][number], i: number) => (
     <Fragment key={`${h.drug.id}:${h.interaction.id}`}>
       {i > 0 && ', '}

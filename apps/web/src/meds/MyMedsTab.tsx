@@ -18,7 +18,7 @@ import {
   notCheckedLine,
 } from './foodWarningsToText.ts'
 import { FoodCheck } from './FoodCheck.tsx'
-import { isNewSince, recordVisit } from './medsStorage.ts'
+import { recordVisit } from './medsStorage.ts'
 import { safeStorage } from '../storage.ts'
 import { encodeShare } from './shareLink.ts'
 import { WarningRow } from './WarningRow.tsx'
@@ -147,7 +147,7 @@ export function MyMedsTab({
             helps={shownHelps}
             collapsible={collapsed}
             showSeverity={collapsed}
-            isNew={w.affected.some((h) => isNewSince(h.interaction.reviewed_at, previousVisit))}
+            previousVisit={previousVisit}
             choice={chosen[w.food.id]}
             onChoice={(open) => setChosen((c) => ({ ...c, [w.food.id]: open }))}
           />
@@ -215,9 +215,7 @@ export function MyMedsTab({
     input.current?.focus()
   }
   const copyWarnings = () => {
-    const date = new Date().toLocaleDateString(undefined, {
-      dateStyle: 'long',
-    })
+    const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
     const text = foodWarningsToText(warnings, date, {
       covered,
       notChecked,

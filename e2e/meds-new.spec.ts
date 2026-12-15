@@ -48,6 +48,12 @@ test('a fresh profile sees no New', async ({ page }) => {
   await expect(newBadge(page)).toHaveCount(0)
 })
 
+test('Interactions reviewed before the previous visit are not marked', async ({ page }) => {
+  await seedVisit(page, { previous: '2999-01-01', last: '2999-01-01' })
+  await addMeds(page, MEDS)
+  await expect(newBadge(page)).toHaveCount(0)
+})
+
 test('the visit date stays in the browser: nothing is sent', async ({ page }) => {
   const sent: string[] = []
   page.on('request', (r) => {
