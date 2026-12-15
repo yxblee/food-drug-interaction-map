@@ -4,7 +4,14 @@ import { groupTerm } from '@fdi/schema/domain'
 import { fetchNode } from '../api.ts'
 import { InteractionRow } from '../explore/InteractionRow.tsx'
 import { SeverityBadge } from '../explore/SeverityBadge.tsx'
-import { helpedBy, namesOnlyDrug, type DrugPairings, type FoodWarning } from './checkMeds.ts'
+import {
+  helpedBy,
+  isNewWarning,
+  negligibleHits,
+  namesOnlyDrug,
+  type DrugPairings,
+  type FoodWarning,
+} from './checkMeds.ts'
 
 /** One Food warning. `showSeverity` prints its badge where no Severity group heading sits above it. */
 export function WarningRow({
@@ -14,6 +21,7 @@ export function WarningRow({
   collapsible,
   choice,
   onChoice,
+  previousVisit = null,
 }: {
   warning: FoodWarning
   /** Helpful pairings for the Medication list, to say when this Food helps another listed Drug. */
@@ -24,6 +32,8 @@ export function WarningRow({
   /** The person's open/close choice, held by the caller so it survives a move between Severity groups. */
   choice?: boolean
   onChoice?: (open: boolean) => void
+  /** Marks the row New when an Interaction behind its warning was reviewed after this ISO date. */
+  previousVisit?: string | null
 }) {
   const [detail, setDetail] = useState<NodeDetail | null>(null)
   const [failed, setFailed] = useState(false)
@@ -34,10 +44,9 @@ export function WarningRow({
   const setChosen = onChoice ?? setLocal
   const affectedIds = new Set(w.affected.map((h) => h.interaction.id))
   // A Drug whose own Severity is minimal, under a more severe row, is named apart.
-  const negligible = w.affected.filter(
-    (h) => h.interaction.severity === 'minimal' && w.severity !== 'minimal',
-  )
+  const negligible = negligibleHits(w)
   const affecting = w.affected.filter((h) => !negligible.includes(h))
+  const isNew = isNewWarning(w, previousVisit)
   const drugChip = (h: FoodWarning['affected'][number], i: number) => (
     <Fragment key={`${h.drug.id}:${h.interaction.id}`}>
       {i > 0 && ', '}
@@ -77,6 +86,12 @@ export function WarningRow({
       <h4 className="warning__name">
         <strong>{w.food.name}</strong>
       </h4>
+      {isNew && (
+        <>
+          {' '}
+          <span className="warning__new">New</span>
+        </>
+      )}
       {w.food.group && <span className="mono-label"> {groupTerm('food')}</span>}:{' '}
       <span className="warning__drugs">
         {affecting.length > 0 && (

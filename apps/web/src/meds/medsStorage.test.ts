@@ -3,6 +3,9 @@ import {
   BRANDS_KEY,
   MEDS_KEY,
   NOT_CHECKED_KEY,
+  VISIT_KEY,
+  isNewSince,
+  recordVisit,
   loadBrands,
   loadMeds,
   loadNotChecked,
@@ -73,5 +76,44 @@ describe('medsStorage', () => {
     expect(loadBrands(fake({ [BRANDS_KEY]: '{not json' }))).toEqual({})
     expect(loadBrands(fake({ [BRANDS_KEY]: '["a"]' }))).toEqual({})
     expect(loadBrands(fake({ [BRANDS_KEY]: '{"a":"X","b":1,"c":" "}' }))).toEqual({ a: 'X' })
+  })
+})
+
+describe('New since the last visit', () => {
+  it('marks nothing on a first visit', () => {
+    expect(isNewSince('2026-12-01', null)).toBe(false)
+  })
+  it('marks an Interaction reviewed after the previous visit, not before or on the same day', () => {
+    expect(isNewSince('2026-12-10', '2026-12-05')).toBe(true)
+    expect(isNewSince('2026-12-01', '2026-12-05')).toBe(false)
+    expect(isNewSince('2026-12-05', '2026-12-05')).toBe(false)
+  })
+  it('marks nothing when the Interaction has no review date', () => {
+    expect(isNewSince(undefined, '2026-12-05')).toBe(false)
+  })
+
+  it('a first visit has no previous visit, and is remembered', () => {
+    const s = fake()
+    expect(recordVisit(s, '2026-12-15')).toBeNull()
+    expect(s.m.get(VISIT_KEY)).toBe('{"previous":null,"last":"2026-12-15"}')
+  })
+  it('a reload on the same day keeps the marks; a later day moves them on', () => {
+    const s = fake({
+      [VISIT_KEY]: '{"previous":"2026-12-01","last":"2026-12-10"}',
+    })
+    expect(recordVisit(s, '2026-12-10')).toBe('2026-12-01')
+    expect(recordVisit(s, '2026-12-10')).toBe('2026-12-01')
+    expect(recordVisit(s, '2026-12-15')).toBe('2026-12-10')
+    expect(recordVisit(s, '2026-12-15')).toBe('2026-12-10')
+  })
+  it('treats corrupt data as a first visit and never throws when storage fails', () => {
+    expect(recordVisit(fake({ [VISIT_KEY]: '{nope' }), '2026-12-15')).toBeNull()
+    const broken = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('full')
+      },
+    }
+    expect(recordVisit(broken, '2026-12-15')).toBeNull()
   })
 })
