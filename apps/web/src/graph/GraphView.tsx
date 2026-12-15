@@ -17,15 +17,19 @@ interface Props {
   onSelect: (key: string | null) => void
 }
 
-// The side panel overlays the map: full-width on phones (covers the bottom), else a right column.
+// The controls bar overlays the top of the map (tall on phones, where its pills wrap), and the side
+// panel overlays the bottom (full-width on phones) or the right: a node framed under either has
+// its focus ring hidden (WCAG 2.4.11).
 function insetOf(host: HTMLElement): Inset {
-  const panel = host.parentElement?.querySelector('.panel')
-  if (!panel) return NO_INSET
   const h = host.getBoundingClientRect()
+  const bar = host.parentElement?.querySelector('.explore__bar')
+  const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom - h.top) : 0
+  const panel = host.parentElement?.querySelector('.panel')
+  if (!panel) return { ...NO_INSET, top }
   const p = panel.getBoundingClientRect()
   return p.width >= h.width * 0.9
-    ? { right: 0, bottom: Math.max(0, h.bottom - p.top) }
-    : { right: Math.max(0, h.right - p.left), bottom: 0 }
+    ? { right: 0, bottom: Math.max(0, h.bottom - p.top), top }
+    : { right: Math.max(0, h.right - p.left), bottom: 0, top }
 }
 
 // Zoom controls sit in the corner of the space the panel leaves.
@@ -107,10 +111,12 @@ export function GraphView(props: Props) {
     applied.current = props.graph
   }, [props.graph])
 
-  // Frame the selection in the space the panel leaves, and again as the panel resizes.
+  // Frame the selection in the space the bar and panel leave, and again as either resizes. With no
+  // panel nothing is framed but the whole graph, which keeps the full view.
   useEffect(() => {
     const el = host.current!
     const panel = props.panelOpen ? el.parentElement?.querySelector('.panel') : null
+    const bar = el.parentElement?.querySelector('.explore__bar')
     if (!panel) return
     const zoomEl = controls.current
     const ro = new ResizeObserver(() => {
@@ -120,6 +126,7 @@ export function GraphView(props: Props) {
       placeControls(zoomEl, inset.current)
     })
     ro.observe(panel)
+    if (bar) ro.observe(bar)
     return () => {
       ro.disconnect()
       inset.current = NO_INSET

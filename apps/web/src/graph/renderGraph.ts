@@ -140,18 +140,22 @@ export function computeFocus(
   return focus
 }
 
-/** Screen space covered by the side panel: framing happens in what is left. */
+/** Screen space covered by the side panel and the controls bar: framing happens in what is left. */
 export interface Inset {
   right: number
   bottom: number
+  top: number
 }
-export const NO_INSET: Inset = { right: 0, bottom: 0 }
+export const NO_INSET: Inset = { right: 0, bottom: 0, top: 0 }
 const FIT_PADDING = 56
 const MAX_FIT_SCALE = 2.5
 
 // A phone panel can leave only a thin strip; padding must not eat it.
 const fitPadding = (size: { width: number; height: number }, inset: Inset, padding: number) =>
-  Math.min(padding, 0.1 * Math.min(size.width - inset.right, size.height - inset.bottom))
+  Math.min(
+    padding,
+    0.1 * Math.min(size.width - inset.right, size.height - inset.bottom - inset.top),
+  )
 
 /**
  * 2D: the zoom transform (origin at the viewport centre) that frames `points` in the
@@ -169,12 +173,12 @@ export function fitTransform(
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
   const pad = fitPadding(size, inset, padding)
   const availW = Math.max(1, size.width - inset.right - 2 * pad)
-  const availH = Math.max(1, size.height - inset.bottom - 2 * pad)
+  const availH = Math.max(1, size.height - inset.bottom - inset.top - 2 * pad)
   const k = Math.min(MAX_FIT_SCALE, availW / Math.max(x1 - x0, 1), availH / Math.max(y1 - y0, 1))
   return {
     k,
     x: -inset.right / 2 - (k * (x0 + x1)) / 2,
-    y: -inset.bottom / 2 - (k * (y0 + y1)) / 2,
+    y: (inset.top - inset.bottom) / 2 - (k * (y0 + y1)) / 2,
   }
 }
 
@@ -193,7 +197,7 @@ export function fitCamera(
   const t = Math.tan((fovDeg * Math.PI) / 360)
   const pad = fitPadding(size, inset, padding)
   const availW = Math.max(1, size.width - inset.right - 2 * pad)
-  const availH = Math.max(1, size.height - inset.bottom - 2 * pad)
+  const availH = Math.max(1, size.height - inset.bottom - inset.top - 2 * pad)
   const mid = (f: (p: { x: number; y: number; z: number }) => number) => {
     const v = points.map(f)
     return (Math.min(...v) + Math.max(...v)) / 2
@@ -215,7 +219,11 @@ export function fitCamera(
   const perPx = (2 * distance * t) / size.height // world units per pixel at the look-at depth
   return {
     distance,
-    target: { x: cx + (inset.right / 2) * perPx, y: cy - (inset.bottom / 2) * perPx, z: cz },
+    target: {
+      x: cx + (inset.right / 2) * perPx,
+      y: cy - ((inset.bottom - inset.top) / 2) * perPx,
+      z: cz,
+    },
     depth: Math.max(...points.map((p) => Math.abs(p.z - cz))),
   }
 }

@@ -48,25 +48,33 @@ async function ring(page: Page) {
     ctx.drawImage(img, 0, 0)
     const scale = img.width / innerWidth
 
+    const SAMPLES = 90
     const node = document.querySelector('svg.graph2d g.node.is-active')
-    if (!node) return { drawn: 0, crossed: 0, hidden: 0 }
+    if (!node) return { samples: SAMPLES, drawn: 0, crossed: 0, hidden: 0 }
     const shape = node.querySelector<SVGPathElement>('.shape')!
     const matrix = shape.getScreenCTM()!
     const name = node.getAttribute('aria-label')!.split(': ')[1].toUpperCase()
     let drawn = 0
     let crossed = 0
     let hidden = 0
-    for (let i = 0; i < 90; i++) {
-      const p = shape.getPointAtLength((shape.getTotalLength() * i) / 90).matrixTransform(matrix)
+    for (let i = 0; i < SAMPLES; i++) {
+      const p = shape
+        .getPointAtLength((shape.getTotalLength() * i) / SAMPLES)
+        .matrixTransform(matrix)
       const stack = document.elementsFromPoint(p.x, p.y)
       // Off screen, or under a panel or control laid over the map.
       if (!stack[0]?.closest('svg.graph2d')) continue
       drawn++
       if (stack.some((e) => e.matches('text.label') && e.textContent !== name)) crossed++
-      const at = rgb(Math.floor(p.x * scale), Math.floor(p.y * scale))
-      if (at.some((v, c) => Math.abs(v - ink[c]!) > 48)) hidden++
+      // A small node's thin ring is anti-aliased: the sample counts as painted if the pixel or a
+      // neighbour is in the ring's ink. Paint over the ring leaves none of it in reach.
+      const [px, py] = [Math.floor(p.x * scale), Math.floor(p.y * scale)]
+      const inked = [-1, 0, 1].some((dy) =>
+        [-1, 0, 1].some((dx) => rgb(px + dx, py + dy).every((v, c) => Math.abs(v - ink[c]!) <= 48)),
+      )
+      if (!inked) hidden++
     }
-    return { drawn, crossed, hidden }
+    return { samples: SAMPLES, drawn, crossed, hidden }
   }, png)
   await style.evaluate((s) => (s as Element).remove())
   return result
@@ -131,8 +139,9 @@ test('the focus ring survives a redraw', async ({ page }) => {
   await expect(graph(page)).toBeFocused()
   await expect(page.locator(`[id="${id}"]`)).toHaveClass(/is-active/)
   await page.waitForTimeout(800)
-  const { drawn, hidden } = await ring(page)
-  expect(drawn).toBeGreaterThan(0)
+  const { samples, drawn, hidden } = await ring(page)
+  // All of it over the map: none under the bar's controls, the panel or off screen.
+  expect(drawn).toBe(samples)
   expect(hidden).toBe(0)
 })
 
