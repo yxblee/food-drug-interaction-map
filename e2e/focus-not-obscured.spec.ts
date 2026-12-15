@@ -5,15 +5,21 @@ import { OVER_COLLAPSE_THRESHOLD } from './meds-lists.ts'
 // clipped by the viewport or hidden under a sticky/fixed bar. Runs on the mobile project only.
 
 test.skip(({ isMobile }) => !isMobile, 'phone layout only')
+// No smooth scrolling: the box is measured the moment focus lands.
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-/** Tabs `steps` times; returns what is wrong with each focused control (empty when all is well). */
+/**
+ * Tabs `steps` times; returns what is wrong with each focused control (empty when all is well).
+ * Fails if fewer than 10 controls took focus, so a page that lost its controls cannot pass.
+ */
 async function tabAudit(page: Page, steps: number) {
   const problems: string[] = []
+  let none = 0
   for (let i = 0; i < steps; i++) {
     await page.keyboard.press('Tab')
     const bad = await page.evaluate(() => {
       const el = document.activeElement
-      if (!el || el === document.body) return null
+      if (!el || el === document.body) return 'none'
       const name = `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}"`
       const vw = innerWidth
       const vh = innerHeight
@@ -43,8 +49,10 @@ async function tabAudit(page: Page, steps: number) {
       }
       return null
     })
-    if (bad) problems.push(bad)
+    if (bad === 'none') none++
+    else if (bad) problems.push(bad)
   }
+  if (steps - none < 10) problems.push(`only ${steps - none} controls took focus`)
   return problems
 }
 
@@ -82,6 +90,5 @@ test('Explore panel: every tabbed control is fully visible', async ({ page }) =>
   const panel = page.locator('aside.panel')
   await expect(panel.locator('.panel__title')).not.toHaveText('…')
   await panel.evaluate((el) => el.querySelectorAll('details').forEach((d) => (d.open = true)))
-  await panel.getByRole('button', { name: 'Close panel' }).focus()
   expect(await tabAudit(page, 60)).toEqual([])
 })
