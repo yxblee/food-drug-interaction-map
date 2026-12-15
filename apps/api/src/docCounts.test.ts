@@ -8,7 +8,7 @@ const approvedCount = readDataDir(join(root, 'data')).interactions.filter(
   (record) => (record.data as { status?: string }).status === 'approved',
 ).length
 
-// Matches "N Approved Interactions" with the hand-written / cited variants the docs use today.
+// Matches "N Approved Interactions" with the hand-written and cited variants the docs use today.
 const statedCounts = (file: string) =>
   [
     ...readFileSync(join(root, file), 'utf8').matchAll(
@@ -21,7 +21,7 @@ describe('Approved Interaction counts in docs', () => {
     expect(approvedCount).toBeGreaterThan(0)
   })
   it.each([
-    ['PRODUCT.md (Capabilities and Evidence on Hand)', 'PRODUCT.md'],
+    ['PRODUCT.md (Capabilities and Constraints; Evidence on Hand)', 'PRODUCT.md'],
     ['README.md (status and data lines)', 'README.md'],
   ])('%s states the Approved count', (_, file) => {
     const counts = statedCounts(file)
