@@ -352,6 +352,18 @@
   margin: 0;
   font: inherit;
 }
+/* "New" (reviewed since the last visit): the word and a square outline carry it, not colour, so
+   it survives forced colours (borders stay) and print. Square, to read apart from the round Severity badge. */
+.warning__new {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font: 700 0.6875rem/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  vertical-align: 0.1em;
+}
 
 /* At 320px the key wraps under the heading: keep its 44px target (pulled up 8px) off the heading. */
 @media (max-width: 22rem) {

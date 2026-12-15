@@ -9,6 +9,7 @@ import {
   mapKeysFor,
   medsWithNoFoods,
   namesOnlyDrug,
+  isNewWarning,
   pairingsFor,
 } from './checkMeds.ts'
 
@@ -295,5 +296,30 @@ describe('namesOnlyDrug', () => {
     const [grapefruit, alcohol] = checkMeds(ix, ['warfarin', 'simvastatin', 'atorvastatin'])
     expect(namesOnlyDrug(grapefruit)).toBe(false)
     expect(namesOnlyDrug(alcohol)).toBe(false)
+  })
+})
+
+describe('isNewWarning', () => {
+  const hit = (drug: string, severity: GraphInteraction['severity'], reviewed_at: string) => ({
+    drug: node('drug', drug),
+    interaction: { ...ia('grapefruit', drug, severity), reviewed_at },
+  })
+  const row = (severity: GraphInteraction['severity'], ...affected: ReturnType<typeof hit>[]) => ({
+    food: node('food', 'grapefruit'),
+    severity,
+    affected,
+  })
+  it('is New when a Drug that needs attention was reviewed after the previous visit', () => {
+    expect(isNewWarning(row('avoid', hit('a', 'avoid', '2026-12-10')), '2026-12-05')).toBe(true)
+  })
+  it('is not New when only a negligible Drug under a more severe row was reviewed since', () => {
+    const w = row('avoid', hit('a', 'avoid', '2026-12-01'), hit('b', 'minimal', '2026-12-10'))
+    expect(isNewWarning(w, '2026-12-05')).toBe(false)
+  })
+  it('counts a minimal Drug on a row that is itself minimal', () => {
+    expect(isNewWarning(row('minimal', hit('b', 'minimal', '2026-12-10')), '2026-12-05')).toBe(true)
+  })
+  it('marks nothing on a first visit', () => {
+    expect(isNewWarning(row('avoid', hit('a', 'avoid', '2026-12-10')), null)).toBe(false)
   })
 })

@@ -6,11 +6,24 @@ import {
   pairingsForDrug,
   type Index,
 } from '@fdi/schema/domain'
+import { isNewSince } from './medsStorage.ts'
 
 export interface FoodWarning {
   food: GraphNode
   severity: Severity
   affected: { drug: GraphNode; interaction: GraphInteraction; inheritedFrom?: string }[]
+}
+
+/** The Drugs a row says need no attention (own Severity minimal, under a more severe row), named apart. */
+export const negligibleHits = (w: FoodWarning) =>
+  w.affected.filter((h) => h.interaction.severity === 'minimal' && w.severity !== 'minimal')
+
+/** New when a Drug that needs attention had an Interaction reviewed after `previous`; negligible Drugs never mark a row. */
+export const isNewWarning = (w: FoodWarning, previous: string | null) => {
+  const negligible = negligibleHits(w)
+  return w.affected.some(
+    (h) => !negligible.includes(h) && isNewSince(h.interaction.reviewed_at, previous),
+  )
 }
 
 const rank = (s: Severity) => SEVERITY_RANK[s]
