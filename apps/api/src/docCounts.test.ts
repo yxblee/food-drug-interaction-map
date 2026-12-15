@@ -3,12 +3,12 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { readDataDir } from './db/build.ts'
 
-// Counts Approved Interactions in data/ and checks every "N Approved Interactions" statement in the docs.
 const root = join(import.meta.dirname, '../../..')
-const approved = readDataDir(join(root, 'data')).interactions.filter(
+const approvedCount = readDataDir(join(root, 'data')).interactions.filter(
   (f) => (f.data as { status?: string }).status === 'approved',
 ).length
 
+// Matches "148 Approved Interactions", "148 hand-written Approved Interactions" and "148 approved cited interactions" wording in PRODUCT.md and README.md.
 const statedCounts = (file: string) =>
   [
     ...readFileSync(join(root, file), 'utf8').matchAll(
@@ -18,16 +18,14 @@ const statedCounts = (file: string) =>
 
 describe('Approved Interaction counts in docs', () => {
   it('finds approved Interactions in data/', () => {
-    expect(approved).toBeGreaterThan(0)
+    expect(approvedCount).toBeGreaterThan(0)
   })
-  it('PRODUCT.md states the Dataset and Evidence counts', () => {
-    const counts = statedCounts('PRODUCT.md')
+  it.each([
+    ['PRODUCT.md (Dataset and Sources lines)', 'PRODUCT.md'],
+    ['README.md (status and data lines)', 'README.md'],
+  ])('%s states the Approved count', (_, file) => {
+    const counts = statedCounts(file)
     expect(counts).toHaveLength(2)
-    expect(counts).toEqual([approved, approved])
-  })
-  it('README.md states the count in its status and data lines', () => {
-    const counts = statedCounts('README.md')
-    expect(counts).toHaveLength(2)
-    expect(counts).toEqual([approved, approved])
+    expect(counts).toEqual([approvedCount, approvedCount])
   })
 })
