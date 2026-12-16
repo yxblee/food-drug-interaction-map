@@ -5,8 +5,8 @@ mechanisms: ["reduced-theophylline-clearance-unclear"]
 severity: "caution"
 effect: "increases"
 summary: "A single large amount of alcohol can slow how fast the body removes theophylline for up to a day."
-advice: "Avoid drinking a large amount of alcohol at once. Ask your doctor how much alcohol, if any, is right for you."
-details: "The theophylline label says: \"A single large dose of alcohol (3 mL/kg of whiskey) decreases theophylline clearance for up to 24 hours.\" Its table lists this as a 30% increase. MedlinePlus says to tell your doctor if you have a history of alcohol abuse; it does not describe this interaction."
+advice: "Talk to your doctor about drinking alcohol while you take theophylline, especially large amounts at once."
+details: "The theophylline label says: \"A single large dose of alcohol (3 mL/kg of whiskey) decreases theophylline clearance for up to 24 hours.\" Its table of significant interactions lists the effect as a 30% increase, meaning an average rise in theophylline blood levels. MedlinePlus says to tell your doctor if you have a history of alcohol abuse; it does not describe this interaction."
 citations:
   - type: "label"
     title: "THEOPHYLLINE TABLET, EXTENDED RELEASE [TEVA PHARMACEUTICALS, INC.]"
