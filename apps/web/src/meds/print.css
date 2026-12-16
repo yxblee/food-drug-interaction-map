@@ -142,7 +142,8 @@
   .pairing-meaning {
     break-after: avoid;
   }
-  /* .pairing-meaning takes its colour from var(--muted), which print pins to #000 above. */
+  /* .pairing-meaning takes its colour from var(--muted), which print pins to #000 above.
+     .sev-meaning keeps its explicit colour, as before this change. */
   .sev-meaning {
     color: #000;
   }
