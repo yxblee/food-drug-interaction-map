@@ -35,6 +35,19 @@ test('a Food warning row opens its Food in Explore from the keyboard', async ({ 
   await expectGrapefruitInExplore(page)
 })
 
+test('a modified click leaves the link to the browser, to open a new tab', async ({
+  page,
+  context,
+}) => {
+  await addMeds(page, ['simvastatin'])
+  const newTab = context.waitForEvent('page', { timeout: 5000 })
+  await grapefruitRow(page)
+    .getByRole('link', { name: NAME })
+    .click({ modifiers: ['ControlOrMeta'] })
+  await (await newTab).close()
+  await expect(page.getByRole('tab', { name: 'My meds' })).toHaveAttribute('aria-selected', 'true')
+})
+
 test('a row in a long list offers the link once opened', async ({ page }) => {
   await addMeds(page, OVER_COLLAPSE_THRESHOLD)
   const row = page.locator('section[aria-labelledby^="sev-"] li.warning').first()
@@ -63,6 +76,15 @@ test('the link is a 44px target, reflows at 320px and shows in forced colours', 
   const link = grapefruitRow(page).getByRole('link', { name: NAME })
   await expect(link).toBeVisible()
   await expect(link).toHaveCSS('text-decoration-line', 'underline')
+  // Drawn in the system link colour, so it reads against any forced background.
+  const linkText = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('span'))
+    probe.style.color = 'LinkText'
+    const { color } = getComputedStyle(probe)
+    probe.remove()
+    return color
+  })
+  await expect(link).toHaveCSS('color', linkText)
   const box = (await link.boundingBox())!
   expect(box.height).toBeGreaterThanOrEqual(44)
   expect(box.width).toBeGreaterThanOrEqual(44)

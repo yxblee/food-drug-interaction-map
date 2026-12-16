@@ -19,6 +19,8 @@ export function ExploreFoodLink({
       className={className}
       href={`?${encode({ ...DEFAULT_STATE, node: nodeKey('food', id) })}`}
       onClick={(e) => {
+        // A modified click is the browser's: it opens the href in a new tab or window.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         e.preventDefault()
         onOpenFood(id)
       }}
