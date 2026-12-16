@@ -145,11 +145,7 @@
   .pairing-meaning {
     break-after: avoid;
   }
-  /* .pairing-meaning takes its colour from var(--muted), which print pins to #000 above.
-     .sev-meaning keeps its explicit colour: it is outside the scope of the pairing-meaning cleanup. */
-  .sev-meaning {
-    color: #000;
-  }
+  /* .pairing-meaning and .sev-meaning take their colour from var(--muted), which print pins to #000 above. */
   .warning {
     break-inside: avoid;
     border-top: 0.5pt solid #000;
