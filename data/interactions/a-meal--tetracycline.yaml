@@ -1,0 +1,20 @@
+id: "a-meal--tetracycline"
+food: "a-meal"
+drug: "tetracycline"
+mechanisms: ["reduced-absorption"]
+severity: "caution"
+effect: "decreases"
+summary: "Food lowers how much tetracycline is absorbed, so it is taken on an empty stomach."
+advice: "Take it on an empty stomach, at least 1 hour before or 2 hours after meals, as MedlinePlus advises. Ask your pharmacist how this fits your day."
+details: "The tetracycline label says food and some dairy products also interfere with absorption. The MedlinePlus tetracycline page says to take it on an empty stomach, at least 1 hour before or 2 hours after meals or snacks."
+citations:
+  - type: "label"
+    title: "TETRACYCLINE HYDROCHLORIDE CAPSULE [AMNEAL PHARMACEUTICALS NY LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b504e612-5aef-47fa-8f7b-dfb754011b9f"
+    setid: "b504e612-5aef-47fa-8f7b-dfb754011b9f"
+  - type: "guideline"
+    title: "Tetracycline: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a682098.html"
+status: "approved"
+reviewed_at: 2026-12-15
+source: "curated"
