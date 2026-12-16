@@ -138,10 +138,13 @@
     margin: 14pt 0 2pt;
     font-size: 13pt;
   }
-  .sev-meaning,
-  .pairing-meaning {
+  /* .pairing-meaning takes its colour from var(--muted), which print pins to #000 above. */
+  .sev-meaning {
     break-after: avoid;
     color: #000;
+  }
+  .pairing-meaning {
+    break-after: avoid;
   }
   .warning {
     break-inside: avoid;
