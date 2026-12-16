@@ -6,7 +6,7 @@ severity: avoid
 effect: decreases
 summary: "Apple juice can lower how much fexofenadine your body absorbs, which may make the antihistamine less effective."
 advice: "Do not take fexofenadine with apple juice. Take it with water."
-details: "The Allegra label says not to take it with fruit juices and to take it with water. MedlinePlus names apple juice among those juices."
+details: "The Allegra label says not to take it with fruit juices and to take it with water. MedlinePlus names apple juice among those juices. In a study of 10 healthy people drinking 1.2 L of apple juice over 3 hours, fexofenadine levels were about 30–40% of those seen with water, probably because the juice blocks OATP uptake transporters in the gut."
 citations:
   - type: "label"
     title: "ALLEGRA ALLERGY (FEXOFENADINE HYDROCHLORIDE) TABLET, FILM COATED [CHATTEM, INC.]"
@@ -15,5 +15,9 @@ citations:
   - type: "guideline"
     title: "Fexofenadine: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a697035.html"
+  - type: "study"
+    title: "Fruit juices inhibit organic anion transporting polypeptide-mediated drug uptake to decrease the oral availability of fexofenadine."
+    url: "https://pubmed.ncbi.nlm.nih.gov/11823753/"
+    pmid: "11823753"
 status: pending
 source: curated
