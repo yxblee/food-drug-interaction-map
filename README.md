@@ -58,7 +58,7 @@ I take medications and manage them for a family member; "can I eat this with it?
 
 ### Data
 
-`data/` holds 97 drugs (including classes such as statins and MAOIs), 48 foods, 31 mechanisms and 149 approved interactions as YAML, plus 11 published Helpful pairings (a Food that helps a Drug, such as taking it with a meal) in `data/pairings/`, each checked against a label. Sources are DailyMed labels, NIH ODS/NCCIH fact sheets and PubMed reviews, linked but not copied (permission and terms in [docs/data-sources.md](docs/data-sources.md)). Brand names come from RxNorm through the NLM RxNav API (`node --run pipeline -- brands`). Each interaction file carries severity, a plain-language summary and advice, and its citations, so every result on screen traces to a file in `data/` and a source link.
+`data/` holds 97 drugs (including classes such as statins and MAOIs), 49 foods, 31 mechanisms and 149 approved interactions as YAML, plus 11 published Helpful pairings (a Food that helps a Drug, such as taking it with a meal) in `data/pairings/`, each checked against a label. Sources are DailyMed labels, NIH ODS/NCCIH fact sheets and PubMed reviews, linked but not copied (permission and terms in [docs/data-sources.md](docs/data-sources.md)). Brand names come from RxNorm through the NLM RxNav API (`node --run pipeline -- brands`). Each interaction file carries severity, a plain-language summary and advice, and its citations, so every result on screen traces to a file in `data/` and a source link.
 
 ### Run locally
 
