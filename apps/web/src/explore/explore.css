@@ -406,7 +406,7 @@
   min-width: 0;
   gap: clamp(3px, 1.4vw, 6px);
   padding: 6px clamp(5px, 2.2vw, 10px);
-  font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+  font-size: 0.8125rem;
 }
 .sev-filter__btn--avoid {
   --sev: var(--sev-avoid);

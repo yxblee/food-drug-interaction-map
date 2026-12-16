@@ -4,8 +4,8 @@ import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { SEVERITY_LABEL } from '../explore/SeverityBadge.tsx'
 import { checkFood, pairingsForFood, type DrugPairings } from './checkMeds.ts'
-import { DEFAULT_STATE, encode } from '../urlState.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
+import { ExploreFoodLink } from './ExploreFoodLink.tsx'
 import { WarningRow } from './WarningRow.tsx'
 
 /** "Can I have…?": one Food answered against the Medication list, on device. */
@@ -80,15 +80,9 @@ export function FoodCheck({
                 <>
                   Add your medications first, then we can check{' '}
                   <FoodName food={food} matched={picked.matched} /> against them.{' '}
-                  <a
-                    href={`?${encode({ ...DEFAULT_STATE, node: nodeKey('food', food.id) })}`}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      onOpenFood(food.id)
-                    }}
-                  >
+                  <ExploreFoodLink id={food.id} onOpenFood={onOpenFood}>
                     See what {food.name} affects in Explore
-                  </a>
+                  </ExploreFoodLink>
                 </>
               )
             ) : warnings.length === 0 ? (
@@ -129,7 +123,13 @@ export function FoodCheck({
       {warnings.length > 0 && (
         <ul className="meds__list">
           {warnings.map((w) => (
-            <WarningRow key={w.food.id} warning={w} helps={helps} showSeverity />
+            <WarningRow
+              key={w.food.id}
+              warning={w}
+              helps={helps}
+              showSeverity
+              onOpenFood={onOpenFood}
+            />
           ))}
         </ul>
       )}
