@@ -64,6 +64,9 @@
   .sr-only {
     display: none !important;
   }
+  .warning__explore {
+    display: none !important;
+  }
   .meds__printhead {
     display: block;
     margin-bottom: 12pt;

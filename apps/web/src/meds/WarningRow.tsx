@@ -12,6 +12,7 @@ import {
   type DrugPairings,
   type FoodWarning,
 } from './checkMeds.ts'
+import { ExploreFoodLink } from './ExploreFoodLink.tsx'
 
 /** One Food warning. `showSeverity` prints its badge where no Severity group heading sits above it. */
 export function WarningRow({
@@ -22,6 +23,7 @@ export function WarningRow({
   choice,
   onChoice,
   previousVisit = null,
+  onOpenFood,
 }: {
   warning: FoodWarning
   /** Helpful pairings for the Medication list, to say when this Food helps another listed Drug. */
@@ -34,6 +36,7 @@ export function WarningRow({
   onChoice?: (open: boolean) => void
   /** Marks the row New when an Interaction behind its warning was reviewed after this ISO date. */
   previousVisit?: string | null
+  onOpenFood: (id: string) => void
 }) {
   const [detail, setDetail] = useState<NodeDetail | null>(null)
   const [failed, setFailed] = useState(false)
@@ -132,6 +135,9 @@ export function WarningRow({
           with” for {helped.map((d) => d.name).join(', ')}.
         </p>
       )}
+      <ExploreFoodLink id={w.food.id} onOpenFood={onOpenFood} className="warning__explore">
+        Open {w.food.name} in Explore
+      </ExploreFoodLink>
     </>
   )
   return (
