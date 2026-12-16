@@ -232,7 +232,8 @@ for (const width of [320, 375]) {
     await setDefaultFontSize(page, BIG_PX)
     await page.goto(pill.url)
     await expect(page.locator(pill.selector)).toHaveCount(4)
-    const spills = await page.locator('.sev-filter__group').evaluate((row) => {
+    const group = page.locator('.sev-filter__group')
+    const spills = await group.evaluate((row) => {
       const box = row.getBoundingClientRect()
       return [...row.querySelectorAll('button')].flatMap((b) => {
         const r = b.getBoundingClientRect()
@@ -243,7 +244,7 @@ for (const width of [320, 375]) {
     })
     expect(spills).toEqual([])
     // The row itself stays on screen. (The header's Color toggle overflows 320px on its own.)
-    const row = (await page.locator('.sev-filter__group').boundingBox())!
+    const row = (await group.boundingBox())!
     expect(row.x + row.width).toBeLessThanOrEqual(width)
   })
 }

@@ -392,20 +392,20 @@
 }
 .sev-filter__group {
   display: flex;
-  /* One row at default text size: a wrapped second row would push the hint card onto the map
-     nodes. */
+  /* One row by default: a wrapped second row pushes the hint card further onto the map nodes. */
   flex-wrap: nowrap;
   max-width: 100%;
   gap: 4px;
 }
 /* A media query's em follows the browser's text size, so large text on a narrow window wraps the
-   pills instead of spilling them (#390). */
+   pills instead of spilling them (#390), accepting that the hint card moves down. At 16px this
+   only applies below 305px. */
 @media (max-width: 19em) {
   .sev-filter__group {
     flex-wrap: wrap;
   }
 }
-/* Padding and gap give way before the row would wrap, down to 360px with wider fonts. */
+/* Padding and gap give way so the one-row layout holds down to 360px with wider fonts. */
 .sev-filter__btn {
   display: inline-flex;
   align-items: center;
