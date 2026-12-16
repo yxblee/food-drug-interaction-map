@@ -81,6 +81,7 @@ test('Can I have…? with an empty list links to the Food in Explore', async ({ 
   const answer = check.getByRole('status')
   await expect(answer).toContainText('Add your medications first')
   const link = answer.getByRole('link', { name: 'See what Grapefruit affects in Explore' })
+  await expect(link).toHaveAttribute('href', '?node=food%3Agrapefruit')
   await link.focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/node=food(%3A|:)grapefruit/)
