@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page } from '@playwright/test'
 
 // WCAG 1.4.4 Resize text (#359): app text follows the browser's default text size and controls
 // grow with it. Desktop only: the phone project's clamp() sizes depend on the viewport width.
@@ -140,5 +140,85 @@ test('default size keeps today’s computed sizes', async ({ page }) => {
     ['.app__footer-full', '14px'],
   ] as const) {
     expect(await px(sel), sel).toBe(size)
+  }
+})
+
+/** Font size in px of the first match, on a fresh page with the given default text size. */
+async function sizeAt(
+  browser: Browser,
+  px: number,
+  {
+    url,
+    selector,
+    viewport = { width: 1280, height: 720 },
+    open,
+  }: {
+    url: string
+    selector: string
+    viewport?: { width: number; height: number }
+    open?: (page: Page) => Promise<void>
+  },
+) {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+  const page = await context.newPage()
+  await setDefaultFontSize(page, px)
+  // The 3D chunk is blocked so ?view=3d shows the graph status notice (#154).
+  await page.route(/render3d/, (route) => route.abort())
+  await page.goto(url)
+  await open?.(page)
+  const el = page.locator(selector).first()
+  await expect(el).toBeVisible()
+  const size = await el.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
+  await context.close()
+  return size
+}
+
+const restyled: {
+  name: string
+  url: string
+  selector: string
+  size: number
+  open?: (page: Page) => Promise<void>
+}[] = [
+  { name: 'Severity legend', url: './', selector: '.legend summary', size: 12 },
+  { name: 'jump links', url: './?node=drug:warfarin', selector: '.jump a', size: 13 },
+  {
+    name: 'Severity filter note',
+    url: './',
+    selector: '.sev-filter__note p',
+    size: 13,
+    // The note only shows while a Severity is off.
+    open: (page) => page.getByRole('button', { name: 'Minimal' }).click(),
+  },
+  { name: 'graph status', url: './?view=3d', selector: '.graph-status__notice p', size: 15 },
+]
+
+for (const { name, size, ...target } of restyled) {
+  test(`${name}: keeps its default size and doubles at 2×`, async ({ browser }) => {
+    expect(await sizeAt(browser, DEFAULT_PX, target)).toBe(size)
+    expect(await sizeAt(browser, BIG_PX, target)).toBe(size * 2)
+  })
+}
+
+const pill = { url: './', selector: '.sev-filter__btn' }
+
+// #379: the pills were clamp(0.75rem, 3.6vw, 0.875rem); mid-range, the vw term ignored text size.
+test('Severity filter pills double at 2× default size at a mid-range width', async ({
+  browser,
+}) => {
+  const target = { ...pill, viewport: { width: 375, height: 812 } }
+  const small = await sizeAt(browser, DEFAULT_PX, target)
+  expect(await sizeAt(browser, BIG_PX, target)).toBe(small * 2)
+})
+
+test('Severity filter pills stay within 1px of the previous default size', async ({ browser }) => {
+  // Previous values of clamp(0.75rem, 3.6vw, 0.875rem) at 16px.
+  for (const [width, before] of [
+    [320, 12],
+    [375, 13.5],
+    [1280, 14],
+  ] as const) {
+    const size = await sizeAt(browser, DEFAULT_PX, { ...pill, viewport: { width, height: 720 } })
+    expect(Math.abs(size - before), `${width}px`).toBeLessThanOrEqual(1)
   }
 })
