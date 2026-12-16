@@ -7,9 +7,9 @@ severity: avoid
 effect: decreases
 summary: Grapefruit juice can cut the amount of fexofenadine your body absorbs
   by roughly 30–45%, which may make the antihistamine less effective.
-advice: Avoid taking fexofenadine with grapefruit juice. Take it with plain
-  water. Orange and apple juice have a similar effect, so keep fruit juices away
-  from the dose, ideally by a few hours.
+advice: Do not take fexofenadine with grapefruit juice. Take it with water.
+  Orange and apple juice have the same effect, so do not take it with those
+  either.
 details: Fexofenadine is taken up in the intestine by OATP transporters, mainly
   OATP1A2. Compounds in grapefruit juice, such as naringin, block these
   transporters, so less drug reaches the blood. In human studies, grapefruit
@@ -42,4 +42,4 @@ citations:
     url: "https://medlineplus.gov/druginfo/meds/a697035.html"
 status: approved
 source: ddid
-reviewed_at: 2026-12-15
+reviewed_at: 2026-12-16
