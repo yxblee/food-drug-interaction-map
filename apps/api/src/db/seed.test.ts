@@ -15,9 +15,9 @@ describe('seed dataset', () => {
     const drugs = ds!.drugs.length
     // the curated seed; the curation pipeline only adds to it
     expect(drugs).toBeGreaterThanOrEqual(55)
-    expect(ds!.foods.length).toBe(48)
+    expect(ds!.foods.length).toBe(49)
     expect(ds!.mechanisms.length).toBeGreaterThanOrEqual(22)
-    expect(ds!.interactions.filter((i) => i.source === 'curated').length).toBe(91)
+    expect(ds!.interactions.filter((i) => i.source === 'curated').length).toBe(93)
   })
   it('keeps grapefruit relatives as a group, not citrus (ADR 0001)', () => {
     const rel = ds!.foods.filter((f) => f.parent === 'grapefruit-relatives').map((f) => f.id)
