@@ -144,6 +144,7 @@ export function MyMedsTab({
           <WarningRow
             key={w.food.id}
             warning={w}
+            onOpenFood={onOpenFood}
             helps={shownHelps}
             collapsible={collapsed}
             showSeverity={collapsed}

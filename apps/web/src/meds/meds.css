@@ -276,6 +276,11 @@
 .warning__lead {
   margin: 10px 0 0;
 }
+.warning__explore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .warning__note {
   margin: 4px 0 10px;
   color: var(--muted);
