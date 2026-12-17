@@ -6,7 +6,7 @@ severity: "caution"
 effect: "increases"
 summary: "Verapamil can raise alcohol levels in the blood and make the effects of alcohol last longer."
 advice: "Talk to your doctor about the safe use of alcohol while you take verapamil."
-details: "The verapamil label says: \"Alcohol: Verapamil may increase blood alcohol concentrations and prolong its effects.\" Here the medicine changes the effect of alcohol, not the other way round. MedlinePlus says to talk to your doctor about the safe use of alcoholic beverages, because verapamil may cause the effects of alcohol to be more severe and longer-lasting."
+details: "The verapamil label warns that the medicine may raise blood alcohol levels and make the effects of alcohol last longer. Here the medicine changes the effect of alcohol, not the other way round. MedlinePlus likewise warns that the effects of alcohol may be stronger and last longer, and suggests asking your doctor about drinking."
 citations:
   - type: "label"
     title: "VERAPAMIL HYDROCHLORIDE TABLET, FILM COATED [ACTAVIS PHARMA, INC.]"
