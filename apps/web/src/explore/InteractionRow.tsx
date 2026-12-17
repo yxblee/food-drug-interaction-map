@@ -14,6 +14,7 @@ import { ReportLink } from './ReportLink.tsx'
 import { reportUrl } from './reportUrl.ts'
 import { PillLabel } from '../PillLabel.tsx'
 import { DEFAULT_STATE, encode } from '../urlState.ts'
+import { formatReviewed } from '../about/facts.ts'
 
 interface Props {
   row: ResolvedInteraction<Interaction>
@@ -177,7 +178,11 @@ export function InteractionRow({
           </div>
         )}
         <Sources citations={i.citations} />
-        <p className="mono-label">Reviewed {i.reviewed_at}</p>
+        {i.reviewed_at && (
+          <p className="mono-label">
+            Reviewed on <time dateTime={i.reviewed_at}>{formatReviewed(i.reviewed_at)}</time>
+          </p>
+        )}
         {navigator.clipboard && (
           <p className="irow__copy">
             <button className="pill-button" onClick={copyLink}>

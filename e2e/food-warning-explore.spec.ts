@@ -1,21 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
-import { OVER_COLLAPSE_THRESHOLD } from './meds-lists.ts'
+import { OVER_COLLAPSE_THRESHOLD, addMeds } from './meds-lists.ts'
 
 waitForRouteHandlersAtTeardown()
 
-async function addMeds(page: Page, meds: string[]) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
-}
-
 // Simvastatin's grapefruit warning is recorded against the Food group.
 const FOOD = 'Grapefruit and relatives'
-const NAME = `Open ${FOOD} in Explore`
+const exploreLinkName = (food: string) => `Open ${food} in Explore`
+const NAME = exploreLinkName(FOOD)
 const grapefruitRow = (page: Page) =>
   page.locator('section[aria-labelledby^="sev-"] li.warning', {
     has: page.getByRole('heading', { name: FOOD, exact: true }),
@@ -54,7 +46,7 @@ test('a row in a long list offers the link once opened', async ({ page }) => {
   await expect(row.locator('> details')).not.toHaveAttribute('open')
   await row.locator('> details > summary').click()
   const food = (await row.getByRole('heading').textContent())!
-  await row.getByRole('link', { name: `Open ${food} in Explore` }).click()
+  await row.getByRole('link', { name: exploreLinkName(food) }).click()
   await expect(page.getByRole('heading', { name: food, level: 2 })).toBeVisible()
 })
 

@@ -222,3 +222,29 @@ test('Severity filter pills stay within 1px of the previous default size', async
     expect(Math.abs(size - before), `${width}px`).toBeLessThanOrEqual(1)
   }
 })
+
+// #390: at 32 px text on phone windows the one-row pills spilled the row by a few px.
+for (const width of [320, 375]) {
+  test(`Severity filter pills stay inside their row at 2× on a ${width}px window`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await setDefaultFontSize(page, BIG_PX)
+    await page.goto(pill.url)
+    await expect(page.locator(pill.selector)).toHaveCount(4)
+    const group = page.locator('.sev-filter__group')
+    const spills = await group.evaluate((row) => {
+      const box = row.getBoundingClientRect()
+      return [...row.querySelectorAll('button')].flatMap((b) => {
+        const r = b.getBoundingClientRect()
+        const outside = Math.max(box.left - r.left, r.right - box.right)
+        const clipped = b.scrollWidth - b.clientWidth
+        return outside > 0.5 || clipped > 0 ? [{ pill: b.textContent, outside, clipped }] : []
+      })
+    })
+    expect(spills).toEqual([])
+    // The row itself stays on screen. (The header's Color toggle overflows 320px on its own.)
+    const row = (await group.boundingBox())!
+    expect(row.x + row.width).toBeLessThanOrEqual(width)
+  })
+}
