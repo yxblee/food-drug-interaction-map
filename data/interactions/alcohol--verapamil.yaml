@@ -1,0 +1,20 @@
+id: "alcohol--verapamil"
+food: "alcohol"
+drug: "verapamil"
+mechanisms: ["raised-alcohol-levels-unclear"]
+severity: "caution"
+effect: "increases"
+summary: "Verapamil can raise alcohol levels in the blood and make the effects of alcohol last longer."
+advice: "Ask your doctor whether it is safe to drink alcohol while you take verapamil; alcohol may feel stronger and last longer."
+details: "The verapamil label warns that the medicine may raise blood alcohol levels and make the effects of alcohol last longer. Here the medicine changes the effect of alcohol, not the other way round. MedlinePlus likewise warns that the effects of alcohol may be stronger and last longer, and suggests asking your doctor about drinking."
+citations:
+  - type: "label"
+    title: "VERAPAMIL HYDROCHLORIDE TABLET, FILM COATED [ACTAVIS PHARMA, INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a0343397-897b-46d6-943f-a87e07e1de10"
+    setid: "a0343397-897b-46d6-943f-a87e07e1de10"
+  - type: "guideline"
+    title: "Verapamil: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a684030.html"
+status: "approved"
+reviewed_at: 2026-12-17
+source: curated

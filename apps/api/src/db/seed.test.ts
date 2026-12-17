@@ -17,7 +17,7 @@ describe('seed dataset', () => {
     expect(drugs).toBeGreaterThanOrEqual(55)
     expect(ds!.foods.length).toBe(49)
     expect(ds!.mechanisms.length).toBeGreaterThanOrEqual(22)
-    expect(ds!.interactions.filter((i) => i.source === 'curated').length).toBe(93)
+    expect(ds!.interactions.filter((i) => i.source === 'curated').length).toBe(95)
   })
   it('keeps grapefruit relatives as a group, not citrus (ADR 0001)', () => {
     const rel = ds!.foods.filter((f) => f.parent === 'grapefruit-relatives').map((f) => f.id)
@@ -283,6 +283,13 @@ describe('seed dataset', () => {
       expect(get(id)?.advice, id).toMatch(advice)
       expect(get(id)?.details, id).toMatch(details)
       expect(get(id)?.details, id).not.toMatch(/timing above|spacing above/)
+    }
+  })
+  it('has alcohol with verapamil and theophylline, Approved on their labels (#388)', () => {
+    for (const id of ['alcohol--verapamil', 'alcohol--theophylline']) {
+      const i = get(id)
+      expect(i?.status, id).toBe('approved')
+      expect(i?.citations[0]?.type, id).toBe('label')
     }
   })
   it('gives every Approved Avoid Interaction two Citations (#135, #160)', () => {
