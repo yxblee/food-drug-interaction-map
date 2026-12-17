@@ -40,7 +40,10 @@ const views: Record<string, (page: Page) => Promise<Locator>> = {
   },
   Explore: async (page) => {
     await page.goto(`./?node=food%3Agrapefruit-relatives&interaction=${ID}&view=2d`)
-    return page.getByRole('complementary').locator(`li[id="ixn-${ID}"]`)
+    const row = page.getByRole('complementary').locator(`li[id="ixn-${ID}"]`)
+    // The deep link opens the details itself (SidePanel); a click racing it would close them (#396).
+    await expect(row.locator('details.irow__more')).toHaveAttribute('open', '')
+    return row
   },
 }
 
