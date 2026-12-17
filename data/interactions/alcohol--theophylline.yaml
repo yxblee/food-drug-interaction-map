@@ -19,5 +19,6 @@ citations:
   - type: "guideline"
     title: "Theophylline: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a681006.html"
-status: pending
+status: "approved"
+reviewed_at: 2026-12-17
 source: curated

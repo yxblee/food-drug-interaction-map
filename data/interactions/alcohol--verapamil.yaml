@@ -15,5 +15,6 @@ citations:
   - type: "guideline"
     title: "Verapamil: MedlinePlus Drug Information"
     url: "https://medlineplus.gov/druginfo/meds/a684030.html"
-status: pending
+status: "approved"
+reviewed_at: 2026-12-17
 source: curated

@@ -285,10 +285,10 @@ describe('seed dataset', () => {
       expect(get(id)?.details, id).not.toMatch(/timing above|spacing above/)
     }
   })
-  it('has the alcohol with verapamil and theophylline drafts, Pending on their labels (#388)', () => {
+  it('has alcohol with verapamil and theophylline, Approved on their labels (#388)', () => {
     for (const id of ['alcohol--verapamil', 'alcohol--theophylline']) {
       const i = get(id)
-      expect(i?.status, id).toBe('pending')
+      expect(i?.status, id).toBe('approved')
       expect(i?.citations[0]?.type, id).toBe('label')
     }
   })
