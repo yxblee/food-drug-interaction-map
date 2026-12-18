@@ -1,5 +1,6 @@
 import type { GraphNode, Kind, Pairing } from '@fdi/schema'
 import { nodeKey } from '@fdi/schema/domain'
+import { formatReviewed } from '../about/facts.ts'
 import { Sources } from './InteractionRow.tsx'
 
 interface Props {
@@ -38,7 +39,11 @@ export function PairingRow({ pairing: p, nodes, perspective, inheritedFrom, onSe
       <details className="irow__more">
         <summary>Sources</summary>
         <Sources citations={p.citations} />
-        <p className="mono-label">Reviewed {p.reviewed_at}</p>
+        {p.reviewed_at && (
+          <p className="mono-label">
+            Reviewed on <time dateTime={p.reviewed_at}>{formatReviewed(p.reviewed_at)}</time>
+          </p>
+        )}
       </details>
     </li>
   )

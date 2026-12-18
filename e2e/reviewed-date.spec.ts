@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { openPanelHelps } from './helps.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 // #389: each warning row's details say when its Interaction was last reviewed.
@@ -87,4 +88,38 @@ test('the date reflows at 320px and shows in forced colours', async ({ page }) =
   const more = await openDetails(await views['My meds'](page))
   await expect(more.getByText('Reviewed on September 30, 2026')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+// #401: Helpful pairing rows say it the same way.
+const setPairingReviewed = (page: Page, reviewedAt: string | null) =>
+  page.route('**/api/node/**', async (route) => {
+    const res = await route.fetch()
+    const body = await res.json()
+    for (const row of body.pairings) {
+      if (reviewedAt) row.pairing.reviewed_at = reviewedAt
+      else delete row.pairing.reviewed_at
+    }
+    await route.fulfill({ response: res, json: body })
+  })
+
+async function firstPairingDetails(page: Page) {
+  const { section } = await openPanelHelps(page)
+  const more = section.locator('li.irow--pairing details.irow__more').first()
+  await more.locator('> summary').click()
+  return more
+}
+
+test('Helpful pairing: its details say when it was reviewed', async ({ page }) => {
+  await setPairingReviewed(page, '2026-03-05')
+  const more = await firstPairingDetails(page)
+  await expect(more.getByText('Reviewed on March 5, 2026', { exact: true })).toBeVisible()
+  await expect(more.locator('time')).toHaveAttribute('datetime', '2026-03-05')
+  await expect(more.getByText('2026-03-05')).toHaveCount(0)
+})
+
+test('Helpful pairing: no review date shows none', async ({ page }) => {
+  await setPairingReviewed(page, null)
+  const more = await firstPairingDetails(page)
+  await expect(more.locator('> summary')).toBeVisible()
+  await expect(more.getByText(/Reviewed/)).toHaveCount(0)
 })
