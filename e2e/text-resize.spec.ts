@@ -266,7 +266,8 @@ for (const width of [320, 375]) {
     // Focused, the whole ring (outline plus offset) stays on screen.
     await toggle.focus()
     const ring = await toggle.evaluate((el) => {
-      const { outlineWidth, outlineOffset } = getComputedStyle(el)
+      const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el)
+      if (outlineStyle === 'none') throw new Error('focused Color toggle has no focus ring')
       const r = el.getBoundingClientRect()
       const out = parseFloat(outlineWidth) + Math.max(parseFloat(outlineOffset), 0)
       return { left: r.left - out, right: r.right + out }
