@@ -405,7 +405,8 @@
     flex-wrap: wrap;
   }
 }
-/* Padding and gap give way so the one-row layout holds down to 360px with wider fonts. */
+/* The gap gives way so the one-row layout holds down to 360px with wider fonts; the padding stays
+   fixed, so a pill's hit area never shrinks with the window (#411). */
 .sev-filter__btn {
   display: inline-flex;
   align-items: center;
@@ -413,7 +414,7 @@
   flex: 0 1 auto;
   min-width: 0;
   gap: clamp(3px, 1.4vw, 6px);
-  padding: 6px clamp(5px, 2.2vw, 10px);
+  padding: 6px 10px;
   font-size: 0.8125rem;
 }
 .sev-filter__btn--avoid {
