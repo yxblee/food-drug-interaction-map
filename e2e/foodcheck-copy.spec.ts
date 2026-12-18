@@ -18,7 +18,9 @@ test('Copy on Can I have…? copies the Food, Medication, Severity, advice and d
 }) => {
   const check = await pick(page, ['sildenafil'], 'grapefruit')
   await check.getByRole('button', { name: 'Copy' }).click()
-  await expect(check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
+  await expect(
+    check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' }),
+  ).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).toContain('Food: Grapefruit')
   expect(text).toContain('Informational only, not medical advice.')
@@ -33,7 +35,9 @@ test('Copy on Can I have…? lists a Helpful pairing, without a Severity, and na
 }) => {
   const check = await pick(page, ['metformin'], 'a meal')
   await check.getByRole('button', { name: 'Copy' }).click()
-  await expect(check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
+  await expect(
+    check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' }),
+  ).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).toContain('Food: A meal')
   expect(text).toContain('Helps to take with')
