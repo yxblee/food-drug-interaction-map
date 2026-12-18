@@ -243,8 +243,26 @@ for (const width of [320, 375]) {
       })
     })
     expect(spills).toEqual([])
-    // The row itself stays on screen. (The header's Color toggle overflows 320px on its own.)
+    // The row itself stays on screen.
     const row = (await group.boundingBox())!
     expect(row.x + row.width).toBeLessThanOrEqual(width)
+  })
+}
+
+// #399 (WCAG 1.4.10 Reflow): the header's Color toggle pushed the page past 320px at 32 px text.
+for (const width of [320, 375]) {
+  test(`page does not scroll sideways at 2× on a ${width}px window`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await setDefaultFontSize(page, BIG_PX)
+    await page.goto('./')
+    const toggle = page.getByRole('button', { name: 'Color' })
+    await expect(toggle).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+    const box = (await toggle.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
   })
 }
