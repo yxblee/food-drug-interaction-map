@@ -172,6 +172,20 @@
   }
 }
 
+/* 32 px text on a 320 px window (WCAG 1.4.10, #399): tabs + Color no longer fit one row, so the
+   bar wraps and Color drops to its own row. em follows the browser's default text size. */
+@media (max-width: 19em) {
+  .app__bar {
+    flex-wrap: wrap;
+  }
+  /* Alone on its row the separator rule and its gap have nothing to separate. */
+  .app__palette {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 /* Quiet. Empty it is visually hidden (sr-only pattern), not display:none, so a screen reader
    announces the text when it is set; it takes no height, so nothing shifts. Opacity only, 200ms. */
 .app__saved {
