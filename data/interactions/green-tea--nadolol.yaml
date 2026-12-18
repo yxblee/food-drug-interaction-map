@@ -20,6 +20,9 @@ details: In healthy volunteers, taking nadolol with green tea cut its peak blood
   transporter OATP1A2, and green tea blocked this uptake, which probably
   explains much of the effect.
 citations:
+  - type: "guideline"
+    title: "Green Tea: Usefulness and Safety (NCCIH)"
+    url: "https://www.nccih.nih.gov/health/green-tea"
   - type: "review"
     title: "Green Tea Catechins as Perpetrators of Drug Pharmacokinetic Interactions."
     url: "https://pubmed.ncbi.nlm.nih.gov/39748104/"
@@ -34,9 +37,6 @@ citations:
       healthy volunteers.
     url: https://pubmed.ncbi.nlm.nih.gov/32320490/
     pmid: "32320490"
-  - type: "guideline"
-    title: "Green Tea: Usefulness and Safety (NCCIH)"
-    url: "https://www.nccih.nih.gov/health/green-tea"
 status: approved
 source: ddid
 reviewed_at: 2026-10-15
