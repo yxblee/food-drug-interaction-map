@@ -20,11 +20,26 @@ test('Copy on Can I have…? copies the Food, Medication, Severity, advice and d
   await check.getByRole('button', { name: 'Copy' }).click()
   await expect(check.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain('Food: Grapefruit')
   expect(text).toContain('Informational only, not medical advice.')
   expect(text).toMatch(/Grapefruit \(Sildenafil\)\. What to do: \S+/)
   expect(text).toMatch(/^(Avoid|Monitor|Caution)/m)
   expect(text).toContain('not exhaustive')
   expect(text).not.toContain('http')
+})
+
+test('Copy on Can I have…? lists a Helpful pairing, without a Severity, and names the Food', async ({
+  page,
+}) => {
+  const check = await pick(page, ['metformin'], 'a meal')
+  await check.getByRole('button', { name: 'Copy' }).click()
+  await expect(check.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain('Food: A meal')
+  expect(text).toContain('Helps to take with')
+  expect(text).toContain('Metformin with A meal')
+  expect(text).not.toMatch(/^(Avoid|Monitor|Caution)/m)
+  expect(text).toContain('not exhaustive')
 })
 
 test('Copy on Can I have…? is at least 44 px square and hidden in print', async ({ page }) => {

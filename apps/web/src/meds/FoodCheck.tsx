@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
 import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
@@ -7,7 +7,7 @@ import { checkFood, pairingsForFood, type DrugPairings } from './checkMeds.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
 import { ExploreFoodLink } from './ExploreFoodLink.tsx'
 import { WarningRow } from './WarningRow.tsx'
-import { NOT_EXHAUSTIVE, foodWarningsToText } from './foodWarningsToText.ts'
+import { foodCheckToText } from './foodWarningsToText.ts'
 import { PillLabel } from '../PillLabel.tsx'
 
 /** "Can I have…?": one Food answered against the Medication list, on device. */
@@ -27,8 +27,8 @@ export function FoodCheck({
   onOpenFood: (id: string) => void
 }) {
   const [query, setQuery] = useState('')
+  const [copyNotice, setCopyNotice] = useState('')
   // The Food being answered, with the name the person typed (an Alias such as "wine").
-  const [copied, setCopied] = useState('')
   const [picked, setPicked] = useState<{ id: string; matched: string } | null>(null)
   const foods = useMemo(() => graph.nodes.filter((n) => n.kind === 'food'), [graph])
   const options = useMemo(() => searchNodes(foods, query, 8), [foods, query])
@@ -42,20 +42,21 @@ export function FoodCheck({
     w.affected.some((h) => h.interaction.severity !== warnings[0].severity),
   )
 
+  // A "Copied" notice belongs to the answer it was made for.
+  useEffect(() => setCopyNotice(''), [picked, meds, notChecked])
+
   const copy = () => {
     const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
     const name = (id: string) => ix.nodes.get(nodeKey('drug', id))?.name ?? id
-    const body = foodWarningsToText(warnings, date, {
+    const text = foodCheckToText(food!.name, warnings, date, {
       covered: meds.length ? meds.map(name).join(', ') : undefined,
       notChecked,
       helps: helpful,
       inheritedName: name,
     })
-    // The shared builder says it only when it has no warnings; the answer here always carries it.
-    const text = body.includes(NOT_EXHAUSTIVE) ? body : `${body}\n\n${NOT_EXHAUSTIVE}`
     navigator.clipboard.writeText(text).then(
-      () => setCopied('Copied to clipboard'),
-      () => setCopied("Couldn't copy. Try Print instead"),
+      () => setCopyNotice('Copied to clipboard'),
+      () => setCopyNotice("Couldn't copy. Try Print instead"),
     )
   }
 
@@ -81,7 +82,7 @@ export function FoodCheck({
           ),
           pick: () => {
             setPicked({ id: o.id, matched: o.matched })
-            setCopied('')
+            setCopyNotice('')
             setQuery('')
           },
         }))}
@@ -160,7 +161,7 @@ export function FoodCheck({
             <PillLabel>Copy</PillLabel>
           </button>
           <p role="status" className="meds__status">
-            {copied}
+            {copyNotice}
           </p>
         </div>
       )}
