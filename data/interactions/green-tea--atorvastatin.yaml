@@ -28,6 +28,9 @@ citations:
       Volunteers.
     url: https://pubmed.ncbi.nlm.nih.gov/31997084/
     pmid: "31997084"
+  - type: "guideline"
+    title: "Green Tea: Usefulness and Safety (NCCIH)"
+    url: "https://www.nccih.nih.gov/health/green-tea"
 status: approved
 source: ddid
 reviewed_at: 2026-10-15
