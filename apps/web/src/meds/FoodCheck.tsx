@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
 import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
@@ -7,6 +7,8 @@ import { checkFood, pairingsForFood, type DrugPairings } from './checkMeds.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
 import { ExploreFoodLink } from './ExploreFoodLink.tsx'
 import { WarningRow } from './WarningRow.tsx'
+import { foodCheckToText } from './foodWarningsToText.ts'
+import { PillLabel } from '../PillLabel.tsx'
 
 /** "Can I have…?": one Food answered against the Medication list, on device. */
 export function FoodCheck({
@@ -25,6 +27,7 @@ export function FoodCheck({
   onOpenFood: (id: string) => void
 }) {
   const [query, setQuery] = useState('')
+  const [copyNotice, setCopyNotice] = useState('')
   // The Food being answered, with the name the person typed (an Alias such as "wine").
   const [picked, setPicked] = useState<{ id: string; matched: string } | null>(null)
   const foods = useMemo(() => graph.nodes.filter((n) => n.kind === 'food'), [graph])
@@ -38,6 +41,24 @@ export function FoodCheck({
   const mixed = warnings.some((w) =>
     w.affected.some((h) => h.interaction.severity !== warnings[0].severity),
   )
+
+  // A "Copied" notice belongs to the answer it was made for.
+  useEffect(() => setCopyNotice(''), [picked, meds, notChecked])
+
+  const copy = () => {
+    const date = new Date().toLocaleDateString(undefined, { dateStyle: 'long' })
+    const name = (id: string) => ix.nodes.get(nodeKey('drug', id))?.name ?? id
+    const text = foodCheckToText(food!.name, warnings, date, {
+      covered: meds.length ? meds.map(name).join(', ') : undefined,
+      notChecked,
+      helps: helpful,
+      inheritedName: name,
+    })
+    navigator.clipboard.writeText(text).then(
+      () => setCopyNotice('Copied to clipboard'),
+      () => setCopyNotice("Couldn't copy. Try Print instead"),
+    )
+  }
 
   return (
     <section className="foodcheck" aria-label="Check a food">
@@ -61,6 +82,7 @@ export function FoodCheck({
           ),
           pick: () => {
             setPicked({ id: o.id, matched: o.matched })
+            setCopyNotice('')
             setQuery('')
           },
         }))}
@@ -132,6 +154,16 @@ export function FoodCheck({
             />
           ))}
         </ul>
+      )}
+      {food && navigator.clipboard && (
+        <div className="foodcheck__actions">
+          <button className="pill-button" onClick={copy}>
+            <PillLabel>Copy</PillLabel>
+          </button>
+          <p role="status" className="meds__status">
+            {copyNotice}
+          </p>
+        </div>
       )}
       {food && helpful.length > 0 && (
         <section className="foodcheck__helps" aria-labelledby="foodcheck-helps-title">

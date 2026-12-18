@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { GraphInteraction, GraphNode } from '@fdi/schema'
 import type { DrugPairings, FoodWarning } from './checkMeds.ts'
-import { foodWarningsToText } from './foodWarningsToText.ts'
+import { foodCheckToText, foodWarningsToText } from './foodWarningsToText.ts'
 
 const node = (kind: GraphNode['kind'], name: string): GraphNode => ({
   kind,
@@ -302,5 +302,36 @@ describe('foodWarningsToText', () => {
         noFoodNames: ['Metformin'],
       }),
     ).toBe(foodWarningsToText([], 'today', { covered: 'Metformin' }))
+  })
+})
+
+describe('foodCheckToText', () => {
+  const opts = { covered: 'Sildenafil' }
+  it('names the Food, the Severity group, the advice and the disclaimer', () => {
+    const text = foodCheckToText(
+      'Grapefruit',
+      [warning('Grapefruit', 'caution', 'Sildenafil', 'Be careful.')],
+      'May 1',
+      opts,
+    )
+    expect(text).toContain('Informational only, not medical advice.')
+    expect(text).toContain('Food: Grapefruit')
+    expect(text).toContain('- Grapefruit (Sildenafil). What to do: Be careful.')
+    expect(text).toContain("Our dataset is not exhaustive. Ask your pharmacist if you're unsure.")
+    expect(text.indexOf('Food: Grapefruit')).toBeLessThan(text.indexOf('What to do'))
+  })
+  it('still names the Food and the disclaimer with no warnings, once', () => {
+    const text = foodCheckToText('Grapefruit', [], 'May 1', opts)
+    expect(text).toContain('Food: Grapefruit')
+    expect(text.match(/not exhaustive/g)).toHaveLength(1)
+  })
+  it('lists a Helpful pairing without a Severity heading', () => {
+    const text = foodCheckToText('A meal', [], 'May 1', {
+      covered: 'Metformin',
+      helps: helpsOf('Metformin', 'A meal', 'Take with food.'),
+    })
+    expect(text).toContain('Food: A meal')
+    expect(text).toContain('Helps to take with')
+    expect(text).not.toMatch(/Avoid|Caution|Monitor/)
   })
 })

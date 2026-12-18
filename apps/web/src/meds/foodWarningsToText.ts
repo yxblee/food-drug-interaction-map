@@ -85,3 +85,15 @@ export function foodWarningsToText(
     ...helpsText,
   ].join('\n\n')
 }
+
+/** "Can I have…?" answer for the clipboard: the Foods to watch text with the Food named and the disclaimer once. */
+export function foodCheckToText(
+  food: string,
+  warnings: FoodWarning[],
+  date: string,
+  options: FoodWarningsTextOptions,
+): string {
+  const [head, ...rest] = foodWarningsToText(warnings, date, options).split('\n\n')
+  const body = [head, `Food: ${food}`, ...rest].join('\n\n')
+  return body.includes(NOT_EXHAUSTIVE) ? body : `${body}\n\n${NOT_EXHAUSTIVE}`
+}
