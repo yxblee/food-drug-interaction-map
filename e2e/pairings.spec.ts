@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
-import { TWO_MEDICATIONS_ONE_WITH_PAIRINGS, ONE_MEDICATION_WITH_PAIRINGS } from './meds-lists.ts'
+import {
+  TWO_MEDICATIONS_ONE_WITH_PAIRINGS,
+  ONE_MEDICATION_WITH_PAIRINGS,
+  addMeds,
+} from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 // Two test fixtures that replace the real Helpful pairings in the static payloads the app fetches.
@@ -60,16 +64,6 @@ async function withFixturePairings(page: Page) {
 }
 
 waitForRouteHandlersAtTeardown()
-
-async function addMeds(page: Page, meds: string[]) {
-  await page.goto('./')
-  await page.getByRole('tab', { name: 'My meds' }).click()
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
-}
 
 test('My meds lists Helps to take with, below Foods to watch, with Sources and no Severity', async ({
   page,

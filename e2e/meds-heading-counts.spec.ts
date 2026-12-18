@@ -1,17 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { OVER_COLLAPSE_THRESHOLD, AT_OR_UNDER_COLLAPSE_THRESHOLD } from './meds-lists.ts'
+import { OVER_COLLAPSE_THRESHOLD, AT_OR_UNDER_COLLAPSE_THRESHOLD, addMeds } from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 waitForRouteHandlersAtTeardown()
-
-async function addMeds(page: Page, meds: string[]) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
-}
 
 // Each Severity heading reads "<Word> (n)" with n the rows under it.
 async function headingsVsRows(page: Page) {

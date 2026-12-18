@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { addMeds } from './meds-lists.ts'
 
 const panel = (page: Page) => page.getByRole('complementary')
 const chips = (page: Page) => page.getByRole('list', { name: 'Your medications' })
@@ -7,15 +8,9 @@ const openWarfarin = (page: Page) =>
   chips(page).getByRole('button', { name: 'Open Warfarin in Explore' })
 
 // Warfarin by Brand name, Lovastatin, and a name outside the Dataset.
-async function addMeds(page: Page) {
-  await page.goto('./?tab=meds&view=2d')
-  const input = page.getByLabel('Add a medication')
-  for (const name of ['coumadin', 'lovastatin']) {
-    await input.fill(name)
-    await input.press('Enter')
-  }
-  await input.fill('zzzz tonic')
-  await input.press('Enter')
+const CHIP_MEDS = ['coumadin', 'lovastatin', 'zzzz tonic']
+async function addChipMeds(page: Page) {
+  await addMeds(page, CHIP_MEDS)
   await expect(chips(page).getByRole('listitem')).toHaveCount(3)
 }
 
@@ -23,7 +18,7 @@ for (const how of ['click', 'Enter'] as const) {
   test(`${how} on a chip opens the Drug in Explore, and Back returns to My meds`, async ({
     page,
   }) => {
-    await addMeds(page)
+    await addChipMeds(page)
     const before = await chips(page).getByRole('listitem').allTextContents()
 
     if (how === 'click') await openWarfarin(page).click()
@@ -51,7 +46,7 @@ for (const how of ['click', 'Enter'] as const) {
 test('the control is a 44px target apart from Remove; not-checked chips have none', async ({
   page,
 }) => {
-  await addMeds(page)
+  await addChipMeds(page)
   await expect(chips(page).getByRole('button', { name: /in Explore$/ })).toHaveCount(2)
   const unchecked = chips(page).getByRole('listitem').filter({ hasText: 'zzzz tonic' })
   await expect(unchecked.getByRole('button')).toHaveCount(1)

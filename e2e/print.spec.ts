@@ -1,13 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { helpsSection, openHelps } from './helps.ts'
+import { addMeds } from './meds-lists.ts'
 
-async function addMeds(page: Page, meds = ['simvastatin', 'Coumadin', 'Eliquis']) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
+const PRINT_MEDS = ['simvastatin', 'Coumadin', 'Eliquis']
+async function addPrintMeds(page: Page) {
+  await addMeds(page, PRINT_MEDS)
   await expect(page.locator('.warning').first()).toBeVisible()
 }
 
@@ -32,7 +29,7 @@ for (const scheme of ['light', 'dark'] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    await addMeds(page)
+    await addPrintMeds(page)
     await page.getByLabel('Add a medication').fill('Zzyzxine')
     await page.getByLabel('Add a medication').press('Enter')
     // Every row has fetched its advice by the time a person reaches for Print.
@@ -159,7 +156,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('print: PDF renders and nothing leaves the device', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one PDF run is enough')
-  await addMeds(page)
+  await addPrintMeds(page)
   await page.waitForFunction(() =>
     [...document.querySelectorAll('.warning')].every((w) => w.querySelector('.irow')),
   )
