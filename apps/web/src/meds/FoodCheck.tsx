@@ -160,7 +160,8 @@ export function FoodCheck({
           <button className="pill-button" onClick={copy}>
             <PillLabel>Copy</PillLabel>
           </button>
-          <p role="status" className="meds__status">
+          {/* aria-live, not role="status": the answer above is the one status in this section. */}
+          <p aria-live="polite" className="meds__status foodcheck__notice">
             {copyNotice}
           </p>
         </div>

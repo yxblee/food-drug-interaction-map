@@ -18,7 +18,9 @@ test('Copy on Can I have…? copies the Food, Medication, Severity, advice and d
 }) => {
   const check = await pick(page, ['sildenafil'], 'grapefruit')
   await check.getByRole('button', { name: 'Copy' }).click()
-  await expect(check.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
+  await expect(
+    check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' }),
+  ).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).toContain('Food: Grapefruit')
   expect(text).toContain('Informational only, not medical advice.')
@@ -33,13 +35,24 @@ test('Copy on Can I have…? lists a Helpful pairing, without a Severity, and na
 }) => {
   const check = await pick(page, ['metformin'], 'a meal')
   await check.getByRole('button', { name: 'Copy' }).click()
-  await expect(check.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
+  await expect(
+    check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' }),
+  ).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).toContain('Food: A meal')
   expect(text).toContain('Helps to take with')
   expect(text).toContain('Metformin with A meal')
   expect(text).not.toMatch(/^(Avoid|Monitor|Caution)/m)
   expect(text).toContain('not exhaustive')
+})
+
+test('Can I have…? keeps one status, and Copy notice is a polite live region', async ({ page }) => {
+  const check = await pick(page, ['sildenafil'], 'grapefruit')
+  await expect(check.getByRole('status')).toHaveCount(1)
+  await check.getByRole('button', { name: 'Copy' }).click()
+  await expect(check.getByRole('status')).toHaveCount(1)
+  await expect(check.locator('.foodcheck__notice')).toHaveAttribute('aria-live', 'polite')
+  await expect(check.locator('.foodcheck__notice')).toHaveText('Copied to clipboard')
 })
 
 test('Copy on Can I have…? is at least 44 px square and hidden in print', async ({ page }) => {
