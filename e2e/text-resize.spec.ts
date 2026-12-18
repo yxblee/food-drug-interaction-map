@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { addMeds } from './meds-lists.ts'
 
 // WCAG 1.4.4 Resize text (#359): app text follows the browser's default text size and controls
 // grow with it. Desktop only: the phone project's clamp() sizes depend on the viewport width.
@@ -12,14 +13,6 @@ async function setDefaultFontSize(page: Page, px: number) {
   await cdp.send('Page.enable')
   // `medium`, which the root font-size (and so 1rem) resolves to, follows the standard size.
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: px, fixed: px } })
-}
-
-async function addMeds(page: Page, meds: string[]) {
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
 }
 
 const screens: { name: string; open: (page: Page) => Promise<void> }[] = [

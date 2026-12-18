@@ -1,16 +1,10 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { addMeds } from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 waitForRouteHandlersAtTeardown()
 
-async function addMeds(page: Page) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  for (const m of ['simvastatin', 'amlodipine', 'warfarin', 'Eliquis']) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
-}
+const PHONE_MEDS = ['simvastatin', 'amlodipine', 'warfarin', 'Eliquis']
 
 for (const [w, h] of [
   [360, 740],
@@ -20,7 +14,7 @@ for (const [w, h] of [
     page,
   }) => {
     await page.setViewportSize({ width: w, height: h })
-    await addMeds(page)
+    await addMeds(page, PHONE_MEDS)
     const header = (await page.locator('header').boundingBox())!
     const footer = (await page.getByRole('contentinfo').boundingBox())!
     expect(header.height).toBeLessThanOrEqual(64)
@@ -33,7 +27,7 @@ for (const [w, h] of [
     page,
   }) => {
     await page.setViewportSize({ width: w, height: h })
-    await addMeds(page)
+    await addMeds(page, PHONE_MEDS)
     const footerTop = (await page.getByRole('contentinfo').boundingBox())!.y
     const heading = (await page.getByRole('heading', { name: 'Foods to watch' }).boundingBox())!
     expect(heading.y).toBeGreaterThanOrEqual(0)
@@ -118,7 +112,7 @@ test('the Explore key says what each Severity word means, as My meds does', asyn
 })
 
 test('Can I have…? follows the results both in Tab order and on screen', async ({ page }) => {
-  await addMeds(page)
+  await addMeds(page, PHONE_MEDS)
   const r = await page.evaluate(() => {
     const results = document.querySelector('.meds__results')!
     const food =

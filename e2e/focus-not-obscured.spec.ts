@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { OVER_COLLAPSE_THRESHOLD } from './meds-lists.ts'
+import { OVER_COLLAPSE_THRESHOLD, addMeds } from './meds-lists.ts'
 
 // WCAG 2.2 SC 2.4.11 Focus Not Obscured (#369): on a phone, Tab never lands on a control that is
 // clipped by the viewport or hidden under a sticky/fixed bar. Runs on the mobile project only.
@@ -60,22 +60,15 @@ async function tabAudit(page: Page, steps: number, scope?: string) {
   return problems
 }
 
-async function addMeds(page: Page) {
-  await page.goto('./?tab=meds')
-  const med = page.getByLabel('Add a medication')
-  for (const m of [...OVER_COLLAPSE_THRESHOLD, 'simvastatin', 'amlodipine', 'Eliquis']) {
-    await med.fill(m)
-    await med.press('Enter')
-  }
-}
+const FOCUS_MEDS = [...OVER_COLLAPSE_THRESHOLD, 'simvastatin', 'amlodipine', 'Eliquis']
 
 test('My meds: every tabbed control is fully visible', async ({ page }) => {
-  await addMeds(page)
+  await addMeds(page, FOCUS_MEDS)
   expect(await tabAudit(page, 60)).toEqual([])
 })
 
 test('Can I have…?: every tabbed control is fully visible', async ({ page }) => {
-  await addMeds(page)
+  await addMeds(page, FOCUS_MEDS)
   const food = page.getByLabel('Can I have…?')
   await food.fill('grapefruit')
   await food.press('Enter')

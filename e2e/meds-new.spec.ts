@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { addMeds } from './meds-lists.ts'
 
 // #370: warnings whose Interaction was reviewed after the previous visit read "New".
 const seedVisit = (page: Page, visit: { previous: string | null; last: string }) =>
@@ -11,13 +12,9 @@ const seedVisit = (page: Page, visit: { previous: string | null; last: string })
     }
   }, visit)
 
-async function addMeds(page: Page, meds: string[]) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
+// The shared helper does not wait for a warning; these specs do, so they wait here.
+async function addMedsAndWait(page: Page, meds: string[]) {
+  await addMeds(page, meds)
   await expect(page.locator('li.warning').first()).toBeVisible()
 }
 const MEDS = ['warfarin', 'simvastatin']
@@ -27,7 +24,7 @@ test('a returning person sees New, in the row name, and it survives a reload the
   page,
 }) => {
   await seedVisit(page, { previous: null, last: '2020-01-01' })
-  await addMeds(page, MEDS)
+  await addMedsAndWait(page, MEDS)
   await expect(newBadge(page).first()).toBeVisible()
   const summary = page.locator('li.warning > details > summary', { has: newBadge(page) }).first()
   await expect(summary).toContainText('New')
@@ -40,7 +37,7 @@ test('a returning person sees New, in the row name, and it survives a reload the
 })
 
 test('a fresh profile sees no New', async ({ page }) => {
-  await addMeds(page, MEDS)
+  await addMedsAndWait(page, MEDS)
   await expect(newBadge(page)).toHaveCount(0)
   // The first visit is remembered: the same day still marks nothing.
   await page.reload()
@@ -50,7 +47,7 @@ test('a fresh profile sees no New', async ({ page }) => {
 
 test('Interactions reviewed before the previous visit are not marked', async ({ page }) => {
   await seedVisit(page, { previous: '2999-01-01', last: '2999-01-01' })
-  await addMeds(page, MEDS)
+  await addMedsAndWait(page, MEDS)
   await expect(newBadge(page)).toHaveCount(0)
 })
 
@@ -60,13 +57,13 @@ test('the visit date stays in the browser: nothing is sent', async ({ page }) =>
     if (r.method() !== 'GET' || r.url().includes('visit')) sent.push(r.method() + ' ' + r.url())
   })
   await seedVisit(page, { previous: null, last: '2020-01-01' })
-  await addMeds(page, MEDS)
+  await addMedsAndWait(page, MEDS)
   expect(sent).toEqual([])
 })
 
 test('the New badge passes axe', async ({ page }) => {
   await seedVisit(page, { previous: null, last: '2020-01-01' })
-  await addMeds(page, MEDS)
+  await addMedsAndWait(page, MEDS)
   await expect(newBadge(page).first()).toBeVisible()
   await page
     .locator('li.warning > details')
@@ -85,7 +82,7 @@ test.describe('forced colours', () => {
   })
   test('New keeps its outline, so the word is boxed without colour', async ({ page }) => {
     await seedVisit(page, { previous: null, last: '2020-01-01' })
-    await addMeds(page, MEDS)
+    await addMedsAndWait(page, MEDS)
     const badge = newBadge(page).first()
     await expect(badge).toBeVisible()
     await expect(badge).toHaveCSS('border-top-style', 'solid')

@@ -1,16 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { addMeds } from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 waitForRouteHandlersAtTeardown()
 
-async function addMeds(page: Page, meds = ['simvastatin', 'Coumadin']) {
-  await page.goto('./?tab=meds')
-  const input = page.getByLabel('Add a medication')
-  for (const m of meds) {
-    await input.fill(m)
-    await input.press('Enter')
-  }
-}
+const DEFAULT_MEDS = ['simvastatin', 'Coumadin']
 
 const picker = (page: Page) => page.getByRole('combobox', { name: 'Show foods for' })
 const rows = (page: Page) => page.locator('.meds__results .warning__name')
@@ -26,7 +20,7 @@ test('the control needs two Medications', async ({ page }) => {
 })
 
 test('one Medication narrows rows, summary and jump links; All restores', async ({ page }) => {
-  await addMeds(page)
+  await addMeds(page, DEFAULT_MEDS)
   const all = await rows(page).allTextContents()
   const allSummary = await summary(page).textContent()
   const jump = page.getByRole('navigation', { name: 'Jump to severity' })
@@ -77,7 +71,7 @@ test('removing the chosen Medication returns to All, and Undo stays there', asyn
 })
 
 test('dropping to one Medication ends the narrowing for good', async ({ page }) => {
-  await addMeds(page)
+  await addMeds(page, DEFAULT_MEDS)
   await picker(page).selectOption('warfarin')
   await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
   await expect(picker(page)).toHaveCount(0)
@@ -87,7 +81,7 @@ test('dropping to one Medication ends the narrowing for good', async ({ page }) 
 
 test('Copy and the printed page name the Medications covered', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await addMeds(page)
+  await addMeds(page, DEFAULT_MEDS)
   const head = page.locator('.meds__printhead')
   const copied = async () => {
     await page.getByRole('button', { name: 'Copy' }).click()
