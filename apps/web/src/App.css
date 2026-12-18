@@ -178,6 +178,12 @@
   .app__bar {
     flex-wrap: wrap;
   }
+  /* Alone on its row the separator rule and its gap have nothing to separate. */
+  .app__palette {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 /* Quiet. Empty it is visually hidden (sr-only pattern), not display:none, so a screen reader

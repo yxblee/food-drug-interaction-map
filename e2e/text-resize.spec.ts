@@ -261,8 +261,17 @@ for (const width of [320, 375]) {
       width,
     )
     const box = (await toggle.boundingBox())!
+    expect(box.width).toBeGreaterThanOrEqual(44)
     expect(box.height).toBeGreaterThanOrEqual(44)
-    expect(box.x).toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    // Focused, the whole ring (outline plus offset) stays on screen.
+    await toggle.focus()
+    const ring = await toggle.evaluate((el) => {
+      const { outlineWidth, outlineOffset } = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      const out = parseFloat(outlineWidth) + Math.max(parseFloat(outlineOffset), 0)
+      return { left: r.left - out, right: r.right + out }
+    })
+    expect(ring.left).toBeGreaterThanOrEqual(0)
+    expect(ring.right).toBeLessThanOrEqual(width)
   })
 }
