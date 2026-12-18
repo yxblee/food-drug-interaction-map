@@ -305,5 +305,24 @@ for (const [width, px] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
+    // The row holds the pills too, not just each pill its own content.
+    const group = (await page.locator('.sev-filter__group').boundingBox())!
+    expect(group.x + group.width).toBeLessThanOrEqual(width)
+    const last = (await page.locator(pill.selector).last().boundingBox())!
+    expect(last.x + last.width).toBeLessThanOrEqual(group.x + group.width + 0.5)
+  })
+}
+
+// #394 stays: under 19em of text the pills wrap, above it they keep one row.
+for (const [width, wrap] of [
+  [300, 'wrap'],
+  [400, 'nowrap'],
+] as const) {
+  test(`Severity filter pills ${wrap} on a ${width}px window at the default text size`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto(pill.url)
+    await expect(page.locator('.sev-filter__group')).toHaveCSS('flex-wrap', wrap)
   })
 }
