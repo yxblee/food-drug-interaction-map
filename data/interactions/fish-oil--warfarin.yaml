@@ -8,6 +8,9 @@ summary: "Evidence is mixed on whether fish oil raises warfarin's effect; one ca
 advice: "If you take fish oil or omega-3 supplements, mention them to the clinic that manages your warfarin, and keep the dose steady. Ask about an extra INR check if you change it."
 details: "A case report described a significant rise in INR after a patient's fish oil dose was doubled. A small randomized, placebo-controlled trial in patients on long-term warfarin found no significant change in INR with 3 to 6 grams of fish oil a day, though it was very small (16 patients). A 2008 American Family Physician review summarizes the same split: case reports of raised INR, but a clinical study showing no effect on anticoagulation. Fish oil may slightly reduce platelet stickiness, which could add to warfarin's effect, but this is not proven. Fish oil in food is not the concern here, this entry is about supplements."
 citations:
+  - type: "guideline"
+    title: "NIH Office of Dietary Supplements: Omega-3 Fatty Acids fact sheet for health professionals (Interactions with Medications)"
+    url: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/"
   - type: "review"
     title: "Herbal and dietary supplement--drug interactions in patients with chronic illnesses."
     url: "https://pubmed.ncbi.nlm.nih.gov/18236826/"
