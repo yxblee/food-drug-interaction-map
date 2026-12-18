@@ -386,3 +386,17 @@
 .warning summary .warning__lead {
   margin: 0;
 }
+/* Copy under "Can I have…?": same pill and press feedback as My meds actions. */
+.foodcheck__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.foodcheck__actions .meds__status {
+  margin: 0;
+}
+.foodcheck__actions .pill-button:active {
+  transform: scale(0.97);
+}

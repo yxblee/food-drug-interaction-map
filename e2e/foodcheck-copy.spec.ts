@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+import { addMeds } from './meds-lists.ts'
+import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
+
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
+waitForRouteHandlersAtTeardown()
+
+async function pick(page: import('@playwright/test').Page, meds: string[], food: string) {
+  await addMeds(page, meds)
+  const input = page.getByLabel('Can I have…?')
+  await input.fill(food)
+  await input.press('Enter')
+  return page.getByRole('region', { name: 'Check a food' })
+}
+
+test('Copy on Can I have…? copies the Food, Medication, Severity, advice and disclaimer', async ({
+  page,
+}) => {
+  const check = await pick(page, ['sildenafil'], 'grapefruit')
+  await check.getByRole('button', { name: 'Copy' }).click()
+  await expect(check.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain('Informational only, not medical advice.')
+  expect(text).toMatch(/Grapefruit \(Sildenafil\)\. What to do: \S+/)
+  expect(text).toMatch(/^(Avoid|Monitor|Caution)/m)
+  expect(text).toContain('not exhaustive')
+  expect(text).not.toContain('http')
+})
+
+test('Copy on Can I have…? is at least 44 px square and hidden in print', async ({ page }) => {
+  const check = await pick(page, ['sildenafil'], 'grapefruit')
+  const copy = check.getByRole('button', { name: 'Copy' })
+  const box = (await copy.boundingBox())!
+  expect(box.width).toBeGreaterThanOrEqual(44)
+  expect(box.height).toBeGreaterThanOrEqual(44)
+  await page.emulateMedia({ media: 'print' })
+  await expect(copy).toBeHidden()
+})
+
+test('Copy on Can I have…? is absent before a Food is picked', async ({ page }) => {
+  await addMeds(page, ['sildenafil'])
+  await expect(
+    page.getByRole('region', { name: 'Check a food' }).getByRole('button', { name: 'Copy' }),
+  ).toHaveCount(0)
+})
