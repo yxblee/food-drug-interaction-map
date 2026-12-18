@@ -156,11 +156,15 @@ h3 {
      zoomed and dragged behind them (e2e/map-contrast.spec.ts). */
   --frost: color-mix(in srgb, var(--surface) 85%, transparent);
 }
+/* Default padding at zero specificity, so a component's own padding wins whatever order the
+   sheets load in (#411). */
+:where(.pill-button) {
+  padding: 6px 12px;
+}
 .pill-button {
   border: 1px solid var(--btn-border);
   background: transparent;
   border-radius: 999px;
-  padding: 6px 12px;
   min-height: 44px;
   color: var(--btn-label);
   cursor: pointer;

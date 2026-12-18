@@ -269,3 +269,41 @@ for (const width of [320, 375]) {
     expect(ring.right).toBeLessThanOrEqual(width)
   })
 }
+
+// #411: the pills' padding squeezed with the viewport at in-between sizes, and .pill-button's own
+// padding could override it. Each pill keeps one padding at every size, and its content fits.
+for (const [width, px] of [
+  [375, 19],
+  [320, 32],
+] as const) {
+  test(`Severity filter pills keep their padding at ${px}px text on a ${width}px window`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await setDefaultFontSize(page, px)
+    await page.goto(pill.url)
+    await expect(page.locator(pill.selector)).toHaveCount(4)
+    const pills = await page.locator(pill.selector).evaluateAll((els) =>
+      els.map((b) => {
+        const s = getComputedStyle(b)
+        const r = b.getBoundingClientRect()
+        return {
+          pill: b.textContent,
+          padding: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft],
+          clipped: b.scrollWidth - b.clientWidth,
+          w: r.width,
+          h: r.height,
+        }
+      }),
+    )
+    for (const p of pills) {
+      expect(p.padding, p.pill ?? '').toEqual(['6px', '10px', '6px', '10px'])
+      expect(p.clipped, `${p.pill} clipped`).toBeLessThanOrEqual(0)
+      expect(p.w, `${p.pill} width`).toBeGreaterThanOrEqual(44)
+      expect(p.h, `${p.pill} height`).toBeGreaterThanOrEqual(44)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  })
+}
