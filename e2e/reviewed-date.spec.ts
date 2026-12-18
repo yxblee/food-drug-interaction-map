@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { openPanelHelps } from './helps.ts'
+import { ONE_MEDICATION_WITH_PAIRINGS, addMeds } from './meds-lists.ts'
 import { waitForRouteHandlersAtTeardown } from './route-teardown.ts'
 
 // #389: each warning row's details say when its Interaction was last reviewed.
@@ -122,4 +123,40 @@ test('Helpful pairing: no review date shows none', async ({ page }) => {
   const more = await firstPairingDetails(page)
   await expect(more.locator('> summary')).toBeVisible()
   await expect(more.getByText(/Reviewed/)).toHaveCount(0)
+})
+
+// #412: My meds and "Can I have…?" read Helpful pairings from graph.json, not the node payload.
+const setGraphPairingReviewed = (page: Page, reviewedAt: string) =>
+  page.route('**/api/graph.json', async (route) => {
+    const res = await route.fetch()
+    const body = await res.json()
+    for (const p of body.pairings) p.reviewed_at = reviewedAt
+    await route.fulfill({ response: res, json: body })
+  })
+
+test('My meds: a Helpful pairing says when it was reviewed', async ({ page }) => {
+  await setGraphPairingReviewed(page, '2026-03-05')
+  await addMeds(page, ONE_MEDICATION_WITH_PAIRINGS)
+  const row = page.locator('section.meds__helps li.irow--pairing').first()
+  await expect(row).toBeVisible()
+  const more = await openDetails(row)
+  await expect(more.getByText('Reviewed on March 5, 2026', { exact: true })).toBeVisible()
+  await expect(more.locator('time')).toHaveAttribute('datetime', '2026-03-05')
+  await expect(page.getByText('2026-03-05')).toHaveCount(0)
+})
+
+test('Can I have…?: a Helpful pairing says when it was reviewed', async ({ page }) => {
+  await setGraphPairingReviewed(page, '2026-03-05')
+  await addMeds(page, ONE_MEDICATION_WITH_PAIRINGS)
+  const food = page.getByLabel('Can I have…?')
+  await food.fill('a meal')
+  await food.press('Enter')
+  const row = page
+    .getByRole('region', { name: 'Check a food' })
+    .locator('li.irow--pairing', { hasText: 'Metformin' })
+  await expect(row).toBeVisible()
+  const more = await openDetails(row)
+  await expect(more.getByText('Reviewed on March 5, 2026', { exact: true })).toBeVisible()
+  await expect(more.locator('time')).toHaveAttribute('datetime', '2026-03-05')
+  await expect(page.getByText('2026-03-05')).toHaveCount(0)
 })
