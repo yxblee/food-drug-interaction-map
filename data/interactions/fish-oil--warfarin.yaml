@@ -20,6 +20,9 @@ citations:
     title: "Effects of Marine Fish Oils on the Anticoagulation Status of Patients Receiving Chronic Warfarin Therapy."
     url: "https://pubmed.ncbi.nlm.nih.gov/10767122/"
     pmid: "10767122"
+  - type: "guideline"
+    title: "NIH Office of Dietary Supplements: Omega-3 Fatty Acids fact sheet for health professionals (Interactions with Medications)"
+    url: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/"
 status: approved
 source: curated
 reviewed_at: 2026-11-23
