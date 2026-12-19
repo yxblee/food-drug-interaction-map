@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { GraphPayload, Kind } from '@fdi/schema'
 import { buildIndex, nodeKey, splitKey } from '@fdi/schema/domain'
 import { AboutData } from './about/AboutData.tsx'
@@ -96,6 +96,7 @@ export function App() {
     update({ tab: 'meds' }, { push: true })
   }
 
+  const clearAsked = useCallback(() => setAskedFood(null), [])
   const askFood = (id: string) => {
     setAskedFood(id)
     update({ tab: 'meds' }, { push: true })
@@ -206,7 +207,7 @@ export function App() {
               notChecked={notChecked}
               setNotChecked={setNotChecked}
               askedFood={askedFood}
-              onAskedFood={() => setAskedFood(null)}
+              onAskedFood={clearAsked}
               onOpenDrug={(id) => openNode(nodeKey('drug', id))}
               onOpenFood={(id) => openNode(nodeKey('food', id))}
               onSeeOnMap={() => {

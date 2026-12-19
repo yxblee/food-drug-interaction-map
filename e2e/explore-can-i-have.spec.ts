@@ -37,6 +37,8 @@ test('Can I have <Food>? opens My meds answering that Food, focus on the answer'
   await expect(answer).toContainText('Grapefruit')
   await expect(answer).toContainText('interacts with Lovastatin')
   await expect(answer).toBeFocused()
+  // A visible focus ring on the answer after a keyboard activation.
+  expect(await answer.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
   await expect(check(page).getByRole('status')).toHaveCount(1)
   // The Medication list never enters the URL.
   expect(page.url()).not.toMatch(/lovastatin/i)
@@ -90,6 +92,10 @@ test('asking a second Food answers that one; My meds is axe clean after an ask',
   await ask(page).click()
   await expect(check(page).getByRole('status')).toContainText('Grapefruit')
 
+  // The same session, again: Explore -> My meds -> Explore -> My meds.
+  await page.goBack()
+  await ask(page).click()
+  await expect(check(page).getByRole('status')).toBeFocused()
   await page.goBack()
   await page.goto('./?view=2d&node=food:alcohol')
   await ask(page, 'Alcohol').click()

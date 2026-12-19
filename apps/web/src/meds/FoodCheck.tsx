@@ -53,9 +53,10 @@ export function FoodCheck({
   if (asked && picked?.id !== asked.id) setPicked({ id: asked.id, matched: asked.name })
   useEffect(() => {
     if (!askedFood) return
-    answer.current?.focus()
+    // An id the graph does not know picks nothing: leave focus where it is.
+    if (asked) answer.current?.focus()
     onAskedFood?.()
-  }, [askedFood, onAskedFood])
+  }, [askedFood, asked, onAskedFood])
 
   // A "Copied" notice belongs to the answer it was made for.
   useEffect(() => setCopyNotice(''), [picked, meds, notChecked])
