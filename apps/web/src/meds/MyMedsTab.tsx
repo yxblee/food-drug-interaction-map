@@ -38,6 +38,8 @@ export interface MyMedsTabProps {
   onSeeOnMap: () => void
   onOpenDrug: (id: string) => void
   onOpenFood: (id: string) => void
+  askedFood?: string | null
+  onAskedFood?: () => void
 }
 
 export function MyMedsTab({
@@ -53,6 +55,8 @@ export function MyMedsTab({
   onSeeOnMap,
   onOpenDrug,
   onOpenFood,
+  askedFood,
+  onAskedFood,
 }: MyMedsTabProps) {
   const ix = useMemo(() => buildIndex(graph.nodes, graph.interactions, graph.pairings), [graph])
   // The visit is recorded once per mount; the same day returns the same previous visit.
@@ -551,6 +555,8 @@ export function MyMedsTab({
           notChecked={notChecked}
           helps={helps}
           onOpenFood={onOpenFood}
+          askedFood={askedFood}
+          onAskedFood={onAskedFood}
         />
       </div>
     </div>
