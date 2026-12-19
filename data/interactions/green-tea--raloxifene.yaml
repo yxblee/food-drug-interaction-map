@@ -1,0 +1,34 @@
+id: green-tea--raloxifene
+food: green-tea
+drug: raloxifene
+mechanisms:
+  - reduced-absorption
+severity: monitor
+effect: decreases
+summary: Drinking green tea with raloxifene lowered the amount of the drug in the
+  blood by about 40% in a small human study.
+advice: If you take raloxifene for osteoporosis and drink green tea regularly,
+  tell your prescriber or pharmacist so they can judge whether your treatment
+  needs a closer look. The study did not test whether spacing the tea and the
+  tablet apart avoids the drop.
+details: In 16 healthy adults, a 60 mg raloxifene dose was taken with water, then
+  with green tea once, then after four days of daily green tea. Both times, total
+  raloxifene exposure over four days fell to about 60% of the water baseline. The
+  drug's half-life and the ratio of its breakdown products to the parent drug did
+  not change, so less drug probably got into the blood rather than being cleared
+  faster. Green tea blocked 10 of 16 drug transporters tested in lab cells, but the
+  authors could not pin down the exact cause. They suggested that people taking
+  raloxifene may be told about the risk of drinking green tea with it. NCCIH
+  notes the interaction but gives no dosing advice.
+citations:
+  - type: guideline
+    title: "Green Tea: Usefulness and Safety (NCCIH)"
+    url: "https://www.nccih.nih.gov/health/green-tea"
+  - type: study
+    title: Co-consuming green tea with raloxifene decreases raloxifene systemic
+      exposure in healthy adult participants.
+    url: https://pubmed.ncbi.nlm.nih.gov/37639334/
+    pmid: "37639334"
+status: approved
+source: ods
+reviewed_at: 2026-12-18
