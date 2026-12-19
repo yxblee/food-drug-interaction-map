@@ -157,7 +157,11 @@ export function FoodCheck({
       )}
       {food && navigator.clipboard && (
         <div className="foodcheck__actions">
-          <button className="pill-button" onClick={copy}>
+          <button
+            className="pill-button"
+            aria-label={`Copy answer for ${food.name}`}
+            onClick={copy}
+          >
             <PillLabel>Copy</PillLabel>
           </button>
           {/* aria-live, not role="status": the answer above is the one status in this section. */}

@@ -71,3 +71,17 @@ test('Copy on Can I have…? is absent before a Food is picked', async ({ page }
     page.getByRole('region', { name: 'Check a food' }).getByRole('button', { name: 'Copy' }),
   ).toHaveCount(0)
 })
+
+test('the two Copy buttons have distinct accessible names that start with "Copy"', async ({
+  page,
+}) => {
+  await pick(page, ['sildenafil'], 'grapefruit')
+  const names = await page
+    .getByRole('button', { name: /^Copy/ })
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim()))
+  expect(names).toEqual(['Copy Foods to watch', 'Copy answer for Grapefruit'])
+  await expect(page.getByRole('button', { name: 'Copy Foods to watch', exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Copy answer for Grapefruit', exact: true }),
+  ).toBeVisible()
+})
