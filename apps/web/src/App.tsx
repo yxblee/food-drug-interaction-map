@@ -24,6 +24,8 @@ export function App() {
   const [mapNote, setMapNote] = useState('')
   const focusMap = useRef(false)
   const focusMeds = useRef(false)
+  // A Food asked from its Explore panel; never in the URL, cleared once FoodCheck has taken it.
+  const [askedFood, setAskedFood] = useState<string | null>(null)
   const {
     meds,
     setMeds,
@@ -91,6 +93,11 @@ export function App() {
 
   const openMeds = () => {
     focusMeds.current = true
+    update({ tab: 'meds' }, { push: true })
+  }
+
+  const askFood = (id: string) => {
+    setAskedFood(id)
     update({ tab: 'meds' }, { push: true })
   }
 
@@ -185,6 +192,7 @@ export function App() {
               meds={meds}
               addMed={(id) => setMeds((m) => (m.includes(id) ? m : [...m, id]))}
               openMeds={openMeds}
+              askFood={askFood}
             />
           ) : (
             <MyMedsTab
@@ -197,6 +205,8 @@ export function App() {
               setBrands={setBrands}
               notChecked={notChecked}
               setNotChecked={setNotChecked}
+              askedFood={askedFood}
+              onAskedFood={() => setAskedFood(null)}
               onOpenDrug={(id) => openNode(nodeKey('drug', id))}
               onOpenFood={(id) => openNode(nodeKey('food', id))}
               onSeeOnMap={() => {

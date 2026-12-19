@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
 import { groupTerm, nodeKey, searchNodes, type Index } from '@fdi/schema/domain'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
@@ -18,6 +18,8 @@ export function FoodCheck({
   notChecked,
   helps,
   onOpenFood,
+  askedFood,
+  onAskedFood,
 }: {
   graph: GraphPayload
   ix: Index
@@ -25,6 +27,9 @@ export function FoodCheck({
   notChecked: string[]
   helps: DrugPairings[]
   onOpenFood: (id: string) => void
+  /** A Food picked on its Explore panel: answered at once, answer focused. */
+  askedFood?: string | null
+  onAskedFood?: () => void
 }) {
   const [query, setQuery] = useState('')
   const [copyNotice, setCopyNotice] = useState('')
@@ -41,6 +46,16 @@ export function FoodCheck({
   const mixed = warnings.some((w) =>
     w.affected.some((h) => h.interaction.severity !== warnings[0].severity),
   )
+
+  const answer = useRef<HTMLParagraphElement>(null)
+  // A Food asked from Explore is picked during render (no flash of the old answer), then focused.
+  const asked = askedFood ? ix.nodes.get(nodeKey('food', askedFood)) : undefined
+  if (asked && picked?.id !== asked.id) setPicked({ id: asked.id, matched: asked.name })
+  useEffect(() => {
+    if (!askedFood) return
+    answer.current?.focus()
+    onAskedFood?.()
+  }, [askedFood, onAskedFood])
 
   // A "Copied" notice belongs to the answer it was made for.
   useEffect(() => setCopyNotice(''), [picked, meds, notChecked])
@@ -89,7 +104,7 @@ export function FoodCheck({
       >
         {options.length === 0 && !!query.trim() && <NoMatch hint="Check the spelling." />}
       </Combobox>
-      <p role="status" className="meds__status">
+      <p ref={answer} tabIndex={-1} role="status" className="meds__status">
         {food && (
           <>
             {meds.length === 0 ? (
