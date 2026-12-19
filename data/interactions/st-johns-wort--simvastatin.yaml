@@ -1,0 +1,20 @@
+id: st-johns-wort--simvastatin
+food: st-johns-wort
+drug: simvastatin
+mechanisms: [cyp3a4-induction]
+severity: caution
+effect: decreases
+summary: "St. John's wort can lower the cholesterol-lowering effect of simvastatin."
+advice: "Do not start or stop St. John's wort without talking to your prescriber. If you do change it, expect your cholesterol to be rechecked and your dose possibly adjusted."
+details: "NCCIH lists simvastatin among the medicines St. John's wort can weaken. Simvastatin is cleared by the liver enzyme CYP3A4, which St. John's wort can increase, so less simvastatin may reach the blood. In a randomized crossover study of 24 people with high cholesterol on a stable simvastatin dose, 4 weeks of a St. John's wort product raised average LDL cholesterol from 2.30 to 2.72 mmol/L compared with a multivitamin; the authors advised against giving St. John's wort products to people taking simvastatin."
+citations:
+  - type: "guideline"
+    title: "St. John's Wort: Usefulness and Safety (NCCIH)"
+    url: "https://www.nccih.nih.gov/health/st-johns-wort"
+  - type: "study"
+    title: "Effects of treatment with a commercially available St John's Wort product (Movina) on cholesterol levels in patients with hypercholesterolemia treated with simvastatin (Scand J Prim Health Care 2007)"
+    url: "https://pubmed.ncbi.nlm.nih.gov/17846933/"
+    pmid: "17846933"
+status: approved
+source: curated
+reviewed_at: 2026-12-19
