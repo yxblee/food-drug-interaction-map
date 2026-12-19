@@ -19,7 +19,6 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
   {
     name: 'My meds list',
     async open(page) {
-      await page.goto('./?tab=meds')
       await addMeds(page, ['warfarin', 'metformin'])
       await expect(page.getByRole('heading', { name: 'Foods to watch' })).toBeVisible()
     },
@@ -27,7 +26,6 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
   {
     name: 'My meds, opened row',
     async open(page) {
-      await page.goto('./?tab=meds')
       await addMeds(page, ['warfarin'])
       await expect(page.getByRole('heading', { name: 'Foods to watch' })).toBeVisible()
       await page
@@ -39,7 +37,6 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
   {
     name: 'Can I have…?',
     async open(page) {
-      await page.goto('./?tab=meds')
       await addMeds(page, ['metformin'])
       const food = page.getByLabel('Can I have…?')
       await food.fill('a meal')
@@ -113,7 +110,6 @@ for (const screen of screens) {
 }
 
 test('default size keeps today’s computed sizes', async ({ page }) => {
-  await page.goto('./?tab=meds')
   await addMeds(page, ['warfarin'])
   await expect(page.getByRole('heading', { name: 'Foods to watch' })).toBeVisible()
   const px = (sel: string) =>
