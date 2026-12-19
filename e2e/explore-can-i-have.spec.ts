@@ -25,7 +25,9 @@ test('Can I have <Food>? opens My meds answering that Food, focus on the answer'
   await openFoodPanel(page)
 
   const button = ask(page)
-  expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  const box = (await button.boundingBox())!
+  expect(box.height).toBeGreaterThanOrEqual(44)
+  expect(box.width).toBeGreaterThanOrEqual(44)
   await button.focus()
   await expect(button).toBeFocused()
   await button.press('Enter')
@@ -75,6 +77,27 @@ test('the Food panel with the action is axe clean', async ({ page }) => {
   await expect(ask(page)).toBeVisible()
   const { violations } = await new AxeBuilder({ page })
     .include('.panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(violations).toEqual([])
+})
+
+test('asking a second Food answers that one; My meds is axe clean after an ask', async ({
+  page,
+}) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+
+  await page.goBack()
+  await page.goto('./?view=2d&node=food:alcohol')
+  await ask(page, 'Alcohol').click()
+  const answer = check(page).getByRole('status')
+  await expect(answer).toContainText('Alcohol')
+  await expect(answer).not.toContainText('Grapefruit')
+  await expect(answer).toBeFocused()
+  const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
   expect(violations).toEqual([])
