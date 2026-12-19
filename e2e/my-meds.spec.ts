@@ -546,7 +546,7 @@ test.describe('Copy', () => {
     page,
   }) => {
     await page.goto('./?tab=meds')
-    const copy = page.getByRole('button', { name: 'Copy' })
+    const copy = page.getByRole('button', { name: 'Copy Foods to watch' })
     const input = page.getByLabel('Add a medication')
     for (const med of ['warfarin', 'simvastatin']) {
       await input.fill(med)
@@ -569,7 +569,7 @@ test.describe('Copy', () => {
     await page.getByLabel('Add a medication').fill('warfarin')
     await page.getByLabel('Add a medication').press('Enter')
     await expect(page.getByRole('button', { name: 'Print' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Copy' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Copy Foods to watch' })).toHaveCount(0)
   })
 })
 
@@ -700,7 +700,7 @@ test('the removal Undo goes away after ten seconds, and does not hide other noti
   const status = page.locator('.meds__status').first()
 
   await page.getByRole('button', { name: 'Remove Simvastatin' }).click()
-  await page.getByRole('button', { name: 'Copy' }).click()
+  await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
   await expect(status).toHaveText('Copied to clipboard. Simvastatin removed · Undo')
 
   await page.clock.runFor(10_000)

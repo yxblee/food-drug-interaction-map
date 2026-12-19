@@ -17,7 +17,7 @@ test('Copy on Can I have…? copies the Food, Medication, Severity, advice and d
   page,
 }) => {
   const check = await pick(page, ['sildenafil'], 'grapefruit')
-  await check.getByRole('button', { name: 'Copy' }).click()
+  await check.getByRole('button', { name: 'Copy answer for' }).click()
   await expect(
     check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' }),
   ).toBeVisible()
@@ -34,7 +34,7 @@ test('Copy on Can I have…? lists a Helpful pairing, without a Severity, and na
   page,
 }) => {
   const check = await pick(page, ['metformin'], 'a meal')
-  await check.getByRole('button', { name: 'Copy' }).click()
+  await check.getByRole('button', { name: 'Copy answer for' }).click()
   await expect(
     check.locator('.foodcheck__notice').filter({ hasText: 'Copied to clipboard' }),
   ).toBeVisible()
@@ -49,7 +49,7 @@ test('Copy on Can I have…? lists a Helpful pairing, without a Severity, and na
 test('Can I have…? keeps one status, and Copy notice is a polite live region', async ({ page }) => {
   const check = await pick(page, ['sildenafil'], 'grapefruit')
   await expect(check.getByRole('status')).toHaveCount(1)
-  await check.getByRole('button', { name: 'Copy' }).click()
+  await check.getByRole('button', { name: 'Copy answer for' }).click()
   await expect(check.getByRole('status')).toHaveCount(1)
   await expect(check.locator('.foodcheck__notice')).toHaveAttribute('aria-live', 'polite')
   await expect(check.locator('.foodcheck__notice')).toHaveText('Copied to clipboard')
@@ -57,7 +57,7 @@ test('Can I have…? keeps one status, and Copy notice is a polite live region',
 
 test('Copy on Can I have…? is at least 44 px square and hidden in print', async ({ page }) => {
   const check = await pick(page, ['sildenafil'], 'grapefruit')
-  const copy = check.getByRole('button', { name: 'Copy' })
+  const copy = check.getByRole('button', { name: 'Copy answer for' })
   const box = (await copy.boundingBox())!
   expect(box.width).toBeGreaterThanOrEqual(44)
   expect(box.height).toBeGreaterThanOrEqual(44)
@@ -68,6 +68,22 @@ test('Copy on Can I have…? is at least 44 px square and hidden in print', asyn
 test('Copy on Can I have…? is absent before a Food is picked', async ({ page }) => {
   await addMeds(page, ['sildenafil'])
   await expect(
-    page.getByRole('region', { name: 'Check a food' }).getByRole('button', { name: 'Copy' }),
+    page
+      .getByRole('region', { name: 'Check a food' })
+      .getByRole('button', { name: 'Copy answer for' }),
   ).toHaveCount(0)
+})
+
+test('the two Copy buttons have distinct accessible names that start with "Copy"', async ({
+  page,
+}) => {
+  await pick(page, ['sildenafil'], 'grapefruit')
+  const names = await page
+    .getByRole('button', { name: /^Copy/ })
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim()))
+  expect(names).toEqual(['Copy Foods to watch', 'Copy answer for Grapefruit'])
+  await expect(page.getByRole('button', { name: 'Copy Foods to watch', exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Copy answer for Grapefruit', exact: true }),
+  ).toBeVisible()
 })

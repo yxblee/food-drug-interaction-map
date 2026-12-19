@@ -12,7 +12,7 @@ async function copyFor(page: Page, meds: string[]) {
     await input.fill(med)
     await input.press('Enter')
   }
-  await page.getByRole('button', { name: 'Copy' }).click()
+  await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
   return page.evaluate(() => navigator.clipboard.readText())
 }
@@ -41,7 +41,7 @@ test('Copy follows "Show foods for": a narrowed list leaves out another Medicati
     await input.press('Enter')
   }
   await page.getByLabel('Show foods for').selectOption({ label: 'Linezolid' })
-  await page.getByRole('button', { name: 'Copy' }).click()
+  await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Copied to clipboard' })).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).not.toContain('Metformin with')

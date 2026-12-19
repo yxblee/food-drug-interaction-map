@@ -422,6 +422,7 @@ export function MyMedsTab({
           {navigator.clipboard && (
             <button
               className="pill-button"
+              aria-label="Copy Foods to watch"
               disabled={warnings.length === 0 && notChecked.length === 0}
               onClick={copyWarnings}
             >
