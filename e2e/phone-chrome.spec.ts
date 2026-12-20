@@ -83,6 +83,10 @@ test('360x740: Drug panel shows the first Severity badge above the fold', async 
   const box = (await badge.boundingBox())!
   // 40px margin: CI fonts render about 20px taller than local ones.
   expect(box.y + box.height).toBeLessThanOrEqual(740 - 40)
+  // The heading badge sits about 29px above the panel's bottom edge at this layout, so the
+  // panel bound takes no margin: it only checks the badge is not clipped by the panel.
+  const panel = (await page.locator('.panel').boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(panel.y + panel.height)
 })
 
 test('Drug panel shows the NLM attribution once, naming each linked source', async ({ page }) => {
