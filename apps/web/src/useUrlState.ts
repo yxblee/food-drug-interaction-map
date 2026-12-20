@@ -29,7 +29,7 @@ export function useUrlState(): [
         const qs = encode(next)
         const url = qs ? `?${qs}` : location.pathname
         if (opts.push) history.pushState(opts.state ?? null, '', url)
-        else history.replaceState(null, '', url)
+        else history.replaceState(history.state, '', url)
         if ('tint' in patch) {
           try {
             safeStorage()?.setItem(TINT_KEY, next.tint ? '1' : '0')

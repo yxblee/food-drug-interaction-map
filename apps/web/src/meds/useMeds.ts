@@ -90,7 +90,7 @@ export function useMeds(graph: GraphPayload | null) {
     setState((s) => (s ? { ...s, ids: update(s.ids) } : s))
   /** Either answer removes the fragment, so a reload never asks again. */
   const resolveShared = (add: boolean) => {
-    history.replaceState(null, '', location.pathname + location.search)
+    history.replaceState(history.state, '', location.pathname + location.search)
     setState((s) =>
       s
         ? { ...s, ids: add && s.shared ? mergeShared(s.ids, s.shared.ids) : s.ids, shared: null }

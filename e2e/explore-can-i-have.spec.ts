@@ -145,3 +145,34 @@ test('an unknown Food in the history entry picks nothing and moves no focus', as
   await expect(check(page).getByRole('status')).not.toContainText('no-such-food')
   await expect(check(page).getByRole('status')).not.toBeFocused()
 })
+
+test("a Food picked by hand after arriving is replaced by the entry's Food on Back then Forward", async ({
+  page,
+}) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  const input = page.getByLabel('Can I have…?')
+  await input.fill('Alcohol')
+  await input.press('Enter')
+  await expect(check(page).getByRole('status')).toContainText('Alcohol')
+
+  await page.goBack()
+  await page.goForward()
+  // The history entry carries the Food that was asked from Explore.
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  await expect(check(page).getByRole('status')).toBeFocused()
+})
+
+test('two Back then Forward cycles restore the asked Food each time', async ({ page }) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  await page.goBack()
+  await page.goForward()
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  await page.goBack()
+  await page.goForward()
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  await expect(check(page).getByRole('status')).toBeFocused()
+})
