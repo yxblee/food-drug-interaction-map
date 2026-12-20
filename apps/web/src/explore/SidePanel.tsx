@@ -24,6 +24,7 @@ interface Props {
   meds: string[]
   onAddMed: (id: string) => void
   onOpenMeds: () => void
+  onAskFood: (id: string) => void
 }
 
 type Load = { key: string; detail?: NodeDetail; error?: boolean }
@@ -39,6 +40,7 @@ export function SidePanel({
   meds,
   onAddMed,
   onOpenMeds,
+  onAskFood,
 }: Props) {
   const [load, setLoad] = useState<Load>({ key: nodeKey })
   const [kind, id] = splitKey(nodeKey)
@@ -168,6 +170,13 @@ export function SidePanel({
             </p>
           )}
           {kind === 'food' && <p className="mono-label">{(entity as Food).category}</p>}
+          {kind === 'food' && (
+            <div className="panel__meds">
+              <button className="pill-button" onClick={() => onAskFood(id)}>
+                <PillLabel>{`Can I have ${d.node.name}?`}</PillLabel>
+              </button>
+            </div>
+          )}
           {kind === 'mechanism' && <p>{(entity as Mechanism).explanation}</p>}
           <div className="panel__meta">
             {d.node.aliases.length > 0 && (

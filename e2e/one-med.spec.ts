@@ -84,7 +84,7 @@ test('Copy and the printed page name the Medications covered', async ({ page, co
   await addMeds(page, DEFAULT_MEDS)
   const head = page.locator('.meds__printhead')
   const copied = async () => {
-    await page.getByRole('button', { name: 'Copy' }).click()
+    await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
     await expect(page.getByText('Copied to clipboard')).toBeVisible()
     return page.evaluate(() => navigator.clipboard.readText())
   }
@@ -110,7 +110,7 @@ test('Copy and Print name not-checked entries, even when narrowed to one Medicat
   await addMeds(page, ['simvastatin', 'warfarin', 'Eliquis', 'Zzyzxine'])
   await picker(page).selectOption('warfarin')
   const line = 'Not checked (not in our dataset): Eliquis, Zzyzxine.'
-  await page.getByRole('button', { name: 'Copy' }).click()
+  await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
   await expect(page.getByText('Copied to clipboard')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     `Medications covered: Warfarin only.\n${line}`,
@@ -128,7 +128,7 @@ test('a list of only not-checked names can still be copied and printed', async (
   await page.getByLabel('Add a medication').fill('Zzyzxine')
   await page.getByLabel('Add a medication').press('Enter')
   const line = 'Not checked (not in our dataset): Zzyzxine.'
-  await page.getByRole('button', { name: 'Copy' }).click()
+  await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
   await expect(page.getByText('Copied to clipboard')).toBeVisible()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).toContain(line)

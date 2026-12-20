@@ -28,6 +28,7 @@ export interface ExploreTabProps {
   meds: string[]
   addMed: (id: string) => void
   openMeds: () => void
+  askFood: (id: string) => void
 }
 
 export function ExploreTab({
@@ -40,6 +41,7 @@ export function ExploreTab({
   meds,
   addMed,
   openMeds,
+  askFood,
 }: ExploreTabProps) {
   // Search, browsing and highlighting all work within what the graph currently shows.
   const nodes = useMemo(
@@ -210,6 +212,7 @@ export function ExploreTab({
           meds={meds}
           onAddMed={addMed}
           onOpenMeds={openMeds}
+          onAskFood={askFood}
         />
       )}
     </div>

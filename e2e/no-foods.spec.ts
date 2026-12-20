@@ -52,7 +52,7 @@ for (const size of [
     test("Copy names them in the screen's words", async ({ page, context }) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
       await open(page, ['warfarin', 'adenosine'])
-      await page.getByRole('button', { name: 'Copy' }).click()
+      await page.getByRole('button', { name: 'Copy Foods to watch' }).click()
       const text = await page.evaluate(() => navigator.clipboard.readText())
       expect(text).toContain(
         "\n\nNo Foods to watch in our dataset for Adenosine. Our dataset is not exhaustive. Ask your pharmacist if you're unsure.",

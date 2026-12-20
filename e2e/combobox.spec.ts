@@ -232,7 +232,7 @@ test('My meds: Tab from the last chip lands on Clear all; remove buttons never o
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Print' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Copy' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Copy Foods to watch' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Share link' })).toBeFocused()
   await expect(page.locator('.meds__actions .pill-label')).toHaveCount(5)
