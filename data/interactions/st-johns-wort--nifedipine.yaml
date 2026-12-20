@@ -5,8 +5,8 @@ mechanisms: [cyp3a4-induction]
 severity: avoid
 effect: decreases
 summary: "St. John's wort can lower nifedipine levels and make it work less well."
-advice: "Avoid taking St. John's wort with nifedipine. If you already use it, talk to your prescriber before starting or stopping it, as you may need a different blood pressure medicine or a dose change."
-details: "Nifedipine is broken down by the liver and gut enzyme CYP3A4, and St. John's wort speeds that enzyme up, so less nifedipine reaches the blood. A nifedipine extended-release label says St. John's wort is an inducer of CYP3A and may decrease exposure to nifedipine, and that other blood pressure treatment should be considered if St. John's wort is needed. The same label lists St. John's wort among strong CYP3A inducers that reduce nifedipine's bioavailability and efficacy, and says nifedipine should not be used with strong CYP3A inducers. The Procardia XL label advises avoiding any known CYP3A4 inducer. The MedlinePlus nifedipine page lists St. John's wort among the herbal products that may interact."
+advice: "Avoid taking St. John's wort with nifedipine. If you already use it, talk to your prescriber before starting or stopping it, as you may need a different blood pressure medicine."
+details: "Nifedipine is broken down by the liver and gut enzyme CYP3A4, and St. John's wort speeds that enzyme up, so less nifedipine reaches the blood. A nifedipine extended-release label says St. John's wort is an inducer of CYP3A and may decrease exposure to nifedipine, and that other blood pressure treatment should be considered if St. John's wort is needed. It also lists St. John's wort among strong CYP3A inducers that reduce nifedipine's bioavailability and efficacy, and says nifedipine should not be used with strong CYP3A inducers. The MedlinePlus nifedipine page lists St. John's wort among the herbal products that may interact."
 citations:
   - type: "label"
     title: "NIFEDIPINE TABLET, EXTENDED RELEASE [INGENUS PHARMACEUTICALS, LLC]"
