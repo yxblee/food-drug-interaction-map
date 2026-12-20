@@ -77,7 +77,10 @@ test('360x740: Drug panel shows the first Severity badge above the fold', async 
   await expect(links).toHaveCount(2)
   const [a, b] = await links.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))
   expect(a).toBe(b) // one row
-  const badge = page.locator('.panel .panel__sev .badge').first()
+  // With two or more Severity groups the Jump nav (its own Severity badges) sits above the first group;
+  // the first badge in DOM order is then the nav's, otherwise the first group's heading badge.
+  await expect(page.locator('.panel .jump')).toHaveCount(1) // pin the two-group shape this guards
+  const badge = page.locator('.panel .jump .badge, .panel .panel__sev .badge').first()
   await expect(badge).toBeVisible()
   const box = (await badge.boundingBox())!
   // 40px margin: CI fonts render about 20px taller than local ones.
