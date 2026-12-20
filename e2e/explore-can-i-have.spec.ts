@@ -108,3 +108,71 @@ test('asking a second Food answers that one; My meds is axe clean after an ask',
     .analyze()
   expect(violations).toEqual([])
 })
+
+test('Back then Forward brings back the answer, focus on it, URL free of the Food', async ({
+  page,
+}) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  const url = page.url()
+
+  await page.goBack()
+  await expect(page.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true')
+  await page.goForward()
+  await expect(page.getByRole('tab', { name: 'My meds' })).toHaveAttribute('aria-selected', 'true')
+  const answer = check(page).getByRole('status')
+  await expect(answer).toContainText('Grapefruit')
+  await expect(answer).toContainText('interacts with Lovastatin')
+  await expect(answer).toBeFocused()
+  await expect(check(page).getByRole('status')).toHaveCount(1)
+  expect(page.url()).toBe(url)
+  expect(new URL(page.url()).search).not.toMatch(/lovastatin|ask|check/i)
+})
+
+test('an unknown Food in the history entry picks nothing and moves no focus', async ({ page }) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  await page.goBack()
+  await page.evaluate(() => {
+    history.pushState({ askedFood: 'no-such-food' }, '', '?tab=meds&view=2d')
+    dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
+  })
+  await expect(page.getByRole('tab', { name: 'My meds' })).toHaveAttribute('aria-selected', 'true')
+  await expect(check(page).getByRole('status')).toHaveCount(1)
+  await expect(check(page).getByRole('status')).not.toContainText('no-such-food')
+  await expect(check(page).getByRole('status')).not.toBeFocused()
+})
+
+test("a Food picked by hand after arriving is replaced by the entry's Food on Back then Forward", async ({
+  page,
+}) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  const input = page.getByLabel('Can I have…?')
+  await input.fill('Alcohol')
+  await input.press('Enter')
+  await expect(check(page).getByRole('status')).toContainText('Alcohol')
+
+  await page.goBack()
+  await page.goForward()
+  // The history entry carries the Food that was asked from Explore.
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  await expect(check(page).getByRole('status')).toBeFocused()
+})
+
+test('two Back then Forward cycles restore the asked Food each time', async ({ page }) => {
+  await addMed(page, 'lovastatin')
+  await openFoodPanel(page)
+  await ask(page).click()
+  await page.goBack()
+  await page.goForward()
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  await page.goBack()
+  await page.goForward()
+  await expect(check(page).getByRole('status')).toContainText('Grapefruit')
+  await expect(check(page).getByRole('status')).toBeFocused()
+})

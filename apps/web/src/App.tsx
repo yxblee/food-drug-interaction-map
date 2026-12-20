@@ -96,10 +96,16 @@ export function App() {
     update({ tab: 'meds' }, { push: true })
   }
 
+  // Back/Forward restore the Food with the history entry (state, never the URL).
+  useEffect(() => {
+    const onPop = () => setAskedFood(history.state?.askedFood ?? null)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
   const clearAsked = useCallback(() => setAskedFood(null), [])
   const askFood = (id: string) => {
     setAskedFood(id)
-    update({ tab: 'meds' }, { push: true })
+    update({ tab: 'meds' }, { push: true, state: { askedFood: id } })
   }
 
   // One node's panel on the whole map; the panel takes focus itself when it opens.
