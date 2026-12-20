@@ -6,7 +6,7 @@ severity: caution
 effect: decreases
 summary: "St. John's wort can lower phenytoin levels and make it work less well."
 advice: "Do not start or stop St. John's wort without talking to your prescriber. If you do change it, expect your phenytoin blood levels to be checked."
-details: "NCCIH names phenytoin among the seizure medicines St. John's wort can weaken. The Dilantin label lists St. John's wort among the drugs that may decrease phenytoin levels, notes that its induction potency may vary widely based on preparation, and says herbal supplements such as St. John's wort can alter phenytoin levels. The label says phenytoin is mainly broken down by the liver enzyme CYP2C9 and to a lesser extent by CYP2C19, and recommends monitoring phenytoin serum levels when a drug interaction is suspected."
+details: "NCCIH names phenytoin among the seizure medicines St. John's wort can weaken. The Dilantin label lists St. John's wort among the drugs that may decrease phenytoin levels, notes that how strongly it speeds up the body's breakdown of drugs may vary widely between preparations, and says herbal supplements such as St. John's wort can alter phenytoin levels. The label says phenytoin is mainly broken down by the liver enzyme CYP2C9 and to a lesser extent by CYP2C19, and recommends monitoring phenytoin blood levels when a drug interaction is suspected."
 citations:
   - type: "guideline"
     title: "St. John's Wort: Usefulness and Safety (NCCIH)"
