@@ -2,10 +2,10 @@ id: st-johns-wort--eplerenone
 food: st-johns-wort
 drug: eplerenone
 mechanisms: [cyp3a4-induction]
-severity: minimal
+severity: monitor
 effect: decreases
 summary: "St. John's wort lowered eplerenone levels by about 30% in a label-reported study."
-advice: "No restriction is stated on the label. Tell your prescriber if you use St. John's wort, and do not start or stop it without asking."
+advice: "The label does not say to avoid St. John's wort. Tell your prescriber if you use it, and do not start or stop it without asking, as eplerenone may work a little less well."
 details: "Eplerenone is broken down by CYP3A4, which St. John's wort speeds up. The Inspra label calls St. John's wort a CYP3A inducer that caused a small (about 30%) decrease in eplerenone exposure (AUC), and gives no instruction to avoid it. The MedlinePlus eplerenone page lists St. John's wort among the herbal products that may interact."
 citations:
   - type: "label"
