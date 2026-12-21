@@ -21,9 +21,7 @@ test('opening, switching and closing a panel, and Back/Forward, follow the title
   await expect(page).toHaveTitle(named('Simvastatin'))
 
   await page.goto('./?view=2d&node=mechanism:cyp3a4-inhibition')
-  const heading = page.getByRole('complementary').getByRole('heading', { level: 2 })
-  await expect(heading).not.toHaveText('…')
-  await expect(page).toHaveTitle(named((await heading.textContent())!.trim()))
+  await expect(page).toHaveTitle(named('CYP3A4 inhibition (gut)'))
 
   await page.getByRole('button', { name: 'Close panel' }).click()
   await expect(page).toHaveTitle(SITE)
@@ -36,6 +34,27 @@ test('changing tab changes the title', async ({ page }) => {
   await expect(page).toHaveTitle(named('My meds'))
   await page.goBack()
   await expect(page).toHaveTitle(named('Grapefruit'))
+  await page.goForward()
+  await expect(page).toHaveTitle(named('My meds'))
+})
+
+test('an id that is not in the Dataset leaves the plain site name', async ({ page }) => {
+  await page.goto('./?view=2d&node=drug:no-such-drug')
+  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible()
+  await expect(page).toHaveTitle(SITE)
+})
+
+test('switching panels in the app, and Back/Forward, follow the title', async ({ page }) => {
+  await page.goto('./?view=2d&node=food:grapefruit')
+  await expect(page).toHaveTitle(named('Grapefruit'))
+  await page.getByRole('button', { name: 'Next food' }).click()
+  await expect.poll(() => page.title()).not.toBe(named('Grapefruit'))
+  const next = await page.title()
+  expect(next).toMatch(/ – Food–Drug Interaction Map$/)
+  await page.getByRole('tab', { name: 'My meds' }).click()
+  await expect(page).toHaveTitle(named('My meds'))
+  await page.goBack()
+  await expect(page).toHaveTitle(next)
   await page.goForward()
   await expect(page).toHaveTitle(named('My meds'))
 })
@@ -62,5 +81,11 @@ test('My meds never puts a Medication, Brand name or asked Food in the title', a
   await expect(page).toHaveTitle(named('My meds'))
   // A Brand name is a Medication too.
   await addMeds(page, ['Zocor'])
+  await expect(page).toHaveTitle(named('My meds'))
+})
+
+test('a Food left in the URL on My meds stays out of the title', async ({ page }) => {
+  await page.goto('./?tab=meds&node=food:grapefruit')
+  await expect(page.getByLabel('Add a medication')).toBeVisible()
   await expect(page).toHaveTitle(named('My meds'))
 })
