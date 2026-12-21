@@ -1,0 +1,30 @@
+id: alcohol--ssris
+food: alcohol
+drug: ssris
+mechanisms: [worse-side-effects-unclear]
+severity: caution
+effect: increases
+summary: "Alcohol can make the side effects of an SSRI worse, and the Prozac and Zoloft labels say not to drink."
+advice: "Ask your prescriber whether any alcohol is safe with your SSRI. Do not drink if your label says not to, as the Prozac and Zoloft labels do."
+details: "The Prozac (fluoxetine) label says not to drink alcohol while using it, and the Zoloft (sertraline) label says not to drink alcohol while you take it. The Zoloft label also reports that in healthy subjects the acute cognitive and psychomotor effects of alcohol were not potentiated by Zoloft. The Celexa (citalopram) label does not carry a do-not-drink line, so it is not cited here. The MedlinePlus pages for fluoxetine, sertraline and citalopram each say alcohol can make the side effects worse. None of these sources says why."
+citations:
+  - type: "label"
+    title: "PROZAC (FLUOXETINE HYDROCHLORIDE) CAPSULE [DISTA PRODUCTS COMPANY]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299"
+    setid: "c88f33ed-6dfb-4c5e-bc01-d8e36dd97299"
+  - type: "label"
+    title: "ZOLOFT (SERTRALINE HYDROCHLORIDE) TABLET, FILM COATED ZOLOFT (SERTRALINE HYDROCHLORIDE) SOLUTION, CONCENTRATE [VIATRIS SPECIALTY LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fda754f6-d0f3-4dce-a17a-927d64f912f7"
+    setid: "fda754f6-d0f3-4dce-a17a-927d64f912f7"
+  - type: "guideline"
+    title: "Fluoxetine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a689006.html"
+  - type: "guideline"
+    title: "Sertraline: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a697048.html"
+  - type: "guideline"
+    title: "Citalopram: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a699001.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21
