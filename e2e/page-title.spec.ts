@@ -50,7 +50,8 @@ test('switching panels in the app, and Back/Forward, follow the title', async ({
   await page.getByRole('button', { name: 'Next food' }).click()
   await expect.poll(() => page.title()).not.toBe(named('Grapefruit'))
   const next = await page.title()
-  expect(next).toMatch(/ – Food–Drug Interaction Map$/)
+  expect(next).toMatch(/\S – Food–Drug Interaction Map$/)
+  expect(next).not.toBe(SITE)
   await page.getByRole('tab', { name: 'My meds' }).click()
   await expect(page).toHaveTitle(named('My meds'))
   await page.goBack()
@@ -87,5 +88,16 @@ test('My meds never puts a Medication, Brand name or asked Food in the title', a
 test('a Food left in the URL on My meds stays out of the title', async ({ page }) => {
   await page.goto('./?tab=meds&node=food:grapefruit')
   await expect(page.getByLabel('Add a medication')).toBeVisible()
+  await expect(page).toHaveTitle(named('My meds'))
+})
+
+test('an asked Food stays out of the My meds title', async ({ page }) => {
+  await addMeds(page, ['simvastatin'])
+  const food = page.getByLabel('Can I have…?')
+  await food.fill('grapefruit')
+  await food.press('Enter')
+  await expect(
+    page.getByRole('region', { name: 'Check a food' }).getByRole('status'),
+  ).toContainText('Grapefruit')
   await expect(page).toHaveTitle(named('My meds'))
 })
