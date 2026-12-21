@@ -1,0 +1,20 @@
+id: alcohol--clozapine
+food: alcohol
+drug: clozapine
+mechanisms: [worse-side-effects-unclear]
+severity: avoid
+effect: increases
+summary: "The clozapine label says not to drink alcohol because it can raise the chance of serious side effects."
+advice: "Do not drink alcohol while taking clozapine. Ask your prescriber or pharmacist if you are unsure about your own situation."
+details: "The clozapine label's patient information says you should not drink alcohol while taking clozapine because it can increase your chances of getting serious side effects. It does not say which side effects or why. The MedlinePlus clozapine page likewise says alcohol can make the side effects from clozapine worse."
+citations:
+  - type: "label"
+    title: "CLOZAPINE TABLET [NORTHSTAR RX LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61fe53d5-ed5c-4e45-9189-709d08d386cb"
+    setid: "61fe53d5-ed5c-4e45-9189-709d08d386cb"
+  - type: "guideline"
+    title: "Clozapine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a691001.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21

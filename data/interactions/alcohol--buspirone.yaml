@@ -1,0 +1,20 @@
+id: alcohol--buspirone
+food: alcohol
+drug: buspirone
+mechanisms: [cns-depression]
+severity: caution
+effect: increases
+summary: "Buspirone's label says formal studies found no added impairment from alcohol, yet advises avoiding alcohol."
+advice: "Avoid alcohol while taking buspirone, as its label and MedlinePlus advise. Ask your prescriber if you are unsure."
+details: "The buspirone label says formal studies of buspirone with alcohol indicate that buspirone does not increase alcohol-induced impairment in motor and mental performance, but it is prudent to avoid using alcohol and buspirone together. MedlinePlus says not to drink alcohol while taking buspirone and that alcohol can add to the drowsiness the medicine causes. The label does not give a cause for its advice; the added drowsiness is MedlinePlus's wording."
+citations:
+  - type: "label"
+    title: "BUSPIRONE HYDROCHLORIDE TABLET [MYLAN PHARMACEUTICALS INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7c9eafb9-9ce1-4b28-900c-8fcb4b23424e"
+    setid: "7c9eafb9-9ce1-4b28-900c-8fcb4b23424e"
+  - type: "guideline"
+    title: "Buspirone: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a688005.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21
