@@ -34,6 +34,8 @@ interface Props {
   hideName?: boolean
   /** The panel this row is shown in: the link opens it there. Defaults to the row's Drug. */
   linkNode?: string
+  /** The row affects a Medication on the person's list: its listed members when the row is on a Drug class, else empty. */
+  yourMeds?: string[]
 }
 
 /** "Sources": a Citation list, one 44px link row each. Shared by Interactions and Helpful pairings. */
@@ -80,6 +82,7 @@ export function InteractionRow({
   collapsible,
   hideName,
   linkNode,
+  yourMeds,
 }: Props) {
   const i = row.interaction
   const [copied, setCopied] = useState('')
@@ -132,6 +135,11 @@ export function InteractionRow({
       {!hideName && (
         <Name className="irow__name" id={grouped ? `ixn-name-${i.id}` : undefined}>
           {names}
+          {yourMeds && (
+            <span className="irow__yours">
+              On your list{yourMeds.length > 0 && `: ${yourMeds.join(', ')}`}
+            </span>
+          )}
         </Name>
       )}
     </>
