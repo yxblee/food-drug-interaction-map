@@ -14,6 +14,7 @@ import { useTheme } from './theme/useTheme.ts'
 import { useUrlState } from './useUrlState.ts'
 import './App.css'
 
+const SITE_NAME = 'Food–Drug Interaction Map'
 const TABS = ['explore', 'meds'] as const
 
 export function App() {
@@ -119,6 +120,18 @@ export function App() {
 
   const selectedKind: Kind | null =
     state.tab === 'explore' && state.node ? splitKey(state.node)[0] : null
+  // The tab, history and screen-reader title names the view. Derived from the URL state and the
+  // Dataset only: on My meds never a node, so no Medication, Brand name or asked Food leaks.
+  const viewName =
+    state.tab === 'meds'
+      ? 'My meds'
+      : state.node && graph
+        ? graph.nodes.find((n) => nodeKey(n.kind, n.id) === state.node)?.name
+        : undefined
+  useEffect(() => {
+    document.title = viewName ? `${viewName} – ${SITE_NAME}` : SITE_NAME
+  }, [viewName])
+
   const palette = useTheme(state.tint, selectedKind)
 
   return (
