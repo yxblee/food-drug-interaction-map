@@ -1,0 +1,20 @@
+id: st-johns-wort--dolutegravir
+food: st-johns-wort
+drug: dolutegravir
+mechanisms: [cyp3a4-induction]
+severity: avoid
+effect: decreases
+summary: "St. John's wort can lower dolutegravir levels, and there is not enough data to say how to adjust the dose."
+advice: "Avoid taking St. John's wort with dolutegravir. If you already use it, talk to your HIV prescriber before starting or stopping it."
+details: "The Tivicay label lists St. John's wort as lowering dolutegravir and says to avoid using them together, because there are not enough data to recommend a dose. The label says dolutegravir is cleared mainly by the enzyme UGT1A1, with some help from CYP3A, and that drugs which induce these enzymes can lower its levels. The MedlinePlus dolutegravir page lists St. John's wort as a herbal product that may interact."
+citations:
+  - type: "label"
+    title: "TIVICAY (DOLUTEGRAVIR SODIUM) TABLET, FILM COATED [VIIV HEALTHCARE COMPANY]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=63df5af3-b8ac-4e76-9830-2dbb340af922"
+    setid: "63df5af3-b8ac-4e76-9830-2dbb340af922"
+  - type: "guideline"
+    title: "Dolutegravir: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a613043.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21
