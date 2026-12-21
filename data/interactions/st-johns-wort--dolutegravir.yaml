@@ -5,7 +5,7 @@ mechanisms: [ugt1a1-induction]
 severity: avoid
 effect: decreases
 summary: "St. John's wort can lower dolutegravir levels, and there is not enough data to say how to adjust the dose."
-advice: "Avoid taking St. John's wort with dolutegravir. If you already use it, talk to your HIV prescriber before starting or stopping it, as lower levels may let the virus resist treatment."
+advice: "Avoid taking St. John's wort with dolutegravir. If you already use it, talk to your HIV prescriber before starting or stopping it."
 details: "The Tivicay label lists St. John's wort as lowering dolutegravir and says to avoid using them together, because there are not enough data to recommend a dose. The label says dolutegravir is cleared mainly by the enzyme UGT1A1, with some help from CYP3A, and that drugs which induce these enzymes can lower its levels. The MedlinePlus dolutegravir page lists St. John's wort as a herbal product that may interact."
 citations:
   - type: "label"
