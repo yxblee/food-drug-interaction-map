@@ -22,6 +22,8 @@ interface Props {
   interactionId?: string | null
   /** The Medication list, as Drug ids. */
   meds: string[]
+  /** Food panels only: Interaction id → what to say it affects on the person's list (see yourMedsByRow). */
+  yourMeds?: Map<string, string[]>
   onAddMed: (id: string) => void
   onOpenMeds: () => void
   onAskFood: (id: string) => void
@@ -38,6 +40,7 @@ export function SidePanel({
   onNotFound,
   interactionId,
   meds,
+  yourMeds,
   onAddMed,
   onOpenMeds,
   onAskFood,
@@ -247,6 +250,7 @@ export function SidePanel({
                               groupSeverity={sev}
                               collapsible={collapsed}
                               linkNode={nodeKey}
+                              yourMeds={yourMeds?.get(row.interaction.id)}
                             />
                           ))}
                         </ul>
