@@ -1,0 +1,20 @@
+id: st-johns-wort--amiodarone
+food: st-johns-wort
+drug: amiodarone
+mechanisms: [cyp3a4-induction]
+severity: avoid
+effect: decreases
+summary: "St. John's wort can lower amiodarone levels."
+advice: "Avoid St. John's wort while taking amiodarone, as the label advises. If you already use it, talk to your prescriber before stopping or changing anything."
+details: "The Pacerone (amiodarone) label lists St. John's wort among the CYP450 inducers that reduce amiodarone levels in the blood, and its patient advice says to avoid St. John's wort. It says amiodarone is broken down by CYP3A and CYP2C8, so inducers change its exposure. The MedlinePlus amiodarone page lists St. John's wort as a herbal product that may interact."
+citations:
+  - type: "label"
+    title: "PACERONE (AMIODARONE HYDROCHLORIDE) TABLET [UPSHER-SMITH LABORATORIES, LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c4ec9b0-13a5-49a8-b57b-b3f64e4316a7"
+    setid: "4c4ec9b0-13a5-49a8-b57b-b3f64e4316a7"
+  - type: "guideline"
+    title: "Amiodarone: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a687009.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21

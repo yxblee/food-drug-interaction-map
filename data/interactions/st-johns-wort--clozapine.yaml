@@ -1,0 +1,20 @@
+id: st-johns-wort--clozapine
+food: st-johns-wort
+drug: clozapine
+mechanisms: [cyp3a4-induction]
+severity: avoid
+effect: decreases
+summary: "St. John's wort can lower clozapine levels and make it work less well."
+advice: "Avoid St. John's wort with clozapine. If you already use it, do not start or stop it without your prescriber, who may need to adjust the clozapine dose."
+details: "The clozapine label names St. John's wort among the strong CYP3A4 inducers that can lower clozapine levels and its effectiveness, and says using clozapine with strong CYP3A4 inducers is not recommended. The label also says the dose may need to change if an inducer is stopped. The MedlinePlus clozapine page lists St. John's wort as a herbal product that may interact."
+citations:
+  - type: "label"
+    title: "CLOZAPINE TABLET [NORTHSTAR RX LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61fe53d5-ed5c-4e45-9189-709d08d386cb"
+    setid: "61fe53d5-ed5c-4e45-9189-709d08d386cb"
+  - type: "guideline"
+    title: "Clozapine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a691001.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21

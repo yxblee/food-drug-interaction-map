@@ -1,0 +1,20 @@
+id: st-johns-wort--rasagiline
+food: st-johns-wort
+drug: rasagiline
+mechanisms: [serotonin-excess]
+severity: avoid
+effect: increases
+summary: "St. John's wort must not be used with rasagiline because of the risk of serotonin syndrome."
+advice: "Do not take St. John's wort with rasagiline. Ask your prescriber before using any herbal product, and seek urgent care for agitation, fever, sweating, tremor or a racing heart."
+details: "The rasagiline label lists St. John's wort as contraindicated, in the group of products that risk serotonin syndrome when combined with rasagiline. The MedlinePlus rasagiline page lists St. John's wort among the herbal products that may interact."
+citations:
+  - type: "label"
+    title: "RASAGILINE TABLET [TEVA PHARMACEUTICALS USA, INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e802c83c-e581-4a11-b83d-1df47120078d"
+    setid: "e802c83c-e581-4a11-b83d-1df47120078d"
+  - type: "guideline"
+    title: "Rasagiline: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a606017.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21

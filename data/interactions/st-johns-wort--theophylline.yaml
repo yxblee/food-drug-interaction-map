@@ -1,0 +1,20 @@
+id: st-johns-wort--theophylline
+food: st-johns-wort
+drug: theophylline
+mechanisms: [reduced-theophylline-levels-unclear]
+severity: avoid
+effect: decreases
+summary: "St. John's wort may lower theophylline levels, and stopping it may raise them to toxic levels."
+advice: "Do not take St. John's wort at the same time as theophylline. If you already take both, do not stop St. John's wort suddenly on your own: ask your prescriber first, because theophylline levels may rise and cause toxicity."
+details: "The theophylline label advises patients that St. John's wort should not be taken at the same time, since it may lower theophylline levels. It adds that people already taking both should check with their healthcare professional before stopping St. John's wort, because theophylline levels may rise and cause toxicity. The label gives no reason for the effect. The MedlinePlus theophylline page lists St. John's wort among the herbal products that may interact."
+citations:
+  - type: "label"
+    title: "THEOPHYLLINE TABLET, EXTENDED RELEASE [TEVA PHARMACEUTICALS, INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=25eabefa-518b-4030-9b72-01ac8b3deba9"
+    setid: "25eabefa-518b-4030-9b72-01ac8b3deba9"
+  - type: "guideline"
+    title: "Theophylline: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a681006.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21
