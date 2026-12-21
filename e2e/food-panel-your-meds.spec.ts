@@ -104,6 +104,8 @@ test('reflows at 320 px with 32 px text, and keeps the mark', async ({ page, isM
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } })
   await page.setViewportSize({ width: 320, height: 640 })
   await openFood(page, 'coffee', ['alendronate'])
+  // CI's fonts run wider than a laptop's: widen the text here so a long Drug class name shows it.
+  await page.addStyleTag({ content: 'aside.panel * { letter-spacing: 0.08em !important }' })
   const mark = marked(page).locator('.irow__yours').first()
   await mark.scrollIntoViewIfNeeded()
   await expect(mark).toBeVisible()
