@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { GraphPayload } from '@fdi/schema'
-import { buildIndex, nodeKey, searchNodes } from '@fdi/schema/domain'
+import { buildIndex, nodeKey, searchNodes, splitKey } from '@fdi/schema/domain'
 import { PillLabel } from '../PillLabel.tsx'
 import { chooseView } from '../graph/chooseView.ts'
 import { GraphView } from '../graph/GraphView.tsx'
@@ -10,6 +10,8 @@ import { computeFocus, filterRenderGraph, toRenderGraph } from '../graph/renderG
 import type { Palette } from '../theme/tokens.ts'
 import type { ViewState } from '../urlState.ts'
 import { browseKeys, stepKey } from './browse.ts'
+import { checkFood } from '../meds/checkMeds.ts'
+import { yourMedsByRow } from './yourMeds.ts'
 import { Legend } from './Legend.tsx'
 import { SidePanel } from './SidePanel.tsx'
 import { Search } from './Search.tsx'
@@ -103,6 +105,12 @@ export function ExploreTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph, base, kept, medsFilter])
   const ix = useMemo(() => buildIndex(graph.nodes, graph.interactions), [graph])
+  // The same on-device check "Can I have…?" answers with; nothing about the list leaves it.
+  const yourMeds = useMemo(() => {
+    if (!selected || !meds.length) return undefined
+    const [kind, id] = splitKey(selected)
+    return kind === 'food' ? yourMedsByRow(checkFood(ix, id, meds)) : undefined
+  }, [ix, selected, meds])
   const matches = useMemo(
     () =>
       state.q.trim()
@@ -210,6 +218,7 @@ export function ExploreTab({
           onClose={close}
           onNotFound={onNotFound}
           meds={meds}
+          yourMeds={yourMeds}
           onAddMed={addMed}
           onOpenMeds={openMeds}
           onAskFood={askFood}

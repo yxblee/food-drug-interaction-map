@@ -461,6 +461,19 @@ h4.irow__name {
   margin: 0;
   font: inherit;
 }
+/* A long unbreakable name ("Bisphosphonates") at 320px with 32px text breaks inside the word rather than past the panel. */
+.irow__head > .irow__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* "On your list": bold text under the name, no fill or border, so it never reads as a Severity badge and survives forced colours as plain text. */
+.irow__yours {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 /* "Copy link to this Interaction": a 44px pill that wraps at 360px, its confirmation beside it. */
 .irow__copy {
   display: flex;
