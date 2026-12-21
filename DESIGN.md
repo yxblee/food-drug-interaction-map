@@ -183,7 +183,7 @@ Each tint is a full six-role palette (paper, ink, muted, line, badge background,
 - **Stone Paper** (`paper`): page background; the default "grey" world.
 - **Bone Surface** (`surface`): raised things ink sits on: inputs, search results, the detail panel, badge backgrounds, unpressed pills.
 - **Weathered Grey** (`muted`): mono labels, secondary text, aliases, footer, placeholders (not the frosted Explore search's, see Frosted Controls), graph labels and unselected nodes; also the outline of every control (inputs, pill buttons), which needs 3:1 non-text contrast.
-- **Hairline** (`line`): 1px dividing rules. Decorative only: never the sole boundary of a control.
+- **Hairline** (`line`): 1px dividing rules. Decorative only: never the sole boundary of a control (under more contrast it is raised to 72% ink, 4.5:1, see More Contrast).
 - Dark mode inverts paper and ink (`paper-dark`, `ink-dark`, …) but keeps badge backgrounds light (`badge-bg-dark`) so the severity inks read the same in both modes.
 
 ### Named Rules

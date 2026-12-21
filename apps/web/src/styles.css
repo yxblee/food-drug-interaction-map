@@ -169,6 +169,18 @@ h3 {
     --btn-border-hover: var(--ink);
     --btn-label: color-mix(in srgb, var(--ink) 88%, var(--paper));
   }
+  /* Borders and notes that do not come from a token. :root raises specificity over their sheets. */
+  :root .irow,
+  :root .irow__cites a {
+    border-top-color: var(--line);
+  }
+  :root .chat__bubble {
+    border-color: var(--line);
+  }
+  :root .meds__sharenote {
+    opacity: 1;
+    color: var(--muted);
+  }
 }
 /* Default padding at zero specificity, so a component's own padding wins whatever order the
    sheets load in (#411). */

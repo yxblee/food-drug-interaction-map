@@ -50,6 +50,15 @@ describe('palettes', () => {
         const frost = mix(p.surface, p.ink, 0.85)
         expect(contrastRatio(mix(p.ink, frost, 0.72), frost)).toBeGreaterThanOrEqual(4.5)
       })
+      it(`${tint}/${mode}: more-contrast mixes reach 7:1 text and 4.5:1 borders`, () => {
+        // Matches the prefers-contrast block in styles.css (muted/btn-label 88%, line/btn-border 72%,
+        // chip-muted 92% paper); sRGB mix approximates the same sRGB mix exactly, oklch not used there.
+        for (const bg of [p.paper, p.surface]) {
+          expect(contrastRatio(mix(p.ink, p.paper, 0.88), bg)).toBeGreaterThanOrEqual(7)
+          expect(contrastRatio(mix(p.ink, p.paper, 0.72), bg)).toBeGreaterThanOrEqual(4.5)
+        }
+        expect(contrastRatio(mix(p.paper, p.ink, 0.92), p.ink)).toBeGreaterThanOrEqual(7)
+      })
       it(`${tint}/${mode}: ink on surface is AA`, () => {
         expect(contrastRatio(p.ink, p.surface)).toBeGreaterThanOrEqual(4.5)
       })
