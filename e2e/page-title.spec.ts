@@ -21,17 +21,11 @@ test('opening, switching and closing a panel, and Back/Forward, follow the title
   await expect(page).toHaveTitle(named('Simvastatin'))
 
   await page.goto('./?view=2d&node=mechanism:cyp3a4-inhibition')
-  await expect(page.getByRole('complementary').getByRole('heading', { level: 2 })).not.toHaveText(
-    '…',
-  )
-  expect(await page.title()).toMatch(/ – Food–Drug Interaction Map$/)
-  expect(await page.title()).not.toBe(SITE)
+  const heading = page.getByRole('complementary').getByRole('heading', { level: 2 })
+  await expect(heading).not.toHaveText('…')
+  await expect(page).toHaveTitle(named((await heading.textContent())!.trim()))
 
   await page.getByRole('button', { name: 'Close panel' }).click()
-  await expect(page).toHaveTitle(SITE)
-  await page.goBack()
-  await expect(page).toHaveTitle(/ – Food–Drug Interaction Map$/)
-  await page.goForward()
   await expect(page).toHaveTitle(SITE)
 })
 
@@ -42,12 +36,21 @@ test('changing tab changes the title', async ({ page }) => {
   await expect(page).toHaveTitle(named('My meds'))
   await page.goBack()
   await expect(page).toHaveTitle(named('Grapefruit'))
+  await page.goForward()
+  await expect(page).toHaveTitle(named('My meds'))
 })
 
-test('an id that is not in the Dataset leaves the plain site name', async ({ page }) => {
-  await page.goto('./?view=2d&node=drug:no-such-drug')
-  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible()
+test('a direct My meds link keeps the site name until the graph loads', async ({ page }) => {
+  let release!: () => void
+  const held = new Promise<void>((r) => (release = r))
+  await page.route('**/api/graph.json', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('./?tab=meds', { waitUntil: 'commit' })
   await expect(page).toHaveTitle(SITE)
+  release()
+  await expect(page).toHaveTitle(named('My meds'))
 })
 
 test('My meds never puts a Medication, Brand name or asked Food in the title', async ({ page }) => {

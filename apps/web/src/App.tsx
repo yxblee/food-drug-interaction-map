@@ -122,11 +122,12 @@ export function App() {
     state.tab === 'explore' && state.node ? splitKey(state.node)[0] : null
   // The tab, history and screen-reader title names the view. Derived from the URL state and the
   // Dataset only: on My meds never a node, so no Medication, Brand name or asked Food leaks.
-  const viewName =
-    state.tab === 'meds'
+  const viewName = !ix
+    ? undefined
+    : state.tab === 'meds'
       ? 'My meds'
-      : state.node && graph
-        ? graph.nodes.find((n) => nodeKey(n.kind, n.id) === state.node)?.name
+      : state.node
+        ? ix.nodes.get(state.node)?.name
         : undefined
   useEffect(() => {
     document.title = viewName ? `${viewName} – ${SITE_NAME}` : SITE_NAME
@@ -137,7 +138,7 @@ export function App() {
   return (
     <div className="app">
       <header className="app__bar">
-        <h1 className="app__title mono-label">Food–Drug Interaction Map</h1>
+        <h1 className="app__title mono-label">{SITE_NAME}</h1>
         <div className="app__tabs" role="tablist" aria-label="View">
           {TABS.map((tab, i) => (
             <button
