@@ -1,7 +1,7 @@
 id: st-johns-wort--dolutegravir
 food: st-johns-wort
 drug: dolutegravir
-mechanisms: [ugt1a1-induction]
+mechanisms: [cyp3a4-induction]
 severity: avoid
 effect: decreases
 summary: "St. John's wort can lower dolutegravir levels, and there is not enough data to say how to adjust the dose."
