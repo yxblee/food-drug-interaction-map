@@ -10,6 +10,7 @@ import { JumpNav } from '../explore/JumpNav.tsx'
 import { jumpLinks, severityGroups } from '../explore/panelGroups.ts'
 import { PAIRING_MEANING, PairingRow } from '../explore/PairingRow.tsx'
 import { checkMeds, medsWithNoFoods, pairingsFor, type FoodWarning } from './checkMeds.ts'
+import { copyText } from './copyText.ts'
 import { Combobox, NoMatch } from './Combobox.tsx'
 import {
   foodWarningsToText,
@@ -228,10 +229,7 @@ export function MyMedsTab({
       helps: shownHelps,
       inheritedName: (id) => ix.nodes.get(nodeKey('drug', id))?.name,
     })
-    navigator.clipboard.writeText(text).then(
-      () => setNotice('Copied to clipboard'),
-      () => setNotice("Couldn't copy. Try Print instead"),
-    )
+    copyText(text, setNotice)
   }
   const shareLink = async () => {
     const { fragment, leftOut } = encodeShare(meds, notChecked)

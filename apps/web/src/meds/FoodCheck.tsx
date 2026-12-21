@@ -8,6 +8,7 @@ import { Combobox, NoMatch } from './Combobox.tsx'
 import { ExploreFoodLink } from './ExploreFoodLink.tsx'
 import { WarningRow } from './WarningRow.tsx'
 import { foodCheckToText } from './foodWarningsToText.ts'
+import { copyText } from './copyText.ts'
 import { PillLabel } from '../PillLabel.tsx'
 
 /** "Can I have…?": one Food answered against the Medication list, on device. */
@@ -70,10 +71,7 @@ export function FoodCheck({
       helps: helpful,
       inheritedName: name,
     })
-    navigator.clipboard.writeText(text).then(
-      () => setCopyNotice('Copied to clipboard'),
-      () => setCopyNotice("Couldn't copy. Try Print instead"),
-    )
+    copyText(text, setCopyNotice)
   }
 
   return (
