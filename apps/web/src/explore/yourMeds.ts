@@ -8,9 +8,9 @@ import type { FoodWarning } from '../meds/checkMeds.ts'
 export function yourMedsByRow(warnings: FoodWarning[]): Map<string, string[]> {
   const out = new Map<string, string[]>()
   for (const { affected } of warnings)
-    for (const { drug, interaction } of affected) {
+    for (const { drug, interaction, inheritedFrom } of affected) {
       const names = out.get(interaction.id) ?? []
-      if (interaction.drug !== drug.id) names.push(drug.name)
+      if (inheritedFrom) names.push(drug.name)
       out.set(interaction.id, names)
     }
   return out

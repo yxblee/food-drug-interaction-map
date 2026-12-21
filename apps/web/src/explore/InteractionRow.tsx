@@ -135,6 +135,7 @@ export function InteractionRow({
       {!hideName && (
         <Name className="irow__name" id={grouped ? `ixn-name-${i.id}` : undefined}>
           {names}
+          {yourMeds && ' '}
           {yourMeds && (
             <span className="irow__yours">
               On your list{yourMeds.length > 0 && `: ${yourMeds.join(', ')}`}
