@@ -5,7 +5,7 @@ mechanisms: ["reduced-absorption"]
 severity: "monitor"
 effect: "decreases"
 summary: "Grapefruit juice may delay levothyroxine absorption and lower how much the body gets."
-advice: "Talk to your prescriber or pharmacist about grapefruit and grapefruit juice. If you have them, keep your intake steady and tell your prescriber if it changes a lot."
+advice: "Talk to your prescriber or pharmacist about eating grapefruit or drinking grapefruit juice while taking levothyroxine."
 details: "The Synthroid label says grapefruit juice may delay the absorption of levothyroxine and reduce its bioavailability. It names no enzyme or other cause. The MedlinePlus levothyroxine page says to talk to your doctor about eating grapefruit and drinking grapefruit juice. Neither source mentions grapefruit's relatives, so this is recorded on grapefruit only."
 citations:
   - type: "label"
