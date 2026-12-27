@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { citationGaps, validateDataset } from '@fdi/schema'
+import { searchNodes } from '@fdi/schema/domain'
 import { readDataDir } from './build.ts'
 
 const r = validateDataset(readDataDir(join(import.meta.dirname, '../../../../data')))
@@ -15,14 +16,28 @@ describe('seed dataset', () => {
     const drugs = ds!.drugs.length
     // the curated seed; the curation pipeline only adds to it
     expect(drugs).toBeGreaterThanOrEqual(55)
-    expect(ds!.foods.length).toBe(49)
+    expect(ds!.foods.length).toBe(50)
     expect(ds!.mechanisms.length).toBeGreaterThanOrEqual(22)
-    expect(ds!.interactions.filter((i) => i.source === 'curated').length).toBe(104)
+    expect(ds!.interactions.filter((i) => i.source === 'curated').length).toBe(109)
   })
   it('keeps grapefruit relatives as a group, not citrus (ADR 0001)', () => {
     const rel = ds!.foods.filter((f) => f.parent === 'grapefruit-relatives').map((f) => f.id)
     expect(rel.sort()).toEqual(['grapefruit', 'pomelo', 'seville-orange'])
     expect(ds!.foods.some((f) => f.id === 'citrus')).toBe(false)
+  })
+  it('finds High-fibre foods by bran, fiber, fibre and wheat bran (#447)', () => {
+    const nodes = ds!.foods.map((f) => ({
+      kind: 'food' as const,
+      id: f.id,
+      name: f.name,
+      aliases: f.aliases ?? [],
+      group: false,
+    }))
+    for (const q of ['bran', 'fiber', 'fibre', 'wheat bran'])
+      expect(
+        searchNodes(nodes, q).map((r) => r.id),
+        q,
+      ).toContain('high-fibre-foods')
   })
   it('has brand-name aliases and drug classes', () => {
     expect(ds!.drugs.find((d) => d.id === 'warfarin')?.aliases).toContain('Coumadin')

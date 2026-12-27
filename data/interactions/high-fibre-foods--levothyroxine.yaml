@@ -1,0 +1,20 @@
+id: "high-fibre-foods--levothyroxine"
+food: "high-fibre-foods"
+drug: "levothyroxine"
+mechanisms: ["reduced-absorption"]
+severity: "caution"
+effect: "decreases"
+summary: "Dietary fibre may bind levothyroxine in the gut and lower how much is absorbed."
+advice: "Keep your fibre intake steady, and tell your prescriber if it changes a lot."
+details: "The Synthroid label says dietary fiber may bind and decrease the absorption of levothyroxine from the gastrointestinal tract, and that dietary fiber decreases bioavailability of T4. The MedlinePlus levothyroxine page says foods and beverages containing dietary fiber, with soybeans and walnuts, may affect how levothyroxine works."
+citations:
+  - type: "label"
+    title: "SYNTHROID (LEVOTHYROXINE SODIUM) TABLET [ABBVIE INC.]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e11ad30-1041-4520-10b0-8f9d30d30fcc"
+    setid: "1e11ad30-1041-4520-10b0-8f9d30d30fcc"
+  - type: "guideline"
+    title: "Levothyroxine: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a682461.html"
+status: "approved"
+source: "curated"
+reviewed_at: 2026-12-27

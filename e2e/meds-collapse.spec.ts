@@ -147,9 +147,9 @@ test('a row opened in a short list stays open across the threshold; untouched ro
 
 // #290: removing a Medication (chip ✕) across the threshold, then Undo back over it.
 // A Food can move between Severity groups when a Medication goes, so only its open state is kept, not its node.
-// Levothyroxine's Monitor Food is closed by default in a short list, so staying open is the person's choice.
+// Ferrous sulfate's Monitor Food (Dairy) is closed by default in a short list, so staying open is the person's choice.
 test('an opened row survives Remove and Undo across the threshold', async ({ page }) => {
-  await open(page, ['levothyroxine'])
+  await open(page, ['ferrous sulfate'])
   const food = (
     await page
       .locator('section[aria-labelledby="sev-monitor"] li.warning .warning__name')
