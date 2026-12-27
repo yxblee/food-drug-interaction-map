@@ -6,7 +6,7 @@ severity: "caution"
 effect: "increases"
 summary: "Coffee contains caffeine, and MAO inhibitor labels say not to take excessive amounts of it."
 advice: "Do not take excessive caffeine, including from coffee, while taking an MAO inhibitor. Ask your prescriber or pharmacist how much caffeine is right for you."
-details: "The labels name caffeine, not coffee, which is one source of it. The Marplan label says excessive use of caffeine in any form should be avoided. The Nardil label lists excessive amounts of caffeine among the things that may cause hypertensive reactions. The Parnate label lists excessive amounts of caffeine under beverages to avoid. None of the labels says how caffeine has this effect. The MedlinePlus pages for all three medicines go further and say to avoid foods and drinks that contain caffeine during treatment."
+details: "The labels name caffeine, not coffee, which is one source of it. The Marplan label says excessive use of caffeine in any form should be avoided, and its Contraindications section says Marplan should not be administered in combination with excessive quantities of caffeine. The Nardil label lists excessive amounts of caffeine among the things that may cause hypertensive reactions. The Parnate label lists excessive amounts of caffeine under beverages to avoid. None of the labels says how caffeine has this effect. The MedlinePlus pages for all three medicines go further and say to avoid foods and drinks that contain caffeine during treatment."
 citations:
   - type: "label"
     title: "PARNATE (TRANYLCYPROMINE SULFATE) TABLET, FILM COATED [ADVANZ PHARMA (US) CORP.]"
