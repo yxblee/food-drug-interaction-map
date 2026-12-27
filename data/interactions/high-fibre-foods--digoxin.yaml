@@ -5,7 +5,7 @@ mechanisms: ["reduced-absorption"]
 severity: "caution"
 effect: "decreases"
 summary: "Meals high in bran fibre may lower how much digoxin is absorbed."
-advice: "Keep your intake of bran and other high-fibre foods steady, and tell your prescriber or pharmacist if it changes a lot, since your digoxin level may need checking. Ask your pharmacist about your own dose."
+advice: "Keep your intake of bran and other high-fibre foods steady, and tell your prescriber or pharmacist if it changes a lot, since your digoxin level may need checking."
 details: "The digoxin label says that when taken with meals high in bran fiber, the amount absorbed from an oral dose may be reduced. Its interactions table also lists meals high in bran among the things that decrease digoxin concentrations, and advises measuring serum digoxin concentrations. The label describes bran specifically; other high-fibre foods are not named."
 citations:
   - type: "label"

@@ -5,7 +5,7 @@ mechanisms: ["reduced-absorption"]
 severity: "caution"
 effect: "decreases"
 summary: "Dietary fibre may bind levothyroxine in the gut and lower how much is absorbed."
-advice: "Keep your fibre intake steady and ask your pharmacist how to time your dose. Tell your prescriber if your diet changes a lot, since your dose or thyroid tests may need review."
+advice: "Keep your fibre intake steady, and tell your prescriber if it changes a lot."
 details: "The Synthroid label says dietary fiber may bind and decrease the absorption of levothyroxine from the gastrointestinal tract, and that dietary fiber decreases bioavailability of T4. The MedlinePlus levothyroxine page says foods and beverages containing dietary fiber, with soybeans and walnuts, may affect how levothyroxine works."
 citations:
   - type: "label"
