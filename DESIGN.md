@@ -183,7 +183,7 @@ Each tint is a full six-role palette (paper, ink, muted, line, badge background,
 - **Stone Paper** (`paper`): page background; the default "grey" world.
 - **Bone Surface** (`surface`): raised things ink sits on: inputs, search results, the detail panel, badge backgrounds, unpressed pills.
 - **Weathered Grey** (`muted`): mono labels, secondary text, aliases, footer, placeholders (not the frosted Explore search's, see Frosted Controls), graph labels and unselected nodes; also the outline of every control (inputs, pill buttons), which needs 3:1 non-text contrast.
-- **Hairline** (`line`): 1px dividing rules. Decorative only: never the sole boundary of a control.
+- **Hairline** (`line`): 1px dividing rules. Decorative only: never the sole boundary of a control (under more contrast it is raised to 72% ink, 4.5:1, see More Contrast).
 - Dark mode inverts paper and ink (`paper-dark`, `ink-dark`, …) but keeps badge backgrounds light (`badge-bg-dark`) so the severity inks read the same in both modes.
 
 ### Named Rules
@@ -281,6 +281,9 @@ A collapsed "How to read the map" disclosure, bottom-left over the graph: square
 
 ### Forced Colours
 In forced-colours mode (Windows High Contrast) system colours replace the palette, so state rests on shape. Severity badges keep their word and differ by border (avoid 3px solid, caution double, monitor 1px solid, minimal dashed). Selected tabs, pressed pills and the highlighted combobox option fill with Highlight. On the 2D map and its key everything draws in CanvasText with edge weight by severity even without a selection (dimmed edges excepted); the selected and hovered nodes fill with Highlight; dimmed nodes are hollow dashed GrayText and dimmed edges dotted; hovered edges turn Highlight, severity edges keeping their weight; the Highlight focus ring sits in a CanvasText band. Medication chips gain a 1px edge, so each name stays with its own ×. Helpful pairing rows, in My meds, "Can I have…?" and the Explore side panel, keep their 1px top rule in CanvasText, since they carry no badge to tell them apart. The rules are the `forced-colors` blocks in `styles.css`, `graph/graph.css` and `meds/meds.css`.
+
+### More Contrast
+When the device asks for more contrast (`prefers-contrast: more`), one `@media` block in `styles.css` re-derives `--muted`, `--line`, `--chip-muted` and the button tokens from `--ink` and `--paper` (88% / 72% / 92% mixes), so secondary text is at least 7:1 and control borders at least 4.5:1 in every tint and mode. It is `!important` because `useTheme` writes the palette inline on `:root`. Severity inks, forced colours and print are untouched. `e2e/more-contrast.spec.ts` measures it.
 
 ### Motion
 Paper and ink cross-fade over 400ms `ease` when the tint or colour mode changes; graph focus/dim changes fade over 200ms. Both are removed under `prefers-reduced-motion`.

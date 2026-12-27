@@ -156,6 +156,32 @@ h3 {
      zoomed and dragged behind them (e2e/map-contrast.spec.ts). */
   --frost: color-mix(in srgb, var(--surface) 85%, transparent);
 }
+/* Device asks for more contrast (#449): secondary text 7:1, control borders 4.5:1 in every tint and
+   scheme (e2e/more-contrast.spec.ts). !important because useTheme writes the palette as inline
+   styles on :root, which a plain rule cannot beat. Derived from --ink and --paper, so one rule
+   serves all ten palettes. Severity inks, forced colours and print are left alone. */
+@media screen and (prefers-contrast: more) and (not (forced-colors: active)) {
+  :root {
+    --muted: color-mix(in srgb, var(--ink) 88%, var(--paper)) !important;
+    --line: color-mix(in srgb, var(--ink) 72%, var(--paper)) !important;
+    --chip-muted: color-mix(in srgb, var(--paper) 92%, var(--ink)) !important;
+    --btn-border: color-mix(in srgb, var(--ink) 72%, var(--paper));
+    --btn-border-hover: var(--ink);
+    --btn-label: color-mix(in srgb, var(--ink) 88%, var(--paper));
+  }
+  /* Borders and notes that do not come from a token. :root raises specificity over their sheets. */
+  :root .irow,
+  :root .irow__cites a {
+    border-top-color: var(--line);
+  }
+  :root .chat__bubble {
+    border-color: var(--line);
+  }
+  :root .meds__sharenote {
+    opacity: 1;
+    color: var(--muted);
+  }
+}
 /* Default padding at zero specificity, so a component's own padding wins whatever order the
    sheets load in (#411). */
 :where(.pill-button) {
