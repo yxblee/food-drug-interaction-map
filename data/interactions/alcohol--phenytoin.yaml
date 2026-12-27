@@ -1,0 +1,20 @@
+id: alcohol--phenytoin
+food: alcohol
+drug: phenytoin
+mechanisms: [changed-phenytoin-levels-unclear]
+severity: caution
+effect: increases
+summary: "Alcohol can change phenytoin levels in either direction, so talk to your prescriber before drinking."
+advice: "Do not drink alcohol while taking phenytoin without first talking to your healthcare provider. Tell them if how much you drink changes."
+details: "The Dilantin label lists acute alcohol intake among the things that may raise phenytoin blood levels and chronic alcohol abuse among the things that may lower them. Its patient information says not to drink alcohol while taking Dilantin without first talking to your healthcare provider, because drinking may change your blood levels of Dilantin, which can cause serious problems. The label cautions patients against alcoholic beverages without their physician's advice. MedlinePlus says to talk to your doctor about the safe use of alcohol. The label does not say why. The effect is recorded as increases, the acute direction; the chronic direction is a decrease."
+citations:
+  - type: "label"
+    title: "DILANTIN (EXTENDED PHENYTOIN SODIUM) CAPSULE, EXTENDED RELEASE [VIATRIS SPECIALTY LLC]"
+    url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=86dd27d1-9cee-48ae-b55d-e2d2f7dbc593"
+    setid: "86dd27d1-9cee-48ae-b55d-e2d2f7dbc593"
+  - type: "guideline"
+    title: "Phenytoin: MedlinePlus Drug Information"
+    url: "https://medlineplus.gov/druginfo/meds/a682022.html"
+status: approved
+source: curated
+reviewed_at: 2026-12-21
